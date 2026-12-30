@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Brinefall</title>
+<meta name="claude:search" content="Brinefall is an original single-player survival horror game that runs in the browser. You pick one of four survivors, lead two computer-controlled partners out of a storm-cut ferry terminal and aquarium, and manage a small bag, scarce rounds and a rising infection called the bloom. Fixed cameras, real-time 3D, dark teal and coral look, keyboard, gamepad and touch controls.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#08161a">
+<style>
+/*CSS*/
+</style>
+</head>
+<body>
+<canvas id="cv" aria-label="Game view"></canvas>
+<div id="hud" aria-hidden="true">
+  <p id="obj"></p>
+  <p id="place"></p>
+  <p id="timer" hidden></p>
+  <div id="party">
+    <div id="tube"><div id="bw"></div><span id="bn">0</span></div>
+    <div id="me"><b id="cond">Steady</b><div id="hp"><i id="hpb"></i></div><div id="mates"></div></div>
+  </div>
+  <div id="wpn"><span id="wn"></span><b id="wa"></b></div>
+  <div id="low"><p id="sub"></p><p id="toast"></p><p id="prompt"></p></div>
+  <div id="ret" hidden><i></i></div>
+</div>
+<div id="touch">
+  <div id="touchL"></div><div id="stick"><div id="nub"></div></div>
+  <button class="tb act" data-t="act" id="tact">Use</button><button class="tb atk" data-t="atk">Strike</button><button class="tb aim" data-t="aim">Aim</button><button class="tb rel" data-t="reload">Load</button>
+  <button class="tb sm bagb" data-t="bag">Bag</button><button class="tb sm cal" data-t="call">Call</button><button class="tb sm hea" data-t="heal">Heal</button><button class="tb sm pau" data-t="pause">Menu</button>
+</div>
+<div id="callb" hidden><button data-o="follow"><kbd>1</kbd>With me</button><button data-o="wait"><kbd>2</kbd>Wait here</button><button data-o="help"><kbd>3</kbd>Help me</button><button data-o="valve" id="o4" hidden><kbd>4</kbd>Take the other valve</button></div>
+<aside id="bag" hidden><div id="bagc"></div><p id="bagd"></p><div id="baga"></div><p class="hint">The world does not wait while this is open.</p></aside>
+
+<section class="screen" id="s-title">
+  <div class="tl"><h1 aria-label="Brinefall"><span aria-hidden="true">Brinefall</span><span aria-hidden="true" class="under">Brinefall</span></h1>
+  <p>The last ferry is cancelled, the tap water is wrong, and something is knocking on the terminal doors.</p>
+  <nav><button id="b-cont" hidden>Continue</button><button id="b-new">New game</button><button id="b-how">How to play</button><button id="b-set">Settings</button></nav></div>
+  <p class="foot">Best with headphones. Horror, moderate violence.</p>
+</section>
+<section class="screen" id="s-select" hidden>
+  <div class="card">
+    <div class="tabs" id="who" role="group" aria-label="Who you are"></div>
+    <h2 id="w-n"></h2><p id="w-j" class="job"></p><div id="w-b"></div><p id="w-s"></p><p id="w-i" class="dim"></p>
+    <div class="row"><div><h3>With you</h3><div class="tabs" id="with" role="group" aria-label="Your two partners"></div></div><div><h3>Weather</h3><div class="tabs" id="diff" role="group" aria-label="Difficulty"></div></div></div>
+    <div class="go"><button id="w-go" class="pri">Begin</button><button onclick="Game.title()">Back</button></div>
+  </div>
+</section>
+<section class="screen veil" id="s-how" hidden><div class="sheet"><h2>How to play</h2>
+  <div class="cols"><div><h3>Stay yourself</h3><p>The number in the glass is your bloom. It climbs all the time, faster when you are hurt, down, or wading in brine. At 100% you are one of them. Iodine and suppressant push it back.</p>
+  <h3>Put them down properly</h3><p>If the coral on a body still glows, it will stand up again. Hold your aim until the ring closes for a shot that cracks it, or strike the body while it is on the floor.</p>
+  <h3>Use your people</h3><p>Partners fight, heal, lift you up and carry things. Open the bag beside them to trade. Some jobs need two pairs of hands. If one is lost, whatever they carried is left where they fell.</p></div>
+  <div><h3>Keyboard and mouse</h3><dl><dt>W A S D</dt><dd>Move, with Shift to run</dd><dt>E</dt><dd>Use, take, open, help up</dd><dt>Right mouse or J</dt><dd>Hold to aim</dd><dt>Left mouse or F</dt><dd>Fire, strike or shove</dd><dt>R, H</dt><dd>Reload, quick heal</dd><dt>Tab</dt><dd>Bag</dd><dt>Q, then 1 to 4</dt><dd>Call to your partners</dd><dt>L, M, Esc</dt><dd>Lamp, map, menu</dd></dl>
+  <h3>Touch</h3><p>Drag on the left to move, all the way out to run. Buttons are on the right; Aim stays on until you tap it again. Standard gamepads work too.</p></div></div>
+  <button data-back class="pri">Back</button></div></section>
+<section class="screen veil" id="s-set" hidden><div class="sheet slim"><h2>Settings</h2>
+  <label>Volume<input type="range" id="o-master" min="0" max="1" step=".05"></label><label>Music<input type="range" id="o-music" min="0" max="1" step=".05"></label><label>Effects<input type="range" id="o-fx" min="0" max="1.4" step=".05"></label><label>Brightness<input type="range" id="o-bright" min=".6" max="2" step=".05"></label>
+  <label>Picture<select id="o-quality"><option value="auto">Automatic</option><option value="high">High</option><option value="low">Low, for older machines</option></select></label>
+  <label class="ck"><input type="checkbox" id="o-tank">Tank controls: left and right turn, up walks forward</label><label class="ck"><input type="checkbox" id="o-shake">Camera shake</label>
+  <button data-back class="pri">Back</button></div></section>
+<section class="screen veil" id="s-pause" hidden><div class="sheet"><h2>Paused</h2><p id="p-obj"></p><svg id="map" viewBox="-.5 -26.4 24.5 41.5" aria-label="Map"></svg><div id="p-side"><h3 id="p-nh">Notes</h3><div id="p-notes"></div><div class="stack"><button id="b-resume" class="pri">Resume</button><button id="b-phow">How to play</button><button id="b-pset">Settings</button><button id="b-quit">Leave to title</button></div></div></div></section>
+<section class="screen veil" id="s-note" hidden><div class="paper"><h2 id="note-t"></h2><p id="note-b"></p><button id="b-noteok">Put it down</button></div></section>
+<section class="screen veil" id="s-pad" hidden><div class="pad"><output id="kv"></output><p id="kn"></p><div id="keys"></div></div></section>
+<section class="screen veil" id="s-over" hidden><div class="sheet"><h2 id="ov-t"></h2><p id="ov-b"></p><div id="ov-s"></div><div class="go"><button id="b-retry" hidden>From the last door</button><button id="b-again" class="pri">Play again</button><button id="b-otitle">Title</button></div></div></section>
+<p id="fail" hidden>Brinefall needs WebGL 2, and this browser did not provide it. Try a current Chrome, Edge, Firefox or Safari with hardware acceleration switched on.</p>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="ripple" x="-5%" y="-20%" width="110%" height="140%"><feTurbulence type="fractalNoise" baseFrequency=".008 .09" numOctaves="2" seed="4"><animate attributeName="baseFrequency" dur="9s" values=".008 .09;.011 .12;.008 .09" repeatCount="indefinite"/></feTurbulence><feDisplacementMap in="SourceGraphic" scale="26" xChannelSelector="R" yChannelSelector="G"/></filter></svg>
+<script>
+/*JS*/
+</script>
+</body>
+</html>

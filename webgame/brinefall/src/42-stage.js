@@ -1,0 +1,65 @@
+/* ---------- room meshes, colliders and navigation, built on demand ---------- */
+const Stage = {
+  cache: {}, leaves: {},
+  get(id) {
+    if (this.cache[id]) return this.cache[id];
+    const R = ROOMS[id], k = new RoomKit(id, R); R.build(k);
+    const S_ = this.cache[id] = { id, R, kit: k, solids: k.solids, round: k.round, steam: k.steam, solid: { mesh: null, noShadow: false }, W: R.size[0], D: R.size[1] };
+    this.nav(S_); return S_;
+  },
+  /* GPU upload is separate so rules can run without a canvas */
+  mesh(id) { const s = this.get(id); if (!s.up && R3.gl) { s.up = 1; s.item = { mesh: R3.mesh(s.kit.o) }; s.glass = s.kit.t.n ? { mesh: R3.mesh(s.kit.t) } : null; s.cones = s.kit.c.n ? { mesh: R3.mesh(s.kit.c), add: 1 } : null; s.kit.o = s.kit.t = s.kit.c = null; } return s; },
+  leaf(L) { const h = L.style === 'gate' ? 3 : L.style === 'shutter' ? 2.6 : 2.15; return this.leaves[L.id] || (this.leaves[L.id] = R3.mesh(buildLeaf(L.style, L.w || 1.1, h))); },
+  CELL: .25,
+  nav(s) {
+    const c = this.CELL, w = Math.ceil(s.W / c), h = Math.ceil(s.D / c), g = new Uint8Array(w * h);
+    for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) { const x = -s.W / 2 + (i + .5) * c, z = -s.D / 2 + (j + .5) * c; if (this.blocked(s, x, z, .27)) g[j * w + i] = 1; }
+    s.nw = w; s.nh = h; s.g = g;
+  },
+  blocked(s, x, z, r) {
+    if (Math.abs(x) > s.W / 2 - r || Math.abs(z) > s.D / 2 - r) return true;
+    if (s.round && hyp(x - s.round[0], z - s.round[1]) < s.round[2] + r) return true;
+    for (const b of s.solids) { const dx = x - clamp(x, b[0], b[2]), dz = z - clamp(z, b[1], b[3]); if (dx * dx + dz * dz < r * r) return true; } return false;
+  },
+  /* push a circle out of everything solid */
+  resolve(s, o, r, extra) {
+    for (let it = 0; it < 3; it++) {
+      o.x = clamp(o.x, -s.W / 2 + r, s.W / 2 - r); o.z = clamp(o.z, -s.D / 2 + r, s.D / 2 - r);
+      if (s.round) { const dx = o.x - s.round[0], dz = o.z - s.round[1], d = hyp(dx, dz) || .001, m = s.round[2] + r; if (d < m) { o.x = s.round[0] + dx / d * m; o.z = s.round[1] + dz / d * m; } }
+      for (const list of [s.solids, extra || []]) for (const b of list) {
+        const cx = clamp(o.x, b[0], b[2]), cz = clamp(o.z, b[1], b[3]); let dx = o.x - cx, dz = o.z - cz; const d2 = dx * dx + dz * dz; if (d2 >= r * r) continue;
+        if (d2 > 1e-8) { const d = Math.sqrt(d2); o.x = cx + dx / d * r; o.z = cz + dz / d * r; }
+        else { const e = [o.x - b[0], b[2] - o.x, o.z - b[1], b[3] - o.z], m = e.indexOf(Math.min(...e)); if (m === 0) o.x = b[0] - r; else if (m === 1) o.x = b[2] + r; else if (m === 2) o.z = b[1] - r; else o.z = b[3] + r; }
+      }
+    }
+  },
+  cell(s, x, z) { return [clamp(Math.floor((x + s.W / 2) / this.CELL), 0, s.nw - 1), clamp(Math.floor((z + s.D / 2) / this.CELL), 0, s.nh - 1)]; },
+  clear(s, x0, z0, x1, z1) { const d = hyp(x1 - x0, z1 - z0), n = Math.ceil(d / .18); for (let i = 1; i < n; i++) { const t = i / n, [a, b] = this.cell(s, lerp(x0, x1, t), lerp(z0, z1, t)); if (s.g[b * s.nw + a]) return false; } return true; },
+  /* can a shot at chest height pass? low furniture does not stop it */
+  sight(s, x0, z0, x1, z1) {
+    const d = hyp(x1 - x0, z1 - z0), n = Math.ceil(d / .15); for (let i = 1; i < n; i++) { const t = i / n, x = lerp(x0, x1, t), z = lerp(z0, z1, t); if (s.round && hyp(x - s.round[0], z - s.round[1]) < s.round[2] - .1) return false; for (const b of s.solids) if (b[4] > 1.35 && x > b[0] && x < b[2] && z > b[1] && z < b[3]) return false; } return true;
+  },
+  /* breadth-first path; returns world points */
+  path(s, x0, z0, x1, z1) {
+    const w = s.nw, h = s.nh, g = s.g; let [ax, az] = this.cell(s, x0, z0), [bx, bz] = this.cell(s, x1, z1);
+    const free = (x, z) => { if (!g[z * w + x]) return [x, z]; for (let r = 1; r < 9; r++) for (let j = -r; j <= r; j++) for (let i = -r; i <= r; i++) { const X = x + i, Z = z + j; if (Math.max(Math.abs(i), Math.abs(j)) === r && X >= 0 && Z >= 0 && X < w && Z < h && !g[Z * w + X]) return [X, Z]; } return [x, z]; };
+    [ax, az] = free(ax, az); [bx, bz] = free(bx, bz); const st = bz * w + bx, en = az * w + ax, prev = new Int32Array(w * h).fill(-1), q = [st]; prev[st] = st;
+    for (let i = 0; i < q.length && prev[en] < 0; i++) { const c = q[i], x = c % w, z = c / w | 0; for (const [dx, dz] of _dirs) { const X = x + dx, Z = z + dz; if (X < 0 || Z < 0 || X >= w || Z >= h) continue; const n = Z * w + X; if (g[n] || prev[n] >= 0) continue; if (dx && dz && (g[z * w + X] || g[Z * w + x])) continue; prev[n] = c; q.push(n); } }
+    if (prev[en] < 0) return null; const out = []; let c = en; while (c !== st) { out.push([-s.W / 2 + (c % w + .5) * this.CELL, -s.D / 2 + ((c / w | 0) + .5) * this.CELL]); c = prev[c]; } out.push([x1, z1]); return out;
+  }
+};
+const _dirs = [[1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [1, -1], [-1, 1], [-1, -1]];
+const doorSide = (id, p) => { const [W, D] = ROOMS[id].size; return Math.abs(p[0]) >= W / 2 - .01 ? (p[0] < 0 ? 'W' : 'E') : (p[1] < 0 ? 'N' : 'S'); };
+/* every room gets a list of its doors: where they stand and which way is in */
+const DOORS = {}; for (const id in ROOMS) DOORS[id] = [];
+for (const L of LINKS) for (const [e, f] of [['a', 'b'], ['b', 'a']]) { const p = L[e + 'p'], sd = doorSide(L[e], p), n = { N: [0, 1], S: [0, -1], W: [1, 0], E: [-1, 0] }[sd]; DOORS[L[e]].push({ L, x: p[0], z: p[1], n, side: sd, w: L.w || 1.1, to: L[f], back: L[f + 'p'], ix: p[0] + n[0] * .62, iz: p[1] + n[1] * .62 }); }
+const routeTo = (from, to, open) => { if (from === to) return null; const prev = { [from]: 1 }, q = [from]; while (q.length) { const c = q.shift(); for (const d of DOORS[c]) { if (prev[d.to] || !open(d.L)) continue; prev[d.to] = [c, d]; if (d.to === to) { let k = to; while (prev[k][0] !== from) k = prev[k][0]; return prev[k][1]; } q.push(d.to); } } return null; };
+
+/* compose the renderer's scene for a room */
+function roomScene(id, camI, time, flags) {
+  const s = Stage.mesh(id), R = s.R, c = R.cams[camI], on = l => !(l.on && !flags[l.on]) && !(l.off && flags[l.off]);
+  const lights = R.lights.filter(on).map((l, i) => { let k = 1; if (l.fl) { const n = Math.sin(time * 23 + i * 7) * Math.sin(time * 7.3 + i) * Math.sin(time * 1.7 + i * 3); k = n > .28 * (1.6 - l.fl) ? .25 : 1; } if (l.pulse) k *= .55 + .45 * Math.sin(time * 3.2 * l.pulse + i); let x = l.x, y = l.y, z = l.z; if (l.sway) { x += Math.sin(time * .3 + l.sway * 2) * .7; y += Math.sin(time * .5 + l.sway) * .5; z += Math.sin(time * .22 + l.sway * 4) * 1.6; } return { x, y, z, r: l.r, c: l.c.map(v => v * k) }; });
+  const K = R.key, kd = [K.t[0] - K.p[0], K.t[1] - K.p[1], K.t[2] - K.p[2]], kl = Math.hypot(...kd), amb = flags.power && R.ambOn ? R.ambOn : R.amb;
+  const sc = { eye: c.p.slice(), target: c.t.slice(), fov: c.f * PI / 180, time, lights, spots: [{ on: on(K), p: K.p, d: kd.map(v => v / kl), c: K.c, in: K.in, out: K.out, range: K.range }, null], ambT: amb[0].slice(), ambB: amb[1].slice(), fog: R.fog.slice(), wet: R.wet, refl: R.refl, reflY: R.water && !flags.pumps ? .16 : 0, caustic: R.caustic || 0, items: [s.item], trans: [], grade: R.grade };
+  if (s.cones) sc.trans.push(s.cones); if (s.glass) sc.trans.push(s.glass); return sc;
+}

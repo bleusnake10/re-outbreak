@@ -1,6 +1,5 @@
 /* ---------- the ones with names ----------
-   Built on real bodies: wax that follows what it has grown over, candles rooted in it, a torch that will not come out of the hand,
-   and the Snuff: a hand of glory, cut from somebody and still walking about with its candle lit.                                    */
+   Built on real bodies: wax that follows what it has grown over, candles rooted in it, a torch that will not come out of the hand.  */
 const WX = (c = 0xa8987a, k = .3) => S(c, 41, k, { m: 1 });
 /* one candle: runs of old wax down the side, a hollow at the top */
 const taper = (b, p, h, r, sd, d = [0, 1, 0], lit = 1) => {
@@ -32,36 +31,6 @@ WEAR.loper = (f, b) => {
   for (let i = 0; i < 30; i++) { const y = lerp(1.47, .99, (i % 15) / 14), s = i < 15 ? 0 : i % 2 ? 1 : -1, x = s * (.035 + rg() * .055) + (rg() - .5) * .014, h = f.out([x * .6, y, .02], [x, y, -.2], ok, .16); if (!h) continue; const k = .55 + .65 * Math.exp(-(((y - 1.36) / .10) ** 2)), H = (s ? .035 + rg() * .06 : .075 + rg() * .085) * k * 1.25; b.b = y > 1.22 ? _one(2) : _two(2, 1, smooth(1.05, 1.22, y)); spike(h.p.map((v, e) => v - h.n[e] * .012), H, s ? .008 + rg() * .004 : .013 + rg() * .005, [h.n[0] * .7 + (rg() - .5) * .25, .12, -1], i); }
   for (const s of [-1, 1]) for (let i = 0; i < 5; i++) { const h = f.out([s * .12, 1.36, -.02], [s * (.14 + i * .012), 1.46 - i * .012, -.09 + i * .02], ok, .16); if (h) { b.b = _one(s > 0 ? 17 : 18); spike(h.p.map((v, e) => v - h.n[e] * .010), .03 + rg() * .06, .008 + rg() * .004, [h.n[0], h.n[1] * .5, h.n[2] - .5], i + 40); } }
 };
-/* ---- a hand of glory ---- */
-const Glory = {
-  id: 'patronA', S: 1.5,
-  /* fingers along z, back of the hand up */
-  at: q => [-(q[2] - .018), q[0] - .236, -(q[1] - .885)],
-  J() { if (this.j) return this.j; const D = People.data[this.id], H = BIND_()[7]; return this.j = Array.from({ length: 24 }, (_, i) => this.at(M4.pt(H, D.jj[i * 3], D.jj[i * 3 + 1], D.jj[i * 3 + 2]))); },
-  flesh() {
-    if (!People.data[this.id] || !People.tx(People.data[this.id].parts[0].x)) { People.load(this.id); return null; } this.J(); return mesh('pb_' + this.id + '|glory', () => {
-      const p = People.data[this.id].parts.find(z => z.k === 'arm'), T = p.T, H = BIND_()[7], P = new Float32Array(T.n * 3), R = new Float32Array(T.n); for (let i = 0; i < T.n; i++) { const h = M4.pt(H, p.P[i * 3], p.P[i * 3 + 1], p.P[i * 3 + 2]); R[i] = h[1] + .006 * Math.sin(h[2] * 160) + .004 * Math.sin(h[0] * 230); const q = this.at(h); P.set(q.slice(0, 3), i * 3); }
-      const N = People.normals(P, T), v = new Float32Array(T.m * VS), I = []; for (let i = 0; i < T.m; i++) { const q = T.vi[i], o = i * VS, a = q * 3; for (let e = 0; e < 3; e++) { v[o + e] = P[a + e]; v[o + 3 + e] = N[a + e]; v[o + 6 + e] = [.86, .80, .62][e]; } v[o + 9] = clamp(smooth(.905, .945, R[q]) * .95 + .16, 0, 1); v[o + 10] = 31; v[o + 11] = .4; v[o + 13] = p.ao[q] / 255; let b = 0, w = [0, 0], k = [0, 0]; for (let e = 0; e < 4; e++) { const z = T.fk[q * 4 + e], g = T.fw[q * 4 + e], n = z < 5 ? 0 : z - 4; if (n === k[0]) w[0] += g; else if (n === k[1] && w[1]) w[1] += g; else if (g > w[1]) { k[1] = n; w[1] = g; } } b = w[0] + w[1] || 1; const W = Math.round(w[0] / b * 255); v[o + 14] = k[0] + k[1] * 32; v[o + 15] = W + (255 - W) * 256; v[o + 16] = 0; v[o + 17] = T.uv[i * 2] / 65535; v[o + 18] = 1 - T.uv[i * 2 + 1] / 65535; }
-      for (let i = 0; i < T.tri.length; i += 3) { const a = [T.tri[i], T.tri[i + 1], T.tri[i + 2]]; if (a.every(j => R[T.vi[j]] < .952)) I.push(...a); } return Object.assign(new MB(), { v, i: new Uint32Array(I), n: T.m, pk: 1, parts: [{ o: 0, n: I.length, o2: 0, n2: I.length, a: p.x, b: p.n, k: 'arm', hc: [0, 0, 0], two: 1 }] });
-    });
-  },
-  wax() {
-    return mesh('glory', () => {
-      const b = new MB(), rg = mulberry(12); b.b = _one(0); b.pk = 1; const st = WX(0xa49472), pt = (z, a, r, y0 = .004) => { const n = n3(Math.cos(a) * 2.4, Math.sin(a) * 2.4, z * 26), q = r * (1 + .45 * (n - .4)); return [Math.cos(a) * q * 1.18, y0 + Math.sin(a) * q * (Math.sin(a) < 0 ? .72 : 1), z]; };
-      const f = new Fit(this.id), R = [[-.097, .020], [-.094, .027], [-.082, .031], [-.064, .033], [-.046, .034], [-.028, .036], [-.012, .033], [.0, .026], [.006, .012]]; f.sheet(b, 32, 34, (r, c) => { const t = r * (R.length - 1), i = Math.min(R.length - 2, t | 0), u = t - i, z = lerp(R[i][0], R[i + 1][0], u), q = lerp(R[i][1], R[i + 1][1], u); return [...pt(z, c * TAU, q), _one(0)]; }, st, { one: 1, cz: 0, loop: 1 });
-      for (let i = 0; i < 18; i++) { const a = -.3 + rg() * 3.7, z = -.090 + rg() * .090, p = pt(z, a, .0285); b.ball(...p, .005 + rg() * .005, st, 10, 8, .8 + rg() * .5, 1.5); } for (let i = 0; i < 9; i++) { const s = i % 2 ? 1 : -1, z = -.085 + i * .010, l = .012 + rg() * .022; b.rod([s * .036, .0, z], [s * .039, -l, z], .0062, .0030, WX(), 8); b.ball(s * .039, -l, z, .0040, WX(), 8, 6, 1.5); }
-      f.sheet(b, 8, 22, (r, c) => { const a = c * TAU, q = .025 * r * (1 + .22 * n3(Math.cos(a) * 3, Math.sin(a) * 3, 2)); return [Math.cos(a) * q * 1.15, .005 + Math.sin(a) * q * .85, -.099 - .010 * (1 - r) * n3(Math.cos(a) * r * 4, Math.sin(a) * r * 4, 7) + .012 * r * r, _one(0)]; }, S(0x6a1a14, 38, .26), { loop: 1, n: [0, 0, -1] }); for (const [x, y, r] of [[-.008, .009, .0072], [.010, .002, .0055]]) { b.rod([x, y, -.094], [x + .001, y + .001, -.112], r, r * .92, S(0x9c8a64, P.smooth, .5), 12); b.rod([x + .001, y + .001, -.1115], [x + .001, y + .001, -.1128], r * .55, r * .5, S(0x2a0a08, P.smooth, .6), 10); }
-      TIPS.glory = [[0, ...taper(b, [.0, .028, -.044], .092, .0135, 4, [.03, 1, -.05]), .9]]; taper(b, [.017, .026, -.066], .038, .0090, 7, [.12, 1, -.10], 0); taper(b, [-.016, .026, -.022], .024, .0085, 9, [-.1, 1, .08], 0); return b;
-    });
-  }
-};
-class GloryRig {
-  constructor() { this.B = new Float32Array(26 * 16); for (let i = 0; i < 26; i++) this.B.set(M4.id(), i * 16); }
-  solve(x, y, z, yaw, ph, amp, flip, lift, s = 1) {
-    const D = People.data[Glory.id]; if (!D) return; const j = Glory.J(), k = Glory.S * s, bob = Math.abs(Math.sin(ph * 2)) * .010 * amp, B = this.B, base = M4.mul(M4.trs(x, y + (.050 + bob) * k * (1 - flip) + .030 * k * flip, z, .10 - lift, yaw, flip * PI, k), M4.trs(0, 0, 0)); B.set(base, 0);
-    for (let f = 0; f < 5; f++) { const p = ph + [0, 2.6, .9, 3.8, 1.9][f], th = f === 0, up = Math.max(0, Math.cos(p)) * amp, sw = Math.sin(p) * amp, tw = flip * Math.sin(ph * 5 + f * 1.7) * .35, i0 = 4 + f * 3, side = th ? 0 : (f - 2.5) * -.14, A = th ? [[.35, -.55 + sw * .30, .15 - up * .4], [.25 + up * .2, 0, 0], [.30, 0, 0]] : [[-.36 - up * .45 + tw - lift * .6, side + sw * .20, 0], [1.16 + up * .30 - sw * .22 + tw, 0, 0], [.62 + tw * .6, 0, 0]]; let cur = base; for (let e = 0; e < 3; e++) { const q = j[i0 + e], [rx, ry, rz] = A[e].map(v => v * (1 - flip * .35)); cur = M4.mul(cur, M4.mul(M4.trs(q[0], q[1], q[2], rx, ry, rz), M4.trs(-q[0], -q[1], -q[2]))); B.set(cur, (1 + f * 3 + e) * 16); } }
-  }
-}
 /* flames sit on whatever they are stuck in, and lean away from the way it is moving */
 const candleFire = (put, B, L, time, id, k = 1) => { if (!L) return; for (let i = 0; i < L.length; i++) { const [b, x, y, z, s] = L[i], p = M4.pt(B.subarray(b * 16, b * 16 + 16), x, y, z), q = .020 * s * k * (1 + .12 * Math.sin(time * 13 + i * 2.3 + id)); put(p[0], p[1] + q * 1.15, p[2], q * 1.55, [1, 1, 1], 1.0, 0, i * .37 + id * .19, time * .9 + i * 1.7, 5); if (i % 3 === 0) put(p[0], p[1] + q, p[2], q * 5.5, [1.5, .72, .20], .13, 0, 0, 0, 0); } };
 /* ---- Mother Tallow ----

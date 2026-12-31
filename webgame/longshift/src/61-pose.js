@@ -33,7 +33,9 @@ function posePerson(a, dt, time) {
     case 'flash': k = 26; r.r(J.aR, -1.5, .1).r(J.fR, -.1).r(J.aL, -.9, -.6, .4).r(J.fL, -1.6).r(J.neck, .1, .2).r(J.tL, -.25).r(J.tR, .2); break;
     case 'stomp': { const e = kf(a.t / a.dur, [[0, 0], [.35, 1], [.5, .1], [1, 0]]); k = 22; r.r(J.tR, -1.35 * e).r(J.sR, 1.35 * e).r(J.spine, .22).r(J.aL, -.3, 0, .55).r(J.aR, -.3, 0, -.55).r(J.fL, -.6).r(J.fR, -.6).r(J.neck, .4); break; }
     case 'hurt': k = 20; r.r(J.spine, .38).r(J.chest, .1, .3).r(J.neck, .25).r(J.aL, -.6, -.5).r(J.fL, -1.4).r(J.aR, -.35, 0, -.35).r(J.fR, -.8).r(J.tL, -.3).r(J.sL, .5).r(J.tR, .15).r(J.sR, .3).root(0, -.07); break;
-    case 'held': { const s = Math.sin(time * 21) * .12; k = 16; r.r(J.spine, -.25 + s * .6).r(J.chest, -.1, s * 1.4).r(J.neck, -.25, .5).r(J.aL, -1.3 + s, .2).r(J.aR, -1.35 - s, -.2).r(J.fL, -.7).r(J.fR, -.6).r(J.tL, .12).r(J.tR, -.3 + s).r(J.sR, .3).r(J.sL, .2).root(0, -.03); break; }
+    case 'held': { const s = Math.sin(time * 21) * .12; k = 16;
+      if ((a.by || G.foes.find(f => f.ty === 'lurcher' && f.st === 'grab' && f.room === a.room && hyp(f.x - a.x, f.z - a.z) < 1.2) || a).ty === 'lurcher') { /* it has the forearm. The other hand is under its jaw */ const q = Math.sin(time * 23) * .10; r.r(J.spine, -.16 + q * .5, q * .8).r(J.chest, -.08, .22 + q).r(J.neck, .06, -.12).r(J.head, .1, 0, .08).r(J.aL, -1.08 + q * .6, .10).r(J.fL, -1.30, -1.15 + q).r(J.aR, -1.05 - q * .5, -.30).r(J.fR, -.62).r(J.hR, -.5).r(J.tL, -.34).r(J.sL, .34).r(J.tR, .32).r(J.sR, .28).root(0, -.06); break; }
+      r.r(J.spine, -.25 + s * .6).r(J.chest, -.1, s * 1.4).r(J.neck, -.25, .5).r(J.aL, -1.3 + s, .2).r(J.aR, -1.35 - s, -.2).r(J.fL, -.7).r(J.fR, -.6).r(J.tL, .12).r(J.tR, -.3 + s).r(J.sR, .3).r(J.sL, .2).root(0, -.03); break; }
     /* on the floor: up on the elbows, dragging */
     case 'down': { k = 7; const s = Math.sin(a.ph * .8), m = smooth(.1, .4, a.sp), b = Math.sin(time * 1.4) * .04; r.root(0, -.76, 0, 1.38).r(J.spine, -.22 + b).r(J.chest, -.2, s * .15 * m).r(J.neck, -.5).r(J.head, -.3).r(J.aL, -2.1 - s * .5 * m, -.2, .25).r(J.fL, -1.0 + s * .5 * m).r(J.aR, -2.1 + s * .5 * m, .2, -.25).r(J.fR, -1.0 - s * .5 * m).r(J.tL, -.1 - Math.max(0, s) * .5 * m, 0, .14).r(J.sL, .1 + Math.max(0, s) * .8 * m).r(J.tR, .05, 0, -.12).r(J.sR, .25).r(J.ftL, .7).r(J.ftR, .7); break; }
     case 'help': k = 9; kneel(r); r.r(J.spine, .55).r(J.aL, -.85, -.1).r(J.aR, -.9, .1).r(J.fL, -.35).r(J.fR, -.3); break;
@@ -87,8 +89,7 @@ function grips(a, dt) {
 }
 const _claw = { claw: 1 }, _lamp = { w: .019 }, _pole = { w: .0155 };
 function poseFoe(f, dt, time) {
-  if (f.ty === 'snuff') { const wind = f.st === 'wind' ? 1 : 0, leap = f.st === 'strike' && f.t < .42 ? Math.sin(f.t / .42 * PI) * .6 : 0, flip = f.st === 'stagger' || f.st === 'dead' || f.st === 'down' ? 1 : 0; f.fl = damp(f.fl || 0, flip, 12, dt); return f.rig.solve(f.x, f.y + leap, f.z, f.yaw, f.st === 'dead' ? 0 : f.ph + (wind ? time * 30 : 0) + time * .6, f.st === 'dead' ? 0 : smooth(0, .6, f.sp) + wind * .4 + .06, f.fl, leap * .5 + wind * .25, 1.15); }
-  if (f.ty === 'mother') return;
+  if (f.ty === 'mother') return; if (f.ty === 'lurcher') return poseHound(f, dt, time);
   if (f.st === 'seat') f.sit = 1; else if (f.st !== 'rise') f.sit = 0;
   const r = f.rig.clear(), id = f.id, B = FOE[f.ty].boss, amp = smooth(0, .5, f.sp), s = Math.sin(time * 1.1 + id), lop = (id % 3 - 1) * .16; let k = 8;
   const lie = () => { const u = f.fall || 1; if (u === 2) return r.root(0, -.80, 0, 0, 0, 1.50).r(J.tL, -1.15, 0, .05).r(J.tR, -.72, 0, .10).r(J.sL, 1.35).r(J.sR, 1.05).r(J.spine, .28).r(J.chest, .22, .12).r(J.neck, .30, .1, -.12).r(J.aL, -.95, 0, -.10).r(J.aR, -.55, 0, -.20).r(J.fL, -1.25).r(J.fR, -.95).r(J.hL, .3).r(J.hR, .3); r.root(0, u > 0 ? -.83 : -.82, 0, u > 0 ? -PI / 2 : PI / 2).r(J.aL, u > 0 ? .1 : -.1, 0, .75).r(J.aR, -.1, 0, -.95).r(J.fL, -.35 * u).r(J.fR, -.6 * u).r(J.tL, -.12, 0, .16).r(J.tR, .05, 0, -.10).r(J.sR, .3).r(J.neck, 0, .5); };

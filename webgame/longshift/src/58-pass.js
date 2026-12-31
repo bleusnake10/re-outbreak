@@ -42,7 +42,7 @@ const Pass = {
       if (!T.p) e = Math.max(e, Math.min(s, .40)); else if (e < .47 && !this.room(d, e, q, T.o / this.secs(T.L), r)) e = Math.max(e, s); s = e; this.put(o, d, s, q); if (!T.th) { Stage.resolve(S_, o, o.foe ? Math.min(.3, r) : .26, Script.blocks(o.room)); T.y = undefined; } else T.y = y0 + this.step_(d, s); if (s < this.OUT) this.over(o, d); return speed();
     }
     s += v * dt * this.queue(o, T, s); q += clamp((g - q) / .2, -.4, .4) * dt; o.yaw = turnTo(o.yaw, in_, 9 * dt); this.put(o, d, s, q); T.y = y0 + this.step_(d, s); T.th = 1;
-    if (s > .28 && G.foes.some(f => f !== o && FOE[f.ty].boss && f.room === o.room && !f.up && !['dead', 'down', 'away'].includes(f.st) && dist2(f, o) < FOE[f.ty].r + .3)) return over(); if (s > this.IN && (on || s > (o.person && !o.npc && o.ctl !== 'ai' ? .85 : .6))) return over(); return speed();
+    if (s > .28 && G.foes.some(f => f !== o && FOE[f.ty].boss && f.room === o.room && !['dead', 'down', 'away'].includes(f.st) && dist2(f, o) < FOE[f.ty].r + .3)) return over(); if (s > this.IN && (on || s > (o.person && !o.npc && o.ctl !== 'ai' ? .85 : .6))) return over(); return speed();
   },
   /* one behind the other */
   queue(o, T, k) { const a = x => { if (x === o || !x.tr || x.tr.L !== T.L || x.room !== o.room || x.tr.sw !== T.sw) return false; const d = doorOf(o.room, T.L), e = this.s(x, d) * (T.sw ? 1 : -1) - k; return e > 0 && e < .52 && Math.abs(this.q(x, d) - this.q(o, d)) < .42; }; return T.t < 6 && (G.party.some(a) || G.foes.some(f => f.st !== 'dead' && a(f)) || G.npcs.some(a)) ? .15 : 1; },
@@ -53,7 +53,7 @@ const Pass = {
   /* one of them in a doorway. It can be shot there and thrown back on its heels: it is through when it has got over that. true: nothing else to do for now */
   dead(f, dt) {
     const T = f.tr, D = FOE[f.ty], d = doorOf(f.room, T.L); f.kx = f.kz = 0; if (!d) { this.end(f); return false; }
-    if (f.st === 'cross') { const v = D.boss ? 1.35 : f.ty === 'loper' ? 2.6 : D.run ? D.run * .8 : Math.max(.85, (f.pace || 1) * (f.crawl ? .6 : 1.15)), mv = this.step(f, dt, v, 1); f.sp = damp(f.sp, mv, 8, dt); f.ph += f.sp * dt * TAU / (D.stride || 1.15); f.y = f.tr && f.tr.y !== undefined ? f.tr.y : Stage.ht(Stage.get(f.room), f.x, f.z); if (!f.tr) { f.st = 'chase'; f.t = 0; f.think = 0; f.cool = Math.max(f.cool, .3); } return true; }
+    if (f.st === 'cross') { const v = D.boss ? 1.35 : f.ty === 'loper' ? 2.6 : D.run ? D.run * .8 : Math.max(.85, (f.pace || 1) * (f.crawl ? .6 : 1.15)), mv = this.step(f, dt, v, 1); f.sp = damp(f.sp, mv, 8, dt); f.ph += f.sp * dt * TAU / (f.ty === 'lurcher' ? Hound.stride(f.sp) : 1.15); f.y = f.tr && f.tr.y !== undefined ? f.tr.y : Stage.ht(Stage.get(f.room), f.x, f.z); if (!f.tr) { f.st = 'chase'; f.t = 0; f.think = 0; f.cool = Math.max(f.cool, .3); } return true; }
     if (!T.th || d.k === 'up' || d.k === 'hatch') { this.end(f, 1); f.y = Stage.ht(Stage.get(f.room), f.x, f.z); return false; } const s = this.s(f, d); if (s > .5) { this.end(f); return false; } const e = Math.min(.52, s + 1.5 * dt); this.put(f, d, e, clamp(this.q(f, d), -T.w, T.w)); T.y = f.y = Stage.ht(Stage.get(f.room), d.ix, d.iz) + this.step_(d, e); return false;
   },
   over(o, d) { const T = o.tr; T.sw = 1; T.c = T.c ? -T.c : 0; crossDoor(o, d); },

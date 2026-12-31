@@ -76,21 +76,6 @@ function buildLimb() {
 }
 class LimbRig { constructor() { this.B = new Float32Array(320); for (let i = 0; i < 20; i++) this.B.set(M4.id(), i * 16); } solve(x, y, z, yaw, bend, curl, t) { let m = M4.trs(x, y, z, bend[0], yaw, 0); const seg = .5; for (let j = 0; j < 9; j++) { const L = M4.mul(m, M4.trs(0, -j * seg, 0)); this.B.set(L, j * 16); m = M4.mul(m, M4.mul(M4.trs(0, j ? 0 : 0, 0), M4.trs(0, 0, 0))); /* step along and bend */ m = M4.mul(m, M4.trs(0, seg, 0, bend[1] / 8 + Math.sin(t * 1.6 + j * .7) * .06 * curl, 0, Math.sin(t * 1.1 + j * .9) * .09 * curl)); } this.tip = M4.pt(m, 0, 0, 0); } }
 
-/* Snuff: a hand's worth of set tallow, and still warm */
-const CLEG = [5, 6, 8, 9, 11, 14];
-function buildSnuff() {
-  const b = new MB(), w = S(0x7d7354, P.wax, .3, { e: .012 }), sk = S(0x7a715a, P.wax, .4), Q = (y, r, z = 0, k = 1.2) => ({ p: [0, y, z], r: [r, r * k], b: [0, 0, 1] });
-  tube(b, [Q(.075, .02), Q(.080, .070), Q(.115, .100), Q(.155, .102), Q(.195, .078, -.005), Q(.225, .044, -.004, 1), Q(.27, .026, 0, 1), Q(.305, .022, 0, 1), Q(.312, .012, 0, 1)], { seg: 40, sub: 5, st: w, cap: 3, d: (a, y) => .020 * drip(a, y, .30, .17, 9, 4) + .016 * drip(a + .3, y, .20, .12, 14, 5) }); b.b = [0, 0, 1]; b.rod([0, .305, 0], [.003, .330, 0], .0028, .002, S(0x0c0806, P.cloth), 6); b.ball(.003, .350, 0, .0105, S(0xffa030, P.smooth, .5, { e: 7 }), 12, 10, 2.3);
-  CLEG.forEach((j, i) => { const s = i % 2 ? -1 : 1, z = [-.09, .01, .11][i >> 1], B = [j, j, 1], K = (x, y, q, r) => ({ p: [s * x, y, q], r: [r, r], u: [.6 * s, .8, 0], v: [0, 0, 1], b: B }); tube(b, [K(.045, .125, z * .8, .022), K(.09, .150, z, .0175), K(.15, .195, z * 1.5, .0165), K(.175, .198, z * 1.62, .0190), K(.205, .160, z * 1.8, .0150), K(.240, .112, z * 2.0, .0162), K(.254, .065, z * 2.1, .0120), K(.268, .016, z * 2.2, .0080), K(.270, .004, z * 2.21, .0020)], { seg: 14, sub: 3, st: sk, d: (a, y, x, q) => .0022 * Math.sin(y * 260) * gs(y - .198, .03) + .003 * (n3(x * 60, y * 60, q * 60) - .5) }); b.b = B; b.push(M4.trs(s * .272, .022, z * 2.2, 0, 0, s * .3)); b.ball(0, 0, 0, .0065, S(0x4a3c22, P.smooth, .35), 9, 7, 1.6, .9); b.pop(); });
-  return b;
-}
-class SnuffRig {
-  constructor() { this.B = new Float32Array(320); for (let i = 0; i < 20; i++) this.B.set(M4.id(), i * 16); }
-  solve(x, y, z, yaw, ph, amp, flip, lift, s = 1) {
-    const base = M4.mul(M4.trs(x, y + (flip > 0 ? .1 * flip : 0) + Math.abs(Math.sin(ph * 2)) * .012 * amp, z, -lift, yaw, flip * PI, s), M4.trs(0, flip * -.2, 0)); this.B.set(base, 0);
-    CLEG.forEach((j, i) => { const q = i % 2 ? -1 : 1, zz = [-.09, .01, .11][i >> 1], p = ph + (i % 2 ? PI : 0) + (i >> 1) * 2.1; const m = M4.mul(M4.trs(q * .07, .13, zz, 0, Math.sin(p) * .42 * amp, q * Math.max(0, Math.cos(p)) * .35 * amp + (flip ? Math.sin(ph * 3 + i) * .3 : 0)), M4.trs(-q * .07, -.13, -zz)); this.B.set(M4.mul(base, m), j * 16); });
-  }
-}
 /* everybody who needs painting */
 /* people who are not coming with you */
 const NPC = {

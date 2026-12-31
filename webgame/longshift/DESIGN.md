@@ -6,11 +6,35 @@ art, sound or code, and nothing here was derived from the decompiled code elsewh
 
 ## What was studied
 
-| Source | What it gave |
+Nothing was copied from any of these. They were read to understand how the game is put together.
+
+| Source | What was actually seen |
 |---|---|
-| One full PS2 longplay on YouTube (x5-GZqmqCeg, 3 h 22 m) | 1,217 small preview frames, one every ten seconds. Camera placement, light levels, door close-ups, room names on black, how often the bag is open, how long each stage runs. The video itself was **not** played and no sound was heard. |
-| Fan wiki pages, read through its public API | Infection gauge, bleeding, crawling, melee damage and wear, bag rules, partner relationships, ad-libs, event checklist |
-| Guides, reviews and retrospectives | Scenario structure, difficulty changes, what players loved and what they complained about |
+| YouTube yuBfZ2wIjnA, *File #2*, all five scenarios, about 5 h | The page, description and chapter list, and 542 small preview frames (320x180, one every 20 to 40 seconds). |
+| YouTube x5-GZqmqCeg, *File #1* PAL longplay, 3 h 22 m | About 600 of its 1,217 preview frames (120x90), sampled across all five scenarios. |
+| YouTube dytxSeJM4Dc (100% checklist guide) and UDBMPB8NANQ (File #1 as one character) | Descriptions and chapter lists only. |
+| Fan wiki, through its public API | Infection gauge, bleeding, crawling, melee, bag, partners, ad-libs, the ten scenario pages and both plot pages. |
+| Guides, reviews and retrospectives | Scenario structure, difficulty changes, what players loved and complained about. Search excerpts only for GameFAQs, which asks automated readers to stay out. |
+
+**No video was played and no sound was heard.** Preview frames show layout, light, pacing and where people stand. They do not show timing to the second, and they say nothing about music.
+
+## How its team puzzles and plot are built
+
+Patterns, not content. These are what the three nights here are built from.
+
+1. A scenario runs 22 to 45 minutes: a small gated opening, then a hub whose lock needs several scattered pieces, then power or water brought back in linked steps, then a boss or a way round it.
+2. Pieces take bag space, so they have to be shared out. Places change with the difficulty.
+3. Codes are split over two documents in different rooms. The room stays in view while you enter them.
+4. There is more than one way through most locks: find the code, or break in and be heard.
+5. A switch here opens something over there, so somebody has to be over there.
+6. Mending one thing sets off a worse one.
+7. A stalker that cannot be killed is led into a room and shut in by somebody outside. It cannot be done with a friend still inside.
+8. People you meet hold a position, trade, betray you, or die because you did not come back.
+9. Hazards in a room follow a pattern somebody can call out.
+10. "Get what you need, we go in thirty seconds", then a last stand.
+11. Carrying somebody means no weapon, so the others have to cover you.
+12. Each of the eight has routes, finds and memories nobody else gets.
+13. Letterboxed scenes in the middle of play, cutaways to other people, a choice with a clock on it, several endings, a closing line for each survivor, and a checklist that fills up over many plays.
 
 ## Borrowed as mechanics, rebuilt from scratch
 
@@ -33,6 +57,17 @@ art, sound or code, and nothing here was derived from the decompiled code elsewh
 * Every door is a cut to a close-up of the person going through it, then black, then the room's name in small type.
 * Almost nothing on screen while you play. Letterbox for story scenes.
 
+## Team systems (`src/64-team.js`, `src/76-panel.js`)
+
+* **Posts.** Places where somebody has to stand and keep hold of something. You are pinned there, the camera cuts to the work, your hands are full, and a blow breaks it. Moving lets go.
+* **Readings.** Whoever stands at a gauge calls it out every few seconds, and it carries to the other rooms.
+* **Partners at posts.** They volunteer for the job that matches yours. "Wait here" beside a post puts the nearest one on it; "Over here" calls them off it.
+* **On your own.** Everything can be done alone: wedge it with something you would rather have kept, do it the slow and loud way, or find the paper that tells you what a partner would have shouted.
+* **Panels.** Keypad, breaker panel, and choices, all with the night going on behind them.
+* **Scenes.** Short letterboxed shots in the middle of play. The world waits.
+* **People.** They can be treated, sent to a post, or leaned on somebody's shoulder and walked out.
+* **What carries over.** Evidence and people saved on one night change what can be said on the last one.
+
 ## The story
 
 Halloway, a river mill city, late November 1999, sleet. Tunnellers breached the sealed burial ground of a forgotten
@@ -42,3 +77,20 @@ to open Harrow Dam at six in the morning and drown the low town. Eight people on
 1. **Last Reel**, 21:40. The Regent cinema. The Usher.
 2. **Hot Water**, 02:15. Alder Street Baths, a shelter that has stopped being one. The Chandler.
 3. **High Water**, 05:10. Harrow Dam. Mother Tallow, and the sluices.
+
+## Night one, puzzle by puzzle (Last Reel)
+
+| Step | What it takes | Alone |
+|---|---|---|
+| Mr. Ambrose | He is bitten and he has the office keys. What he is given, and how soon, decides whether he can hold the front doors, run the pictures or be walked to the bus. | The same, with less time for it |
+| Cash office safe | The code is not written anywhere. The cash book gives the rule; the ticket machine in the lobby gives the number to put through it. The rule is one of three, and the number changes. | Pick it or force it, loudly |
+| The main board | Six breakers, no labels, and the main carries three. One person throws them; the others stand where the lights are and shout what came on. A fourth trips everything and brings company. | The sounds, two halves of a torn card, or walking back and forth |
+| The picture | While the film runs, the people in the seats watch it. Reels run out. Somebody in the box has to thread the right can and change over on the dots. | Join a reel end to end so it runs by itself, or burn the evidence reel to buy time |
+| The roof sign | Three pins, eleven tonnes. Somebody downstairs has to keep the strain on the winch or the pins barely move. Part-drawn pins stay part drawn. Neon on means live metal. | Wedge the winch, for as long as the wedge lasts |
+| The way out | The bus holds for one more, or it goes. If it goes, the storm drain: one person lifts the grate for the rest. | Wedge the grate |
+
+The Usher keeps to the public rooms. He looks with his torch and he turns towards a shout or a blow, so one person can
+draw him off another. He will not go up to the projection box until the first pin comes out.
+
+Partners keep clear of the big ones, turn and fire when they have room, call them off anybody with their hands full,
+let go of a post before the blow lands, and leave it to reach somebody nobody else can reach. In the auditorium they walk.

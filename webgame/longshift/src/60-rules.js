@@ -44,7 +44,7 @@ const FOE = {
 };
 let foeId = 1;
 function newFoe(ty, room, x, z, o = {}) {
-  const d = FOE[ty], D = DIFF[G.diff], f = Object.assign({ foe: 1, ty, id: foeId++, room, x, y: 0, z, yaw: rnd() * TAU, hp: d.hp * (d.boss ? D.boss * (.75 + .25 * G.party.filter(a => a.st !== 'none').length / 3) : D.foe * rr(.8, 1.2)), st: 'idle', t: 0, ph: rnd() * 9, sp: 0, v: 0, pace: rr(.55, 1.0) * (D.more > 1 ? 1.12 : 1), rises: 0, think: rnd(), cool: 0, hurtT: 0, kx: 0, kz: 0, poise: 0, moan: rr(1, 8), alert: 0, crawl: 0, burn: 0 }, o);
+  const d = FOE[ty], D = DIFF[G.diff], f = Object.assign({ foe: 1, ty, id: foeId++, room, x, y: 0, z, yaw: rnd() * TAU, hp: d.hp * (d.boss ? D.boss * (.55 + .45 * G.party.length / 3) : D.foe * rr(.8, 1.2)), st: 'idle', t: 0, ph: rnd() * 9, sp: 0, v: 0, pace: rr(.55, 1.0) * (D.more > 1 ? 1.12 : 1), rises: 0, think: rnd(), cool: 0, hurtT: 0, kx: 0, kz: 0, poise: 0, moan: rr(1, 8), alert: 0, crawl: 0, burn: 0 }, o);
   f.mhp = f.hp; if (ty === 'walker' && !f.look) f.look = 'w_' + pick(SCN[G.scn].crowd); f.rig = ty === 'snuff' ? new SnuffRig() : new Rig(d.sc || 1); G.foes.push(f); return f;
 }
 const drop = (room, x, z, k, n = 1, o) => { const it = Object.assign({ room, x, y: 0, z, k, n, ry: rnd() * TAU, id: 'i' + (foeId++), t: 0 }, o); const s = Stage.get(room); if (!it.y) it.y = Stage.ht(s, x, z); G.items.push(it); return it; };
@@ -205,8 +205,10 @@ function stepShots(dt) {
 }
 
 /* ---------- hurting us ---------- */
+/* fewer hands, lighter blows */
+const HANDS_ = [1, .7, .82, 1, 1.05];
 function hurtPerson(a, dmg, fv, from, o = {}) {
-  if (!alive(a) || (a.ifr > 0 && !o.force && !o.burn) || G.god) return false; const D = DIFF[G.diff]; if (a.st === 'hide') Act.set(a, 'free'); const cut = a.ctl === 'ai' ? .7 : 1; a.fever = Math.min(100, a.fever + (a.hold > 0 ? fv * .3 : fv) * D.fev * (a.ctl === 'ai' ? .6 : 1)); a.show = 5; if (a.st === 'down') return true; a.hp -= dmg * D.dmg * (SCN[G.scn].dmg || 1) * cut; a.sc.taken += dmg; if (a === G.me) { G.hurt = 1; if (Opt.vib && navigator.vibrate) try { navigator.vibrate(40); } catch (e) { } } else if (a.ctl === 'net') Net.ev('h', a.i, dmg);
+  if (!alive(a) || (a.ifr > 0 && !o.force && !o.burn) || G.god) return false; const D = DIFF[G.diff]; if (a.st === 'hide') Act.set(a, 'free'); const cut = (a.ctl === 'ai' ? .7 : 1) * HANDS_[Math.min(4, G.party.length)]; a.fever = Math.min(100, a.fever + (a.hold > 0 ? fv * .3 : fv) * D.fev * (a.ctl === 'ai' ? .6 : 1)); a.show = 5; if (a.st === 'down') return true; a.hp -= dmg * D.dmg * (SCN[G.scn].dmg || 1) * cut; a.sc.taken += dmg; if (a === G.me) { G.hurt = 1; if (Opt.vib && navigator.vibrate) try { navigator.vibrate(40); } catch (e) { } } else if (a.ctl === 'net') Net.ev('h', a.i, dmg);
   if (!o.quiet) { sfx(a.c.fem ? 'hurtf' : 'hurtm', a); Fx.go('quake', a.room, clamp(dmg / 22, .3, 1)); } if (o.bleed && rnd() < o.bleed) { a.bleed = 24; tell(a, 'You are bleeding.', 2.4); } if (o.tox) { a.tox = 50; tell(a, 'Wax in the blood. You cannot tell how bad it is.', 3); }
   if (a.hp <= 0) { a.hp = 0; if (a.by) { const f = a.by; f.grab = null; f.st = 'chase'; f.t = 0; f.cool = 2.5; a.by = null; } if (a.tr) a.tr = null; Act.set(a, 'down'); a.sc.downs++; sfx('fall', a); if (a.ctl === 'ai') Talk.say(a, 'down', 1); else Talk.any('playerDown', a); Script.on('down', a); return true; }
   if (!o.quiet && a.st !== 'held' && a.st !== 'cross') { if (from) { const d = hyp(a.x - from.x, a.z - from.z) || 1; a.kx = (a.x - from.x) / d * 2.4; a.kz = (a.z - from.z) / d * 2.4; } Act.set(a, 'hurt', { dur: dmg > 25 ? .8 : .42 }); a.ifr = .8; if (a.ctl === 'ai') Talk.say(a, 'hurt'); } return true;
@@ -225,9 +227,9 @@ function stepPerson(a, I, dt) {
   let mv = 0; const ox = a.x, oz = a.z; a.kx = (a.kx || 0) * Math.exp(-8 * dt); a.kz = (a.kz || 0) * Math.exp(-8 * dt); a.x += a.kx * dt; a.z += a.kz * dt; a.aim = 0; const fin = () => { a.st = 'free'; a.t = 0; }, step = (x, z) => { a.x += x * dt; a.z += z * dt; };
   const hurtK = (a.hp < a.mhp * .2 ? .66 : a.hp < a.mhp * .45 ? .85 : 1) * (a.bleed ? .9 : 1) * (wax ? .5 : 1) * (wade ? .72 : 1), fr = o => Math.abs(angDiff(a.yaw, Math.atan2(o.x - a.x, o.z - a.z)));
   if (a.st === 'free') {
-    const l = hyp(I.mx, I.mz), w = Bag.def(a), gun = w && (w.type === 'gun' || w.type === 'throw'); a.aim = I.aim && gun ? 1 : 0;
+    const l = hyp(I.mx, I.mz), w = Bag.def(a), gun = w && (w.type === 'gun' || w.type === 'throw'); a.aim = I.aim && gun && !a.lean ? 1 : 0;
     if (a.aim) { const tg = I.tg !== undefined ? I.tg : aimAt(a); if (tg) a.yaw = turnTo(a.yaw, Math.atan2(tg.x - a.x, tg.z - a.z), 7 * dt); else if (l > .2) a.yaw = turnTo(a.yaw, Math.atan2(I.mx, I.mz), 4 * dt); const m = l > .2 && (tg || I.tank) ? .8 * hurtK : 0; mv = m; if (m) step(I.mx / l * m, I.mz / l * m); a.steady = clamp(a.steady + dt * (tg ? .95 : 0) * a.k.aim * (m ? .25 : 1) * (a.hp < a.mhp * .3 ? .7 : 1) * (a.fever > 75 ? .75 : 1), 0, 1); a.back = m ? Math.sign(Math.cos(angDiff(a.yaw, Math.atan2(I.mx, I.mz)))) || 1 : 1; }
-    else { a.aimT = null; a.steady = 0; a.back = 1; if (l > .12) { a.yaw = turnTo(a.yaw, Math.atan2(I.mx, I.mz), (I.run ? 9 : 11) * dt); mv = (I.run ? 3.2 : 1.5 * clamp(l, .4, 1)) * hurtK * (a.k.fast || 1) * (w && w.heavy ? .94 : 1) * (I.boost || 1); const f = clamp(1.2 - Math.abs(angDiff(a.yaw, Math.atan2(I.mx, I.mz))) * .55, .15, 1); step(Math.sin(a.yaw) * mv * f, Math.cos(a.yaw) * mv * f); mv *= f; } else if (I.back) { step(-Math.sin(a.yaw) * hurtK, -Math.cos(a.yaw) * hurtK); mv = 1; a.back = -1; } }
+    else { a.aimT = null; a.steady = 0; a.back = 1; if (l > .12) { a.yaw = turnTo(a.yaw, Math.atan2(I.mx, I.mz), (I.run ? 9 : 11) * dt); mv = (a.lean ? 1.05 * clamp(l, .4, 1) : I.run ? 3.2 : 1.5 * clamp(l, .4, 1)) * hurtK * (a.k.fast || 1) * (w && w.heavy ? .94 : 1) * (I.boost || 1); const f = clamp(1.2 - Math.abs(angDiff(a.yaw, Math.atan2(I.mx, I.mz))) * .55, .15, 1); step(Math.sin(a.yaw) * mv * f, Math.cos(a.yaw) * mv * f); mv *= f; } else if (I.back) { step(-Math.sin(a.yaw) * hurtK, -Math.cos(a.yaw) * hurtK); mv = 1; a.back = -1; } }
     if (a.bleed && mv > .3) { a.hp = Math.max(0, a.hp - dt * 1.5); if (a.hp <= 0) hurtPerson(a, 1, 0, null, { force: 1, quiet: 1 }); if (rnd() < dt * 2.2) Fx.go('mark', a.room, a.x, a.z, rr(.05, .13)); }
   } else switch (a.st) {
     case 'down': { const l = hyp(I.mx, I.mz); if (l > .2 && a.t > .6) { a.yaw = turnTo(a.yaw, Math.atan2(I.mx, I.mz), 3 * dt); mv = .55; step(Math.sin(a.yaw) * mv, Math.cos(a.yaw) * mv); } break; }
@@ -244,6 +246,7 @@ function stepPerson(a, I, dt) {
     case 'held': { const f = a.by; if (!f || f.grab !== a) { fin(); a.by = null; } else { a.free = (a.free || 0) + dt * (a.ctl === 'ai' ? .5 * (a.k.strong || 1) : .1); if (a.free >= 1) { release(f); f.st = 'stagger'; f.t = 0; f.dur = 1.3; a.free = 0; Act.set(a, 'shove', { dur: .5, did: 1 }); } } break; }
     case 'help': { const b = a.tg; if (!b || (b !== a && (!alive(b) || b.room !== a.room || dist2(a, b) > 2.1)) || (!a.tend && b.st !== 'down')) { a.tend = 0; fin(); } else if (a.t > a.dur) { const was = b.st === 'down'; if (was) { Act.set(b, 'free'); b.ifr = 2; } b.hp = Math.min(b.mhp, Math.max(b.hp + (a.tend ? 18 : 0), was ? (a.tend ? 45 : 28) : 0)); if (a.tend) b.bleed = 0; if (was) { a.sc.helped++; Bag.warm(b, a, 25); Script.on('help', a, b); } b.show = 4; a.tend = 0; fin(); if (was) { if (b.ctl === 'ai') Talk.say(b, 'thanks', 1); else if (a.ctl === 'ai') Talk.say(a, 'gotYou', 1); } } break; }
     case 'work': if (a.snd && (a.sndT = (a.sndT || 0) - dt) <= 0) { a.sndT = .42; sfx(a.snd, a, .7); } if (a.t > a.dur) { const d = a.done, g = a.args || []; fin(); if (d) DONE[d](a, ...g); } break;
+    case 'man': Post.step(a, I, dt); break;
     case 'hold': { const q = G.doors[a.holdId]; if (!q || q.br || hyp(I.mx, I.mz) > .3 || !Script.pushing(a.holdId)) fin(); break; }
     case 'cross': if (a.tr) { a.tr.t += dt; mv = a.tr.t < .9 ? 1.1 : 1.3; if (!a.tr.sw) step(Math.sin(a.yaw) * .55, Math.cos(a.yaw) * .55); const W = CROSS(a); if (!a.tr.sw && a.tr.t > W[0]) { a.tr.sw = 1; crossDoor(a, doorOf(a.room, a.tr.L)); a.st = 'cross'; a.t = 0; } if (a.tr.t > W[1]) { a.tr = null; fin(); } } else fin(); break;
   }
@@ -256,11 +259,13 @@ const CROSS = a => Opt.quick && a === G.me || a.ctl === 'ai' ? [.45, .7] : [1.35
 const push = (a, b, m, k) => { const dx = a.x - b.x, dz = a.z - b.z, d = hyp(dx, dz); if (d >= m) return; if (d < .001) { a.x += .01; return; } const p = (m - d) / d; a.x += dx * p * k; a.z += dz * p * k; if (!b.person || b.ctl === 'ai') { b.x -= dx * p * (1 - k); b.z -= dz * p * (1 - k); } };
 
 /* walk a body along the navigation grid */
-function goTo(o, x, z, dt) {
-  const s = Stage.get(o.room), d = hyp(x - o.x, z - o.z); let tx = x, tz = z;
-  if (!Stage.clear(s, o.x, o.z, x, z)) {
-    o.pt = (o.pt || 0) - dt; if (!o.path || o.pt <= 0 || hyp(o.gx - x, o.gz - z) > 1.2) { o.path = Stage.path(s, o.x, o.z, x, z); o.gx = x; o.gz = z; o.pt = rr(.5, .9); }
-    if (o.path && o.path.length) { while (o.path.length > 1 && (hyp(o.path[0][0] - o.x, o.path[0][1] - o.z) < .3 || Stage.clear(s, o.x, o.z, o.path[1][0], o.path[1][1]))) o.path.shift(); tx = o.path[0][0]; tz = o.path[0][1]; }
+/* does the straight line from here to there pass too near any of these? */
+const nearWay = (av, x0, z0, x1, z1) => av.some(o => { const dx = x1 - x0, dz = z1 - z0, l = dx * dx + dz * dz || 1e-6, t = clamp(((o.x - x0) * dx + (o.z - z0) * dz) / l, 0, 1); return hyp(x0 + dx * t - o.x, z0 + dz * t - o.z) < Math.min(o.r, hyp(o.x - x0, o.z - z0) - .2, hyp(o.x - x1, o.z - z1) - .1); });
+function goTo(o, x, z, dt, av) {
+  const s = Stage.get(o.room), d = hyp(x - o.x, z - o.z); let tx = x, tz = z; if (av && !av.length) av = null;
+  if (!Stage.clear(s, o.x, o.z, x, z) || (av && nearWay(av, o.x, o.z, x, z))) {
+    o.pt = (o.pt || 0) - dt; if (!o.path || o.pt <= 0 || hyp(o.gx - x, o.gz - z) > 1.2) { o.path = av && Stage.path(s, o.x, o.z, x, z, av) || Stage.path(s, o.x, o.z, x, z); o.gx = x; o.gz = z; o.pt = rr(.5, .9); }
+    if (o.path && o.path.length) { while (o.path.length > 1 && (hyp(o.path[0][0] - o.x, o.path[0][1] - o.z) < .3 || (Stage.clear(s, o.x, o.z, o.path[1][0], o.path[1][1]) && !(av && nearWay(av, o.x, o.z, o.path[1][0], o.path[1][1]))))) o.path.shift(); tx = o.path[0][0]; tz = o.path[0][1]; }
   } else o.path = null; const l = hyp(tx - o.x, tz - o.z) || 1; return { d, x: (tx - o.x) / l, z: (tz - o.z) / l };
 }
 
@@ -270,5 +275,5 @@ const isOpen = L => !L.lock || !!G.flags['open_' + L.id], unlock = id => { G.fla
 const NOLEAF = L => !!LEAFLESS[L.style], canPass = L => isOpen(L) && !doorSt(L).bd;
 function crossDoor(o, d) {
   const p = doorOf(d.to, d.L), from = o.room; if (o.foe && ROOMS[d.to].calm && !G.flags.siege_all) { o.trail = null; o.st = 'idle'; o.hunt = 0; return; } o.room = d.to; const j = o.person && o.ctl !== 'ai' ? 0 : rr(-.3, .3); o.x = p.ix + p.n[1] * j; o.z = p.iz + p.n[0] * j; o.yaw = Math.atan2(p.n[0], p.n[1]); o.path = null; o.y = Stage.ht(Stage.get(d.to), o.x, o.z);
-  if (o.person) { o.ifr = Math.max(o.ifr, .6); if (!o.tr) { o.st = 'free'; o.t = 0; } for (const f of G.foes) if (f.room === from && f.tg === o && !f.was_ && ['chase', 'wind', 'strike'].includes(f.st) && FOE[f.ty].r < 1 && rnd() < (FOE[f.ty].boss ? 1 : .6)) f.trail = { room: from, x: d.ix, z: d.iz, id: d.L.id }; if (o === G.me) { G.view = o.room; UI.place(ROOMS[o.room].name); } Script.on('enter', o, from); }
+  if (o.person) { o.ifr = Math.max(o.ifr, .6); if (!o.tr) { o.st = 'free'; o.t = 0; } for (const f of G.foes) if (f.room === from && f.tg === o && !f.was_ && ['chase', 'wind', 'strike'].includes(f.st) && FOE[f.ty].r < 1 && rnd() < (FOE[f.ty].boss ? ((SCN[G.scn].noBoss || []).includes(d.to) ? 0 : 1) : .55)) f.trail = { room: from, x: d.ix, z: d.iz, id: d.L.id }; if (o === G.me) { G.view = o.room; UI.place(ROOMS[o.room].name); } Script.on('enter', o, from); }
 }

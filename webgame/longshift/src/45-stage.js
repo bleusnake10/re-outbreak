@@ -47,13 +47,18 @@ const Stage = {
     const d = hyp(x1 - x0, z1 - z0), n = Math.ceil(d / .15); for (let i = 1; i < n; i++) { const t = i / n, x = lerp(x0, x1, t), z = lerp(z0, z1, t); if (s.round && hyp(x - s.round[0], z - s.round[1]) < s.round[2] - .1) return false; for (const b of s.solids) if (b[4] > 1.35 && !(x1 > b[0] && x1 < b[2] && z1 > b[1] && z1 < b[3]) && x > b[0] && x < b[2] && z > b[1] && z < b[3]) return false; } return true;
   },
   /* breadth-first path; returns world points */
-  path(s, x0, z0, x1, z1) {
-    const w = s.nw, h = s.nh, g = s.g; let [ax, az] = this.cell(s, x0, z0), [bx, bz] = this.cell(s, x1, z1);
+  path(s, x0, z0, x1, z1, av) {
+    const w = s.nw, h = s.nh, C = this.CELL, g = av ? s.g.slice() : s.g; if (av) for (const o of av) { const r = Math.min(o.r, hyp(o.x - x0, o.z - z0) - .2, hyp(o.x - x1, o.z - z1) - .1); if (r <= .1) continue; const [ci, cj] = this.cell(s, o.x, o.z), n = Math.ceil(r / C); for (let j = Math.max(0, cj - n); j <= Math.min(h - 1, cj + n); j++) for (let i = Math.max(0, ci - n); i <= Math.min(w - 1, ci + n); i++) if (hyp(-s.W / 2 + (i + .5) * C - o.x, -s.D / 2 + (j + .5) * C - o.z) < r) g[j * w + i] = 1; } let [ax, az] = this.cell(s, x0, z0), [bx, bz] = this.cell(s, x1, z1);
     const free = (x, z) => { if (!g[z * w + x]) return [x, z]; for (let r = 1; r < 9; r++) for (let j = -r; j <= r; j++) for (let i = -r; i <= r; i++) { const X = x + i, Z = z + j; if (Math.max(Math.abs(i), Math.abs(j)) === r && X >= 0 && Z >= 0 && X < w && Z < h && !g[Z * w + X]) return [X, Z]; } return [x, z]; };
     [ax, az] = free(ax, az); [bx, bz] = free(bx, bz); const st = bz * w + bx, en = az * w + ax, prev = new Int32Array(w * h).fill(-1), q = [st]; prev[st] = st;
     for (let i = 0; i < q.length && prev[en] < 0; i++) { const c = q[i], x = c % w, z = c / w | 0; for (const [dx, dz] of _dirs) { const X = x + dx, Z = z + dz; if (X < 0 || Z < 0 || X >= w || Z >= h) continue; const n = Z * w + X; if (g[n] || prev[n] >= 0) continue; if (dx && dz && (g[z * w + X] || g[Z * w + x])) continue; prev[n] = c; q.push(n); } }
     if (prev[en] < 0) return null; const out = []; let c = en; while (c !== st) { out.push([-s.W / 2 + (c % w + .5) * this.CELL, -s.D / 2 + ((c / w | 0) + .5) * this.CELL]); c = prev[c]; } out.push([x1, z1]); return out;
   }
+};
+/* walking distance from a point to everywhere else in the room, in metres; -1 where nobody can go */
+Stage.flood = function (s, x, z) {
+  const w = s.nw, h = s.nh, g = s.g, D = new Float32Array(w * h).fill(-1), q = []; let [ax, az] = this.cell(s, x, z); for (let r = 0; r < 6 && !q.length; r++) for (let j = -r; j <= r && !q.length; j++) for (let i = -r; i <= r; i++) { const X = ax + i, Z = az + j; if (X >= 0 && Z >= 0 && X < w && Z < h && !g[Z * w + X]) { q.push(Z * w + X); D[Z * w + X] = 0; break; } }
+  for (let i = 0; i < q.length; i++) { const c = q[i], cx = c % w, cz = c / w | 0; for (const [dx, dz] of _dirs) { const X = cx + dx, Z = cz + dz; if (X < 0 || Z < 0 || X >= w || Z >= h) continue; const n = Z * w + X; if (g[n] || D[n] >= 0 || (dx && dz && (g[cz * w + X] || g[Z * w + cx]))) continue; D[n] = D[c] + (dx && dz ? 1.41 : 1) * this.CELL; q.push(n); } } return D;
 };
 const _dirs = [[1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [1, -1], [-1, 1], [-1, -1]];
 const doorSide = (id, p) => { const [W, D] = ROOMS[id].size; return Math.abs(p[0]) >= W / 2 - .01 ? (p[0] < 0 ? 'W' : 'E') : (p[1] < 0 ? 'N' : 'S'); };

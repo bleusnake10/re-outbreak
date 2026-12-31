@@ -2,7 +2,7 @@
 const UPRIGHT = f => !['dead', 'down', 'slump', 'seat'].includes(f.st);
 /* can this one tell that you are there? hiding works unless it watched you do it */
 /* somebody on the ground is left alone after a few bites, for long enough to be got up again */
-const spare = a => a.st === 'down' && a.nibT > G.t, nibble = (f, a, fv, cool) => { if (spare(a)) { f.tg = null; f.think = .4; f.known = 0; return; } if (a.nibL > G.t - 1) return; a.nibL = G.t; f.cool = cool; if (a.nibT === undefined || a.nibT < G.t - 20 || a.t < 1.2) a.nib = 0; a.nib = (a.nib || 0) + 1; if (a.nib >= 3) { a.nib = 0; a.nibT = G.t + [16, 13, 10, 8][DIFF[G.diff].more]; f.tg = null; f.think = .6; f.known = 0; } hurtPerson(a, 0, fv, null, { force: 1, quiet: 1 }); };
+const spare = a => a.st === 'down' && a.nibT > G.t, nibble = (f, a, fv, cool) => { if (spare(a)) { f.tg = null; f.think = .4; f.known = 0; return; } if (a.nibL > G.t - 1) return; if (a.t < 1.2 || !(a.nibL > G.t - 12)) a.nib = 0; a.nibL = G.t; f.cool = cool; a.nib = (a.nib || 0) + 1; if (a.nib >= 3) { a.nib = 0; a.nibT = G.t + [16, 13, 10, 8][DIFF[G.diff].more]; f.tg = null; f.think = .6; f.known = 0; } hurtPerson(a, 0, fv, null, { force: 1, quiet: 1 }); };
 const senses = (f, a) => alive(a) && a.room === f.room && a.st !== 'cross' && !(a.st === 'hide' && a.hideFrom !== f.id) && !a.unseen && !spare(a);
 function wakeFoe(f) { f.wake = 0; f.sleep = 0; f.st = f.st === 'slump' || f.st === 'seat' ? 'rise' : 'chase'; f.t = 0; sfx(f.ty === 'snuff' ? 'skit' : f.ty === 'loper' ? 'hiss' : 'moan', f, 1.5); }
 function stepFoe(f, dt) {
@@ -63,8 +63,12 @@ const Drip = {
 
 /* ---------- the three who have names ---------- */
 const Boss = {
+  /* a shout, or a blow, turns it round */
+  call(p, s) { for (const f of G.foes) if (f.room === p.room && FOE[f.ty].boss && f.ty !== 'mother' && ['chase', 'wind', 'strike'].includes(f.st)) { f.mad = p.i; f.madT = G.t + s; f.think = 0; f.known = Math.max(f.known || 0, 2.5); } },
+  /* can this spot be reached, and worked at for so many seconds, before it gets there? */
+  room(a, x, z, secs) { return !G.foes.some(f => f.room === a.room && FOE[f.ty].boss && f.ty !== 'mother' && !['down', 'dead', 'away'].includes(f.st) && !(f.tg && f.tg !== a && f.madT > G.t + 1) && hyp(f.x - x, f.z - z) / 1.45 < hyp(a.x - x, a.z - z) / 3 + secs); },
   hit(f, dmg, by, o) {
-    if (['away', 'leave', 'dead'].includes(f.st)) return; f.show = 1; let k = 1; const facing = by.x !== undefined && Math.abs(angDiff(f.yaw, Math.atan2(by.x - f.x, by.z - f.z))) < .6;
+    if (['away', 'leave', 'dead'].includes(f.st)) return; f.show = 1; if (by.i !== undefined && by.ctl && (dmg > 14 || rnd() < .3)) { f.mad = by.i; f.madT = Math.max(f.madT || 0, G.t + 3); } let k = 1; const facing = by.x !== undefined && Math.abs(angDiff(f.yaw, Math.atan2(by.x - f.x, by.z - f.z))) < .6;
     if (f.ty === 'usher') { if (o.gun && o.crit && facing) { k = 1.5; f.lampT = 2.2; } if (o.jet === 'foam') return; }
     if (f.ty === 'chandler') { if (f.soft > 0) k = o.jet === 'steam' ? 1.2 : 1.15; else { k = o.lime || o.thrown ? .6 : .14; if (!o.jet && !G.flags.hintWax) { G.flags.hintWax = 1; after(.6, 'hintWax', by.i || 0); } } if (o.jet === 'steam' && !G.flags.softened && f.soft > 3) { G.flags.softened = 1; sfx('drip', f, 2); tellAll('The wax is running. Hit him now.', 3); } }
     if (f.ty === 'mother') { const c = hyp(by.x - f.x, by.z - f.z); k = f.open > 0 ? (o.jet ? 1.6 : 2.0) : .34; if (o.fire || o.jet === 'flame') { k *= 1.3; if (f.open <= 0 && rnd() < (o.jet ? .04 : .8)) this.open(f, 4); } if (c < 0) return; }
@@ -72,16 +76,17 @@ const Boss = {
   },
   open(f, t) { f.open = Math.max(f.open, t); sfx('split', f); },
   fall(f, by) { if (f.grab) release(f); f.t = 0; f.fall = 1; sfx('roar', f); Fx.go('quake', f.room, 1); if (f.ty === 'usher' && !G.flags.signdown) { f.st = 'down'; f.dur = 50; f.hp = 0; G.flags.usher = 'out'; if (by && by.sc) by.sc.kills++; Script.on('bossDown', f, by); return; } f.st = 'dead'; G.kills++; if (by && by.sc) by.sc.kills++; Script.on('bossDead', f, by); },
-  seek(f, dt) { if (f.think > 0) return; f.think = .3; let b = null, bs = 1e9; for (const a of G.party) { if (!alive(a) || a.room !== f.room || (a.st === 'hide' && a.hideFrom !== f.id) || a.unseen || spare(a)) continue; const d = dist2(a, f) * (a.st === 'down' ? 2 : 1) + (a.st === 'down' ? 3 : 0) + (a.ctl === 'ai' ? .5 : 0); if (d < bs) { bs = d; b = a; } } f.tg = b; },
+  seek(f, dt) { if (f.think > 0) return; f.think = .3; let b = null, bs = 1e9; for (const a of G.party) { if (!alive(a) || a.room !== f.room || (a.st === 'hide' && a.hideFrom !== f.id) || a.unseen || spare(a)) continue; const d = dist2(a, f) * (a.st === 'down' ? 2 : 1) + (a.st === 'down' ? 3 : 0) + (a.ctl === 'ai' ? .5 : 0) - (f.mad === a.i && f.madT > G.t && a.st !== 'down' ? 7 : 0); if (d < bs) { bs = d; b = a; } } f.tg = b; },
   step(f, dt) { if (f.st === 'dead' || f.st === 'away') return; this[f.ty](f, dt); },
   /* he follows his own light: out of the beam, he has to look for you */
   usher(f, dt) {
     const S_ = Stage.get(f.room), ox = f.x, oz = f.z, D = FOE.usher; let mv = 0; f.lampT = Math.max(0, (f.lampT || 0) - dt); if (f.st === 'down') { if (f.t > f.dur) { f.st = 'rise'; f.t = 0; f.hp = f.mhp * .55; G.flags.usher = 'up'; sfx('roar', f); } return; } if (f.st === 'rise') { if (f.t > 2.2) f.st = 'chase'; return; }
-    this.seek(f, dt); let T = f.tg && f.tg.room === f.room && alive(f.tg) ? f.tg : null; const d = T ? dist2(f, T) : 99, aw = T ? Math.abs(angDiff(f.yaw + (f.swp || 0), Math.atan2(T.x - f.x, T.z - f.z))) : 9, lit = T && f.lampT <= 0 && aw < .42 && d < 13 && Stage.sight(S_, f.x, f.z, T.x, T.z); if (lit) f.known = 4; f.known = Math.max(0, (f.known || 0) - dt); if (T && d < 2.4) f.known = 2;
+    this.seek(f, dt); let T = f.tg && f.tg.room === f.room && alive(f.tg) ? f.tg : null; const d = T ? dist2(f, T) : 99, aw = T ? Math.abs(angDiff(f.yaw + (f.swp || 0), Math.atan2(T.x - f.x, T.z - f.z))) : 9, lit = T && !(f.lull > 0) && f.lampT <= 0 && aw < .42 && d < 13 && Stage.sight(S_, f.x, f.z, T.x, T.z); if (lit) f.known = 4; f.known = Math.max(0, (f.known || 0) - dt); if (T && d < 2.4) f.known = 2;
+    if (f.lull > 0) { f.lull -= dt; f.swp = Math.sin(G.t * 1.1) * .8; if (d > 2.4 && !f.hurtT) return moveFoe(f, 0, dt, S_, ox, oz, 2); f.lull = 0; }
     if (lit && f.st === 'chase' && d > 2 && d < 7) { T.glare = (T.glare || 0) + dt; if (T.glare > 1.5 && able(T) && T.st === 'free') { T.glare = -3; Act.set(T, 'hurt', { dur: .6 }); tell(T, 'The light. You cannot see past it.', 1.8); } }
     if (f.st === 'stagger') { if (f.t > f.dur) { f.st = 'chase'; f.t = 0; } }
     else if (f.st === 'wind') { if (T) f.yaw = turnTo(f.yaw, Math.atan2(T.x - f.x, T.z - f.z), 2.6 * dt); if (f.t > .8) { f.st = 'strike'; f.t = 0; f.did = 0; sfx('swing', f, 1.6); } }
-    else if (f.st === 'strike') { if (f.t < .35) { f.x += Math.sin(f.yaw) * 2.6 * dt; f.z += Math.cos(f.yaw) * 2.6 * dt; } if (f.t > .12 && f.t < .5) for (const a of G.party) if (a.room === f.room && able(a) && a.st !== 'hide' && dist2(a, f) < 1.55 && Math.abs(angDiff(f.yaw, Math.atan2(a.x - f.x, a.z - f.z))) < 1.1) hurtPerson(a, D.dmg, D.fv, f, { bleed: .25 }); if (f.t > 1.15) { f.st = 'chase'; f.t = 0; f.cool = rr(.8, 1.6); } }
+    else if (f.st === 'strike') { if (f.t < .35) { f.x += Math.sin(f.yaw) * 2.6 * dt; f.z += Math.cos(f.yaw) * 2.6 * dt; } if (f.t > .12 && f.t < .5) for (const a of G.party) if (a.room === f.room && able(a) && a.st !== 'hide' && dist2(a, f) < 1.55 && Math.abs(angDiff(f.yaw, Math.atan2(a.x - f.x, a.z - f.z))) < 1.1) hurtPerson(a, D.dmg, D.fv, f, { bleed: .25 }); if (f.t > 1.15) { f.st = 'chase'; f.t = 0; f.cool = rr(1.5, 2.4) - DIFF[G.diff].more * .3; } }
     else { f.swp = f.known > 0 ? damp(f.swp || 0, 0, 5, dt) : Math.sin(G.t * .9 + f.id) * .75; if (T && f.known > 0) { f.trail = null; const g = goTo(f, T.x, T.z, dt); if (d < D.reach && f.cool <= 0 && T.st !== 'down') { f.st = 'wind'; f.t = 0; sfx('usher', f, 1); } else if (d > 1.1) { mv = 1.45 * (G.diff === 'grim' ? 1.15 : 1); f.yaw = turnTo(f.yaw, Math.atan2(g.x, g.z), 2.6 * dt); } else if (T.st === 'down' && f.cool <= 0) { nibble(f, T, 6, 1.7); } }
       else if (f.trail && f.trail.room === f.room) { const e = f.trail, g = goTo(f, e.x, e.z, dt); if (g.d > .8) { mv = 1.3; f.yaw = turnTo(f.yaw, Math.atan2(g.x, g.z), 2.6 * dt); f.dw = 1.2; } else atDoor(f, dt, e.id); }
       else { f.roam = (f.roam || 0) - dt; if (f.roam <= 0 && !T) { f.roam = rr(9, 16); const h = huntRoom(f), L = h && LINKS.find(l => l.id === h.id); if (h && !(SCN[G.scn].noBoss || []).includes(doorOf(f.room, L).to)) f.trail = h; } mv = wander(f, dt) ? .9 : 0; } }

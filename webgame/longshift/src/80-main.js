@@ -15,7 +15,7 @@ const Thumb = { c: {}, get(k) { if (this.c[k]) return this.c[k]; if (!R3.gl) ret
 const Intro = {
   L: null, n: 0, t: 0,
   play(shots, done) { this.L = shots; this.n = -1; this.done = done; document.body.classList.add('story'); this.next(); },
-  next() { this.n++; const s = this.L[this.n]; if (G) G.foes = G.foes.filter(f => !f.tmp); if (!s) return this.fin(); this.t = 0; this.tx = 0; $('tape').textContent = ''; if (s.r) { G.view = s.r; for (const c of s.cast || []) newFoe('walker', s.r, c[2], c[3], { look: c[0], st: c[1], yaw: c[4], tmp: 1, y: ROOMS[s.r].ht ? ROOMS[s.r].ht(c[2], c[3]) : 0 }); } },
+  next() { this.n++; const s = this.L[this.n]; if (G) G.foes = G.foes.filter(f => !f.tmp); if (!s) return this.fin(); this.t = 0; this.tx = 0; $('tape').textContent = ''; if (s.r) { G.view = s.r; for (const c of s.cast || []) newFoe(c[5] || 'walker', s.r, c[2], c[3], { look: c[0], st: c[1], yaw: c[4], tmp: 1, y: ROOMS[s.r].ht ? ROOMS[s.r].ht(c[2], c[3]) : 0 }); } },
   skip() { if (!this.L) return; const s = this.L[this.n]; if (s && s.s && this.tx < s.s.length && this.t > .3) { this.tx = s.s.length; $('tape').textContent = s.s; this.t = Math.max(this.t, s.d * .45); return; } this.next(); },
   fin() { this.L = null; document.body.classList.remove('story'); $('tape').textContent = ''; const d = this.done; this.done = null; if (d) d(); },
   end() { if (this.L) { this.done = null; this.fin(); } if (G.mode === 'intro') Game.begin(); },
@@ -148,5 +148,5 @@ const Game = {
   }
 };
 let R3sc = null;
-window.__game = { get G() { return G; }, Game, Script, SCN, In, UI, Act, Bag, Stage, R3, Save, Fx, Net, Select, Intro, Cmd, Do, Boss, AI, Opt, Looks, Thumb, ROOMS, DOORS, LINKS, step(n, dt = 1 / 60) { for (let i = 0; i < n; i++) Game.step(dt); }, draw(dt = 1 / 60) { UI.frame(dt); Game.draw(dt); } };
+window.__game = { promptFor, get G() { return G; }, Game, Script, SCN, In, UI, Act, Bag, Stage, R3, Save, Fx, Net, Select, Intro, Cmd, Do, Boss, AI, Opt, Looks, Thumb, ROOMS, DOORS, LINKS, step(n, dt = 1 / 60) { for (let i = 0; i < n; i++) Game.step(dt); }, draw(dt = 1 / 60) { UI.frame(dt); Game.draw(dt); } };
 Game.boot();

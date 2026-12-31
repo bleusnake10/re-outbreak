@@ -32,7 +32,7 @@ SCN.reel = {
     put('r_office', -.35, -1.1, 'aspirin', 1, .76); put('r_office', .5, 2.0, 'tonic', 1, .77); if (D.set === 0) put('r_office', -1.6, 1.8, 'tin');
     put('r_aud', -.5, 3.4, 'bottle'); put('r_aud', 7.2, .8, 'bandage'); put('r_aud', -7.2, 6.6, 'crowbar', 60); put('r_aud', .4, -5.4, 'rounds', am(6)); if (D.set < 3) put('r_aud', -7.3, -3.2, 'quinine');
     put('r_mezz', -3.6, -2.75, 'cleaver', 20, 1.06); put('r_mezz', -1.4, -2.8, 'tonic', 1, 1.06); put('r_mezz', 6.0, 2.7, 'mop', 14); put('r_mezz', 2.3, .1, 'tableleg', 12); put('r_mezz', 4.9, -2.1, 'alcohol', 1, .77); put('r_mezz', -5.6, 2.6, 'planks', 2); put('r_mezz', 3.3, -.4, 'bottle', 1, .77);
-    put('r_wash', .7, 2.45, alt(['tin', 'clean']), 1, .9); put('r_wash', -.4, -2.55, 'aspirin', 1, .86); put('r_wash', 2.7, 1.0, 'pipe', 26);
+    put('r_wash', .7, 2.45, alt(['tin', 'clean']), 1, .9); put('r_wash', -.4, -2.55, 'aspirin', 1, .86); put('r_wash', 1.6, 2.2, 'pipe', 26);
     put('r_booth', 1.7, 1.95, 'reel', 1, .74); put('r_booth', 2.6, 1.95, 'reel', 1, .74); put('r_booth', -2.3, 1.45, 'lighter', 1, .76); put('r_booth', -2.0, 1.75, 'tape', 1, .76); put('r_booth', 2.95, .55, 'shells', am(4), .1);
     put('r_stage', 1.7, .5, 'planks', 3); put('r_stage', 4.1, -1.8, 'nails', 20, .62); put('r_stage', 5.4, 1.8, 'battery'); put('r_stage', -4.4, -1.6, 'brick'); put('r_stage', -.9, 1.7, 'bandage');
     const g = alt([['r_stage', 3.0, -1.7, .72], ['r_boil', 1.9, 1.9, 0]]); put(g[0], g[1], g[2], 'nailgun', am(30), g[3]); const c = alt([['r_boil', -3.8, 1.2, 0], ['r_roof', 6.6, 2.6, 0]]); put(c[0], c[1], c[2], 'coach', 2, c[3]);

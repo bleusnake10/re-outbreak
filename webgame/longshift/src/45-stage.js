@@ -18,7 +18,7 @@ const Stage = {
   CELL: .25,
   nav(s) {
     const c = this.CELL, w = Math.ceil(s.W / c), h = Math.ceil(s.D / c), g = new Uint8Array(w * h);
-    const xs = s.R.shape; for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) { const x = -s.W / 2 + (i + .5) * c, z = -s.D / 2 + (j + .5) * c; if (this.blocked(s, x, z, .27)) g[j * w + i] = 1; else if (s.R.ht) { const y = s.R.ht(x, z); if (Math.abs(s.R.ht(x + c, z) - y) > .34 || Math.abs(s.R.ht(x, z + c) - y) > .34 || Math.abs(s.R.ht(x - c, z) - y) > .34 || Math.abs(s.R.ht(x, z - c) - y) > .34) g[j * w + i] = 1; } }
+    const xs = s.R.shape; for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) { const x = -s.W / 2 + (i + .5) * c, z = -s.D / 2 + (j + .5) * c; if (this.blocked(s, x, z, .27)) g[j * w + i] = 1; else if (s.R.ht) { const y = s.R.ht(x, z); if (Math.abs(s.R.ht(x + c, z) - y) > .27 || Math.abs(s.R.ht(x, z + c) - y) > .27 || Math.abs(s.R.ht(x - c, z) - y) > .27 || Math.abs(s.R.ht(x, z - c) - y) > .27) g[j * w + i] = 1; } }
     s.nw = w; s.nh = h; s.g = g;
   },
   blocked(s, x, z, r) {
@@ -27,7 +27,7 @@ const Stage = {
     for (const b of s.solids) { const dx = x - clamp(x, b[0], b[2]), dz = z - clamp(z, b[1], b[3]); if (dx * dx + dz * dz < r * r) return true; } return false;
   },
   /* a step too high to take: used with rooms that have levels */
-  ledge(s, x0, z0, x1, z1) { return s.R.ht && Math.abs(s.R.ht(x1, z1) - s.R.ht(x0, z0)) > .3; },
+  ledge(s, x0, z0, x1, z1) { return s.R.ht && Math.abs(s.R.ht(x1, z1) - s.R.ht(x0, z0)) > .42; },
   /* push a circle out of everything solid */
   resolve(s, o, r, extra) {
     for (let it = 0; it < 3; it++) {
@@ -44,7 +44,7 @@ const Stage = {
   clear(s, x0, z0, x1, z1) { const d = hyp(x1 - x0, z1 - z0), n = Math.ceil(d / .18); for (let i = 1; i < n; i++) { const t = i / n, [a, b] = this.cell(s, lerp(x0, x1, t), lerp(z0, z1, t)); if (s.g[b * s.nw + a]) return false; } return true; },
   /* can a shot at chest height pass? low furniture does not stop it */
   sight(s, x0, z0, x1, z1) {
-    const d = hyp(x1 - x0, z1 - z0), n = Math.ceil(d / .15); for (let i = 1; i < n; i++) { const t = i / n, x = lerp(x0, x1, t), z = lerp(z0, z1, t); if (s.round && hyp(x - s.round[0], z - s.round[1]) < s.round[2] - .1) return false; for (const b of s.solids) if (b[4] > 1.35 && x > b[0] && x < b[2] && z > b[1] && z < b[3]) return false; } return true;
+    const d = hyp(x1 - x0, z1 - z0), n = Math.ceil(d / .15); for (let i = 1; i < n; i++) { const t = i / n, x = lerp(x0, x1, t), z = lerp(z0, z1, t); if (s.round && hyp(x - s.round[0], z - s.round[1]) < s.round[2] - .1) return false; for (const b of s.solids) if (b[4] > 1.35 && !(x1 > b[0] && x1 < b[2] && z1 > b[1] && z1 < b[3]) && x > b[0] && x < b[2] && z > b[1] && z < b[3]) return false; } return true;
   },
   /* breadth-first path; returns world points */
   path(s, x0, z0, x1, z1) {

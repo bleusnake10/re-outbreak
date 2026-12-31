@@ -17,7 +17,7 @@ Object.assign(UI, {
     } else if (kind === 'board') {
       const g = el('div', 'sws'); (w.o || []).forEach(([k, l, off, tag], i) => { const b = mk(k, '', off, 'sw' + (w.on && w.on[i] ? ' on' : '')); b.append(el('em', '', String(i + 1)), el('span', 'lv'), el('i', 'lp'), el('b', tag ? '' : 'no', tag || 'no label')); b.setAttribute('aria-label', `Breaker ${i + 1}${tag ? ', ' + tag : ''}: ${w.on && w.on[i] ? 'on' : 'off'}`); g.append(b); }); const f = el('div', 'load'); f.append(el('span', '', 'Load')); if (w.load) for (let i = 0; i < w.load[1]; i++) f.append(el('i', i < w.load[0] ? 'y' : '')); box.replaceChildren(...head, g, f, mk('leave', 'Step away', 0, 'lv2'));
     } else { const o = el('div', 'po'); (w.o || []).forEach(([k, l, off, tag], i) => { const b = mk(k, '', off); b.append(el('kbd', '', String(i + 1)), document.createTextNode(l)); if (tag) b.append(el('small', '', tag)); o.append(b); }); box.replaceChildren(...head, o); }
-    this.pnK = ks; if (this.pnS >= ks.length) this.pnS = 0;
+    this.pnK = ks; if (this.pnS >= ks.length) this.pnS = 0; const at = box.querySelector('.at'); if (at && box.scrollHeight > box.clientHeight + 2 && !In.touch) at.scrollIntoView({ block: 'nearest' });
   },
   pnGo(n) { const e = this.pnK && this.pnK[n]; if (!e) return; const [k, off] = e; if (off) return Snd.play('locked', .4); if (k === 'leave' || k === 'Leave') return Do('let'); if (k === 'Clear') { this.kv = ''; Snd.play('keypad'); return; } if (/^\d$/.test(k) && this.pnW && $('panel').dataset.k === 'pad') return this.dig(k); Snd.play('ui'); Do('pn', k); },
   dig(d) { const P = this.pnDef(); if (!P) return; Snd.play('keypad'); this.kv += d; if (this.kv.length >= (P.len || 3)) { const v = this.kv; this.kv = ''; Do('pn', v); } },

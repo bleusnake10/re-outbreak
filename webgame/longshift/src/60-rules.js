@@ -45,8 +45,9 @@ const FOE = {
 let foeId = 1;
 function newFoe(ty, room, x, z, o = {}) {
   const d = FOE[ty], D = DIFF[G.diff], f = Object.assign({ foe: 1, ty, id: foeId++, room, x, y: 0, z, yaw: rnd() * TAU, hp: d.hp * (d.boss ? D.boss * (.55 + .45 * G.party.length / 3) * (G.party.length < 2 ? d.one || 1 : 1) : D.foe * rr(.8, 1.2)), st: 'idle', t: 0, ph: rnd() * 9, sp: 0, v: 0, pace: rr(.55, 1.0) * (D.more > 1 ? 1.12 : 1), rises: 0, think: rnd(), cool: 0, hurtT: 0, kx: 0, kz: 0, poise: 0, moan: rr(1, 8), alert: 0, crawl: 0, burn: 0 }, o);
-  f.mhp = f.hp; if (ty === 'walker' && !f.look) f.look = 'w_' + pick(SCN[G.scn].crowd); f.rig = ty === 'snuff' ? new GloryRig() : new Rig(d.sc || bodyScale(f.look || ty) * (.98 + (f.id * 37 % 7) * .007)); G.foes.push(f); return f;
+  f.mhp = o.mhp || f.hp; if (ty === 'walker' && !f.look) f.look = 'w_' + pick(SCN[G.scn].crowd); f.rig = foeRig(f); G.foes.push(f); return f;
 }
+function foeRig(f) { return f.ty === 'snuff' ? new GloryRig() : new Rig(FOE[f.ty].sc || bodyScale(f.look || f.ty) * (.98 + (f.id * 37 % 7) * .007)); }
 const drop = (room, x, z, k, n = 1, o) => { const it = Object.assign({ room, x, y: 0, z, k, n, ry: rnd() * TAU, id: 'i' + (foeId++), t: 0 }, o); const s = Stage.get(room); if (!it.y) it.y = Stage.ht(s, x, z); G.items.push(it); return it; };
 /* named callbacks on game time: these survive a save */
 const Late = {}, after = (t, f, ...a) => G.later.push({ f, a, t: G.t + t });

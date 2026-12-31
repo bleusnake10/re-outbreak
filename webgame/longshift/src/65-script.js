@@ -38,10 +38,11 @@ const Script = {
 
   on(ev, a, b, c) {
     const F = G.flags, S = SCN[G.scn];
-    if (ev === 'enter') { if (a.ctl !== 'ai') { F['seen_' + a.room] = 1; Save.write(); } }
+    if (ev === 'enter' && a.ctl !== 'ai') F['seen_' + a.room] = 1;
     if (ev === 'land' && ITEMS[b.k].fire === 2) mark('reel'); if (ev === 'mix') mark('mix'); if (ev === 'help' && a.ctl !== 'ai') mark('help'); if (ev === 'douse') mark('douse');
     if (ev === 'npcHit' && a.st !== 'gone') { a.hp -= 25; sfx(a.c.fem ? 'hurtf' : 'hurtm', a); if (a.hp <= 0) npcTurns(a); }
     if (S.on) S.on(ev, a, b, c);
+    if (ev === 'enter' && a.ctl !== 'ai') Save.write(); /* last: what walking in here set off has to be in it */
   },
   /* keeps the empty rooms from staying empty */
   direct(dt) {
@@ -58,7 +59,7 @@ const Script = {
   over(dt) {
     const V = G.v, H = G.party.filter(a => a.ctl !== 'ai'), left = H.filter(a => alive(a)), walking = H.some(a => a.fi && G.foes.some(f => f.pc === a.i)), S = SCN[G.scn]; if (S.waits && G.party.some(a => a.saved) && !left.length && !walking && S.waits(G.flags, V)) { V.wait = 0; return; } if (G.party.some(a => a.saved) && !left.length && !walking) { const waiting = G.party.some(a => a.ctl === 'ai' && able(a) && a.room === V.exit && !(V.clock && V.clock.t <= 0)); V.wait = (V.wait || 0) + dt; if (!waiting && V.wait > 1.5 || V.wait > 9) return Game.finish(true); return; } V.wait = 0;
     if (!left.length && !walking) { V.fail = (V.fail || 0) + dt; if (V.fail > 2.5) Game.finish(false, H.some(a => a.left) ? 'left' : 'turned'); return; }
-    const up = G.party.some(a => able(a)), self = left.some(a => a.inv.some(i => i && ITEMS[i.k].hp) || grit(a)); V.fail = !up && !self ? (V.fail || 0) + dt : 0; if (V.fail > 7) Game.finish(false, 'down');
+    const up = G.party.some(a => able(a)), self = left.some(a => a.inv.some(i => i && ITEMS[i.k].hp) || grit(a)); V.fail = !up && !self ? (V.fail || 0) + dt : 0; if (V.fail > 7) Game.finish(G.party.some(a => a.saved), 'down');
   },
   step(dt) {
     const S = SCN[G.scn], V = G.v; for (const n of G.npcs) n.t += dt; Post.tick(dt); this.direct(dt); if (G.flags.siege) this.siege(dt); if (S.step) S.step(dt, G.flags, V); if (V.clock) { const o = V.clock.t; V.clock.t -= dt; for (const m of [60, 30, 10]) if (o > m && V.clock.t <= m) Script.on('clock', m); if (o > 0 && V.clock.t <= 0) S.zero && S.zero(); } this.over(dt);

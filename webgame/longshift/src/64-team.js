@@ -93,7 +93,7 @@ const Lean = {
 /* ---------- a few seconds of somebody else's eyes, in the middle of it all ---------- */
 const Scene = {
   shots(id) { const s = (SCN[G.scn].scenes || {})[id]; return typeof s === 'function' ? s(G.flags, G.v) : s; },
-  play(id, then) { const L = this.shots(id), done = () => { G.black = 1; In.flush(); if (then) then(); }; if (!L || Game.auto) return then && then(); UI.bag(false); UI.call(false); Net.all(['scene', id]); Intro.play(L, () => { Net.all(['cut']); done(); }); }
+  play(id, then) { const L = this.shots(id), done = () => { G.black = 1; In.flush(); if (then) then(); }; if (!L || Game.auto) return then && then(); UI.bag(false); UI.call(false); if (Net.role === 'host') { Net.show(1); Net.all(['scene', id]); } Intro.play(L, () => { Net.all(['cut']); done(); }); }
 };
 const openSheet = (p, t, b) => p === G.me ? UI.note(t, b) : p.ctl === 'net' && Net.ev('w', p.i, t, b);
 /* a light of his, burning where nobody is looking after it */

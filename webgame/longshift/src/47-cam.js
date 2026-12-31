@@ -35,7 +35,7 @@ const Cam = {
   frame(sc, dt, time, p, C, key) {
     if (this.room !== G.view) this.enter(p); const A = this.live(p, dt), near = C ? { e: C.p.map((v, i) => v + Math.sin(time * (.31 + i * .11)) * .008), t: C.t.map((v, i) => v + Math.sin(time * (.43 + i * .13) + 2) * .008), f: C.f, r: C.r || 0 } : null, B = near || A, k = C ? key : 'room';
     if (k !== this.key) { const far = !this.now || !this.key || C && C.room || Math.hypot(...B.e.map((v, i) => v - this.now.e[i])) > 8; if (far && this.key) G.black = Math.max(G.black, .95); this.from = far ? null : this.now; this.T = .62; this.bt = 0; this.key = k; }
-    this.bt += dt; const u = this.from ? clamp(this.bt / this.T, 0, 1) : 1, s = u * u * (3 - 2 * u), m = (a, b) => a.map((v, i) => lerp(v, b[i], s)), N = this.now = u < 1 ? { e: m(this.from.e, B.e), t: m(this.from.t, B.t), f: lerp(this.from.f, B.f, s), r: lerp(this.from.r, B.r, s) } : B; const out = C ? 1 - s : s;
+    this.bt += dt; const u = this.from ? clamp(this.bt / this.T, 0, 1) : 1, s = u * u * (3 - 2 * u), m = (a, b) => a.map((v, i) => lerp(v, b[i], s)), N = this.now = u < 1 ? { e: m(this.from.e, B.e), t: m(this.from.t, B.t), f: lerp(this.from.f, B.f, s), r: lerp(this.from.r, B.r, s) } : B; const out = C ? 1 - s : s; this.close = 1 - out;
     sc.eye = N.e.slice(); sc.target = N.t.slice(); sc.fov = N.f * PI / 180; sc.roll = N.r * PI / 180; if (C && s > .5) sc.dof = [Math.hypot(...sc.eye.map((v, i) => v - sc.target[i])), .75 * (s - .5) * 2]; if (out > .02) sc.see = [p.x, (p.y || 0) + (p.st === 'down' ? .35 : 1.18), p.z, .66 * out];
     if (!C) { const q = Opt.shake ? Fx.shake : 0; for (let i = 0; i < 3; i++) sc.target[i] += Math.sin(time * (.5 + i * .17) + i * 2) * .010 + (q > .02 ? rr(-1, 1) * q * .07 : 0); }
   },

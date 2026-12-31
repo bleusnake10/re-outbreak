@@ -62,10 +62,11 @@ Patterns, not content. These are what the three nights here are built from.
 * **Posts.** Places where somebody has to stand and keep hold of something. You are pinned there, the camera cuts to the work, your hands are full, and a blow breaks it. Moving lets go.
 * **Readings.** Whoever stands at a gauge calls it out every few seconds, and it carries to the other rooms.
 * **Partners at posts.** They volunteer for the job that matches yours. "Wait here" beside a post puts the nearest one on it; "Over here" calls them off it.
-* **On your own.** Everything can be done alone: wedge it with something you would rather have kept, do it the slow and loud way, or find the paper that tells you what a partner would have shouted.
+* **On your own.** Everything can be done alone: wedge it with something you would rather have kept, do it the slow and loud way, or find the paper that tells you what a partner would have shouted. With nothing left to wedge, there is your belt, for a few seconds at a time.
+* **How many of them.** The number of creatures, and what a blow costs, follow the size of the party as well as the difficulty.
 * **Panels.** Keypad, breaker panel, and choices, all with the night going on behind them.
 * **Scenes.** Short letterboxed shots in the middle of play. The world waits.
-* **People.** They can be treated, sent to a post, or leaned on somebody's shoulder and walked out.
+* **People.** They can be treated, sent to a post, or leaned on somebody's shoulder and walked out. When you talk to one the camera goes in close, with the night still going on behind you.
 * **What carries over.** Evidence and people saved on one night change what can be said on the last one.
 
 ## The story
@@ -94,3 +95,30 @@ draw him off another. He will not go up to the projection box until the first pi
 
 Partners keep clear of the big ones, turn and fire when they have room, call them off anybody with their hands full,
 let go of a post before the blow lands, and leave it to reach somebody nobody else can reach. In the auditorium they walk.
+
+## Night two, puzzle by puzzle (Hot Water)
+
+| Step | What it takes | Alone |
+|---|---|---|
+| The ward | Sister Halloran has one dose left and thirteen patients. Give it to the stoker and he hands over his locker key, takes a valve, and steers the boat. Keep it and you go without him. | The same |
+| The pool drain | One person leans on the drain key, round the corner from the depth marks. Another reads the marks from the gallery and shouts when to drop the pin. The water brings up what the stoker hid. | Count, by the card. The panel says how much water is in |
+| The boilers | The fire doors stay up only while somebody hangs on the chain. Somebody else shovels. Two valves, opened together between 70 and 100, and the dial cannot be seen from either of them. | Jam the chain and one valve, and run |
+| The hot room | The Chandler cannot leave a flame alone. A candle on the slab brings him in; somebody holds the doors; somebody pulls the steam. | Something through the handles |
+| Mrs. Oduya | She cannot walk. Somebody has to be her other leg, and that somebody has no hands free. | The same, with nobody to clear the way |
+| The river main | Opening it puts out the fires the Board means to light, with the ward upstairs. Whoever goes has a minute to get back to the boat. Or stays. | Go yourself, or ask the stoker |
+| The boat | Two ropes, one engine that takes its time, and one decision about how long to wait. | The same |
+
+Interrupted work keeps most of its progress. The Chandler is wide: when he has just swung there is room to get past him.
+
+## How it was balanced
+
+By computer-played games, not by people. The test player follows the plan for the night, with the same partner code the
+game uses; at "human pace" it also stops for 14 to 40 seconds after every step, the way somebody reading and looking
+round would. Wins out of 12, parties of two to four:
+
+| Night two | gentle | normal | hard | grim |
+|---|---|---|---|---|
+| No hesitation | 12 | 11 | 10 | 10 |
+| Human pace | 12 | 10 | 10 | 5 |
+
+One person alone, 8 games: gentle 7, normal 7, hard 2, grim 0.

@@ -49,7 +49,7 @@ const UI = {
   toast(m, t = 3) { if (!m) return; $('toast').textContent = m; $('toast').classList.add('on'); this.toastT = t + m.length * .03; },
   /* the name of the next room, typed on black */
   place(n) { this.pl = n; this.plT = 0; $('place').textContent = ''; },
-  hear(a, s, t) { const c = a.c || {}, far = a.far || (a.room && G && a.room !== G.view); const e = $('sub'); e.replaceChildren(el('b', a.far ? 'x' : TONE(c), c.short + (far && !a.far ? ', off' : '')), document.createTextNode(s)); e.classList.add('on'); this.subT = (t || 1.6) + s.length * .045; },
+  hear(a, s, t) { const c = a.c || {}, far = a.far || (a.room && G && a.room !== G.view && a !== G.me); const e = $('sub'); e.replaceChildren(el('b', a.far ? 'x' : TONE(c), c.short + (far && !a.far ? ', off' : '')), document.createTextNode(s)); e.classList.add('on'); this.subT = (t || 1.6) + s.length * .045; },
   goal(s) { if (!s) return; $('goal').textContent = s; $('goal').classList.add('on'); this.goalT = 9; },
   stamp(s) { const q = $('stamp'); q.textContent = s; q.classList.remove('go'); void q.offsetWidth; q.classList.add('go'); Snd.play('stamp', .8); },
   away() { this.toast('You are out. Watching the others.', 4); },

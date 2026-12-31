@@ -61,6 +61,8 @@ const ITEMS = {
 
   officekey: { n: 'Manager’s keys', type: 'key', d: 'Office, cellar, and a dozen that fit nothing.' }, boothkey: { n: 'Booth key', type: 'key', d: 'Projection booth. On a bit of film for a fob.' }, fuse: { n: 'Ceramic fuse', type: 'key', d: 'Sixty amp. The cinema board is short of one.' }, winch: { n: 'Winch handle', type: 'key', d: 'Fits the stage curtain, or anything else with a square drive.' },
   evreel: { n: 'Sealed reel', type: 'key', d: 'Health Board, TENTER HILL, 3 NOVEMBER. Not for exhibition. Somebody ought to see it.' },
+  evbook: { n: 'Ward register', type: 'key', d: 'Everyone who was ever brought in, dated and signed for. The first of them came on the fourth of November.' },
+  candle: { n: 'Garrow’s candle', type: 'lure', d: 'As thick as a wrist, and never quite cold. He made it himself. He cannot leave one burning on its own.' },
   valveA: { n: 'Brass valve wheel', type: 'key', d: 'Off the boiler main. Stamped 2.' }, lockerkey: { n: 'Locker key 114', type: 'key', d: 'On a rubber wrist band.' }, clinickey: { n: 'Clinic key', type: 'key', d: 'Gallery dispensary.' }, plug: { n: 'Drain key', type: 'key', d: 'A long T-bar. Shuts the pool drain.' }, boatrope: { n: 'Mooring rope', type: 'key', d: 'Twenty metres, tarred.' },
   passA: { n: 'Duty pass', type: 'key', d: 'Water Board. Photograph scratched out.' }, keyred: { n: 'Red sluice key', type: 'key', d: 'One of a pair. They have to turn together.' }, keyblue: { n: 'Blue sluice key', type: 'key', d: 'One of a pair. They have to turn together.' }, breaker: { n: 'Turbine breaker', type: 'key', d: 'The size of a loaf. Heavy.' }, code: { n: 'Punched card', type: 'key', d: 'For the control desk. Someone has pencilled 06:00 on the back.' }
 };

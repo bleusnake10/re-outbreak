@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="color-scheme" content="dark">
+<title>The Long Shift</title>
+<style>
+/*FONTS*/
+/*CSS*/
+</style>
+</head>
+<body>
+<canvas id="cv"></canvas>
+<p id="fail" hidden>This game draws with WebGL2, and this browser or graphics driver has it switched off. Try a current version of Chrome, Edge, Firefox or Safari with hardware acceleration on.</p>
+<div class="bars" aria-hidden="true"><i></i><i></i></div>
+
+<div id="hud" aria-live="off">
+  <div id="left">
+    <div id="mates"></div>
+    <div id="card">
+      <header><b id="who-n"></b><span id="who-j"></span></header>
+      <div class="cr"><em id="tmp"></em><div class="tube"><i id="merc"></i></div><strong id="cond"></strong></div>
+    </div>
+  </div>
+  <div id="right"><span id="ws"></span><b id="wn"></b><em id="wa"></em></div>
+</div>
+<div id="goal"></div>
+<div id="timer" hidden></div>
+<div id="stamp" aria-live="polite"></div>
+<div id="ret" hidden><i></i><i></i><i></i><i></i></div>
+<div id="low"><div id="sub"></div><div id="toast" role="status"></div><div id="prompt"></div></div>
+<div id="place"></div>
+<div id="tape"></div>
+<button id="b-skip" class="plain">Skip</button>
+<div id="callb" hidden></div>
+
+<div id="bag" hidden>
+  <div id="bagc"></div>
+  <aside><h3 id="bagn"></h3><p id="bagd"></p><div id="baga"></div></aside>
+</div>
+
+<div id="touchL"></div><div id="stick"><i id="nub"></i></div>
+<div id="touchR">
+  <button class="tb act" id="tact" data-t="act">Use</button><button class="tb atk" data-t="atk">Strike</button><button class="tb aim" data-t="aim">Aim</button>
+  <button class="tb s1" data-t="reload">Load</button><button class="tb s2" data-t="spc">Skill</button><button class="tb s3" data-t="next">Next</button>
+</div>
+<div id="touchT"><button class="tb" data-t="pause">Pause</button><button class="tb" data-t="bag">Bag</button><button class="tb" data-t="call">Call</button><button class="tb" data-t="heal">Heal</button><button class="tb" data-t="lamp">Lamp</button></div>
+
+<section class="screen" id="s-title" hidden>
+  <div class="tl"><h1>The Long<br>Shift</h1><p class="lead">Halloway, November 1999. Eight people were still at work.</p></div>
+  <nav class="rows">
+    <button id="b-cont" class="pri" hidden><i>In</i>Go back to your last doorway</button>
+    <button id="b-new" class="pri"><i>In</i>Start a night</button>
+    <button id="b-join"><i>In</i>Join someone’s night</button>
+    <button id="b-how"><i>–</i>How to play</button>
+    <button id="b-rec"><i>–</i>Record</button>
+    <button id="b-set"><i>–</i>Settings</button>
+  </nav>
+</section>
+
+<section class="screen" id="s-select" hidden>
+  <div class="plate"><h2 id="w-n"></h2><p id="w-j"></p></div>
+  <div class="card sel-card">
+    <div class="tabs"><button data-tab="who">Who</button><button data-tab="job">Where</button><button data-tab="join">Together</button></div>
+    <div data-p="who">
+      <div id="who" class="grid4"></div>
+      <p id="w-b" class="bio"></p>
+      <div id="w-r"></div>
+      <p id="w-s" class="small"></p>
+      <p class="small"><b>Carrying. </b><span id="w-i"></span></p>
+      <h4>Working with you</h4>
+      <div id="with" class="grid4"></div>
+    </div>
+    <div data-p="job" hidden>
+      <div id="scn"></div>
+      <h4>How hard</h4>
+      <div id="diff" class="grid4"></div>
+      <p id="diff-d" class="small"></p>
+      <label class="ck" id="end-l"><input type="checkbox" id="o-endless"><span>Nothing runs out</span></label>
+    </div>
+    <div data-p="join" hidden>
+      <p class="small">Up to four people can work the same night, each on their own machine. There is no server: you swap two codes by message.</p>
+      <h4>Invite someone</h4>
+      <div class="two"><button id="n-host">1. Make an invitation</button><textarea id="n-out" readonly rows="2" aria-label="Your invitation"></textarea></div>
+      <div class="two"><textarea id="n-in" rows="2" placeholder="Paste their reply" aria-label="Their reply"></textarea><button id="n-reply">2. Connect</button></div>
+      <h4>Join someone</h4>
+      <div class="two"><textarea id="n-jin" rows="2" placeholder="Paste their invitation" aria-label="Their invitation"></textarea><button id="n-join">1. Make a reply</button></div>
+      <textarea id="n-jout" readonly rows="2" aria-label="Your reply"></textarea>
+      <label class="ck"><input type="checkbox" id="o-stun"><span>We are on different networks (asks a public server for your address)</span></label>
+      <p id="net-m" class="small" role="status"></p>
+    </div>
+    <p id="net-s" class="small red"></p>
+    <div class="ft"><button class="plain" onclick="Game.leave()">Back</button><button id="w-go" class="pri"></button></div>
+  </div>
+</section>
+
+<section class="screen dim" id="s-pause" hidden>
+  <div class="card wide">
+    <header class="ch"><h2>Break</h2><p id="p-where"></p></header>
+    <div class="cols"><div><svg id="map" role="img" aria-label="Map of the building"></svg></div>
+    <div><h4>Now</h4><p id="p-goal"></p><h4 id="p-nh">Papers</h4><div id="p-notes"></div><p id="p-nc" class="small red"></p>
+    <nav class="stack"><button id="b-resume" class="pri">Back to it</button><button id="b-phow">How to play</button><button id="b-pset">Settings</button><button id="b-quit">Leave the night</button></nav></div></div>
+  </div>
+</section>
+
+<section class="screen dim" id="s-how" hidden>
+  <div class="card wide">
+    <header class="ch"><h2>How to play</h2></header>
+    <div class="cols"><div>
+      <h4>The job</h4>
+      <p>Get everyone out before the fever gets them. It climbs from 37 to 42 degrees and never comes down on its own. Medicine holds it for a while. A grab, a bite or a fall makes it climb faster. At 42 you turn.</p>
+      <h4>The others</h4>
+      <p>Your partners have their own bags, their own skills and their own opinions. Ask for what they carry, give what you can spare, and lift them when they fall. They remember who did.</p>
+      <h4>Doors</h4>
+      <p>The dead follow the sound of you. Some doors can be boarded with planks. Some need two people. The world does not stop while your bag is open.</p>
+      <h4>Weapons</h4>
+      <p>Wait for the ring to close before you fire. Pipes bend and then break. Most things here can be combined with something else, and most of the dead burn.</p>
+    </div><div><table class="keys"><tbody>
+      <tr><th>Walk, run</th><td>WASD, Shift</td></tr><tr><th>Use, pick up, lift, push</th><td>E</td></tr><tr><th>Strike or fire</th><td>Space, F, left click</td></tr><tr><th>Aim (hold)</th><td>J, Ctrl, right click</td></tr><tr><th>Next target</th><td>X, wheel</td></tr><tr><th>Reload</th><td>R</td></tr><tr><th>Your own skill</th><td>Q</td></tr><tr><th>Bag</th><td>Tab</td></tr><tr><th>Call out</th><td>C, then 1 to 0</td></tr><tr><th>Use first medicine</th><td>H</td></tr><tr><th>Lamp</th><td>L</td></tr><tr><th>Map and pause</th><td>M, Esc</td></tr><tr><th>In the bag</th><td>E use, Q combine, R drop, H give</td></tr>
+    </tbody></table><p class="small">A gamepad works as soon as you touch it. On a phone, drag the left half of the screen to walk and push to the edge to run.</p></div></div>
+    <div class="ft"><span></span><button data-back class="pri">Back</button></div>
+  </div>
+</section>
+
+<section class="screen dim" id="s-set" hidden>
+  <div class="card">
+    <header class="ch"><h2>Settings</h2></header>
+    <div class="opts">
+      <label><span>Volume</span><input type="range" id="o-master" min="0" max="1" step=".05"></label>
+      <label><span>Music</span><input type="range" id="o-music" min="0" max="1" step=".05"></label>
+      <label><span>Effects</span><input type="range" id="o-fx" min="0" max="1.4" step=".05"></label>
+      <label><span>Brightness</span><input type="range" id="o-bright" min=".7" max="2" step=".05"></label>
+      <label><span>Picture</span><select id="o-quality"><option value="auto">Automatic</option><option value="low">Light</option><option value="medium">Medium</option><option value="high">High</option><option value="ultra">Ultra (strong graphics card)</option></select></label>
+      <label class="ck"><input type="checkbox" id="o-tank"><span>Turn and walk controls (left and right turn on the spot)</span></label>
+      <label class="ck"><input type="checkbox" id="o-quick"><span>Quick doors</span></label>
+      <label class="ck"><input type="checkbox" id="o-hud"><span>Keep the card on screen</span></label>
+      <label class="ck"><input type="checkbox" id="o-shake"><span>Camera shake</span></label>
+      <label class="ck"><input type="checkbox" id="o-grain"><span>Film grain</span></label>
+    </div>
+    <div class="ft"><span></span><button data-back class="pri">Back</button></div>
+  </div>
+</section>
+
+<section class="screen dim" id="s-rec" hidden><div class="card wide"><header class="ch"><h2>Record</h2></header><div id="rec-b"></div><div class="ft"><span></span><button data-back class="pri">Back</button></div></div></section>
+<section class="screen dim" id="s-note" hidden><div class="paper"><h3 id="note-t"></h3><p id="note-b"></p><button id="b-noteok" class="pri">Put it back</button></div></section>
+<section class="screen dim" id="s-pad" hidden><div class="padbox"><p id="kn"></p><div id="kv"></div><div id="keys"></div></div></section>
+<section class="screen black" id="s-load" hidden><p class="type">Clocking on</p></section>
+<section class="screen black" id="s-wait" hidden><p class="type">Waiting for the others</p><button id="b-wleave" class="plain">Leave</button></section>
+
+<section class="screen dim" id="s-over" hidden>
+  <div class="card wide over">
+    <header class="ch"><div><h2 id="ov-t"></h2><p id="ov-h"></p></div><div class="rank" id="ov-k"></div></header>
+    <p id="ov-b" class="bio"></p>
+    <div id="ov-s"></div>
+    <div class="cols"><table class="res"><thead><tr><th>Name</th><th></th><th>Fever</th><th>Put down</th><th>Lifted</th><th>Shared</th><th>Score</th></tr></thead><tbody id="ov-r"></tbody></table><ul id="ov-e"></ul></div>
+    <div class="ft"><button id="b-otitle" class="plain">Title</button><button id="b-retry">Back to the last doorway</button><button id="b-again" class="pri">Another shift</button></div>
+  </div>
+</section>
+<script>
+/*JS*/
+</script>
+</body>
+</html>

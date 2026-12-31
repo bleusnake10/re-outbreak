@@ -1,0 +1,102 @@
+/* ---------- what the three nights have in common ---------- */
+const SCN = {};
+const _none = [];
+const goal = s => { if (G.v.goal === s) return; G.v.goal = s; Net.ev('g', s); UI.goal(s); };
+const mark = k => { if (G.flags['ev_' + k]) return; G.flags['ev_' + k] = 1; const e = SCN[G.scn].ev.find(q => q[0] === k); if (e) { Net.ev('k', k); UI.stamp(e[1]); } };
+const cut = (L, s) => sfx(s || 'locked', L);
+const no = (p, s, t) => { sfx('locked', p); tell(p, s, t || 3); };
+/* a free bit of floor in a room, clear of people */
+function spot(room, away = 0) { const S_ = Stage.get(room), [W, D] = ROOMS[room].size; for (let i = 0; i < 40; i++) { const x = rr(-W / 2 + .6, W / 2 - .6), z = rr(-D / 2 + .6, D / 2 - .6); if (Stage.blocked(S_, x, z, .34)) continue; const [a, b] = Stage.cell(S_, x, z); if (S_.g[b * S_.nw + a]) continue; if (away && G.party.some(p => p.room === room && alive(p) && hyp(p.x - x, p.z - z) < away)) continue; return [x, z]; } const d = DOORS[room][0]; return [d.ix, d.iz]; }
+function newNpc(id, room, x, z, yaw, st, o) { const n = Object.assign({ npc: 1, id, c: NPC[id], k: {}, i: 10 + G.npcs.length, room, x, y: 0, z, yaw, st, t: 0, sp: 0, ph: 0, hp: 60, mhp: 60, fever: 0, own: { k: 'satchel', n: 0 }, inv: [], eq: 'own', recoil: 0, rig: new Rig(1) }, o); n.y = Stage.ht(Stage.get(room), x, z); G.npcs.push(n); return n; }
+const npc = id => G.npcs.find(n => n.id === id && n.st !== 'gone');
+function npcTurns(n) { if (!n || n.st === 'gone') return; n.st = 'gone'; const f = newFoe('walker', n.room, n.x, n.z, { yaw: n.yaw, look: 'x_' + n.id, st: 'slump', wake: 1, pace: .95 }); sfx('moan', f, 1.6); return f; }
+
+const Script = {
+  /* moving colliders, rebuilt when something changes */
+  blocks(room) { const b = SCN[G.scn].blocks; return b ? b(room, G.flags) || _none : _none; },
+  /* are they leaning on this door from the other side? */
+  pushing(id, room) { const q = G.doors[id]; if (q && q.op) return !q.br && !!G.flags.siege; return G.foes.some(f => f.trail && f.trail.id === id && f.room !== room && hyp(f.x - f.trail.x, f.z - f.trail.z) < 1.1 && !['dead', 'down'].includes(f.st)); },
+  opens: room => Object.keys(G.doors).filter(k => G.doors[k].op && G.doors[k].room === room).map(k => ({ id: k, ...G.doors[k] })),
+  boardable(a) { let b = null, bd = 1.7; for (const w of this.opens(a.room)) { const d = Math.max(0, Math.abs(a.x - w.x) - w.w / 2) + Math.abs(a.z - w.z) * .8; if (d < bd && !w.br && w.bd < 3) { bd = d; b = { id: w.id }; } } for (const d of DOORS[a.room]) { const q = doorSt(d.L), e = dist2(a, d); if (e < bd && !NOLEAF(d.L) && !q.br && q.bd < 3 && d.L.style !== 'gate') { bd = e; b = { id: d.L.id }; } } return b; },
+  useKey(a, k) { const d = DOORS[a.room].find(d => dist2(a, d) < 1.7 && !isOpen(d.L) && (SCN[G.scn].locks[d.L.lock] || {}).key === k); if (d) { this.tryDoor(a, d); return true; } return false; },
+  job(a) { const f = SCN[G.scn].job; return f ? f(a) : null; },
+
+  /* everything a person could do from where they stand */
+  objs(p) {
+    const o = [], S = SCN[G.scn], F = G.flags, r = p.room, add = (x, z, R_, label, fn) => o.push({ x, z, r: R_, label, fn });
+    for (const h of S.hides[r] || []) if (!G.party.some(a => a.st === 'hide' && a.hx === h[0] && a.hz === h[1])) add(h[0], h[1], .85, `Hide ${h[2]}`, q => { const w = G.foes.find(f => f.room === r && UPRIGHT(f) && !f.up && ['chase', 'wind', 'strike'].includes(f.st) && Stage.sight(Stage.get(r), f.x, f.z, q.x, q.z) && dist2(f, q) < 5); Act.set(q, 'hide', { hx: h[0], hz: h[1], hideFrom: w ? w.id : 0 }); q.x = h[0]; q.z = h[1]; if (h[3] !== undefined) q.yaw = h[3]; sfx('door', q, .4); if (w) tell(q, 'It saw you get in.', 2.5); else if (G.foes.some(f => f.room === r && f.st === 'chase')) mark('hide'); });
+    for (const w of this.opens(r)) if (!w.br) { const has = Bag.find(p, 'planks') >= 0, need = F.siege && !G.party.some(a => a.st === 'hold' && a.holdId === w.id); if (Math.abs(p.x - w.x) < w.w / 2 + .5 && Math.abs(p.z - w.z) < 1.5) { if (has && w.bd < 3) add(p.x, w.z - .3, 1.8, `Board up the ${w.n} (${w.bd} of 3)`, q => Bag.use(q, Bag.find(q, 'planks'))); else if (need) add(p.x, w.z - .3, 1.8, `Hold the ${w.n}`, q => { q.yaw = 0; Act.set(q, 'hold', { holdId: w.id }); }); } }
+    for (const n of G.npcs) if (n.room === r && n.st !== 'gone' && n.talk !== 0) add(n.x, n.z, 1.3, `Talk to ${n.c.short}`, q => S.talk(q, n));
+    for (const k in S.notes) { const n = S.notes[k]; if (n.at[0] === r) add(n.at[1], n.at[2], 1.15, `Read: ${n.t}`, q => { sfx('ui', q); F['note_' + k] = 1; openNote(q, k); if (Object.keys(S.notes).every(k => F['note_' + k])) mark('notes'); }); }
+    S.objs(p, add, F, r); return o;
+  },
+  tryDoor(p, d) {
+    const L = d.L, q = doorSt(L); if (q.bd > 0) return Act.work(p, 1.6 / (p.k.strong || 1), 'unboard', [L.id], { pose: 'turn', snd: 'snap' }); if (isOpen(L)) { p.tr = { L, t: 0, sw: 0 }; p.yaw = Math.atan2(-d.n[0], -d.n[1]); p.x = d.ix; p.z = d.iz; Act.set(p, 'cross'); p.ifr = Math.max(p.ifr, 1.2); sfx(NOLEAF(L) ? 'step' : L.style === 'shutter' || L.style === 'gate' ? 'shutter' : 'door', p); return; }
+    const K = SCN[G.scn].locks[L.lock] || { msg: 'It will not move.' }; if (K.when && K.when()) { unlock(L.id); return this.tryDoor(p, d); } const face = () => p.yaw = Math.atan2(-d.n[0], -d.n[1]); if (K.key) { const h = holder(p, K.key); if (h) { face(); if (h !== p) say(h, 'I have the key.'); return Act.work(p, .7, 'unlock', [L.id, K.key], {}); } } if (K.pick && p.own.k === 'picks') { face(); return Act.work(p, K.pick, 'unlock', [L.id, 0], { pose: 'low', snd: 'pickl' }); } if (K.pry && Bag.find(p, 'crowbar') >= 0) { face(); return Act.work(p, 3.5 / (p.k.strong || 1), 'unlock', [L.id, 0, 1], { pose: 'turn', snd: 'snap' }); } no(p, typeof K.msg === 'function' ? K.msg() : K.msg, 3.5);
+  },
+
+  on(ev, a, b, c) {
+    const F = G.flags, S = SCN[G.scn];
+    if (ev === 'enter') { if (a.ctl !== 'ai') { F['seen_' + a.room] = 1; Save.write(); } }
+    if (ev === 'land' && ITEMS[b.k].fire === 2) mark('reel'); if (ev === 'mix') mark('mix'); if (ev === 'help' && a.ctl !== 'ai') mark('help'); if (ev === 'douse') mark('douse');
+    if (ev === 'npcHit' && a.st !== 'gone') { a.hp -= 25; sfx(a.c.fem ? 'hurtf' : 'hurtm', a); if (a.hp <= 0) npcTurns(a); }
+    if (S.on) S.on(ev, a, b, c);
+  },
+  /* keeps the empty rooms from staying empty */
+  direct(dt) {
+    const D = DIFF[G.diff], S = SCN[G.scn], V = G.v; V.dir = (V.dir === undefined ? 40 : V.dir) - dt; if (V.dir > 0) return; V.dir = rr(38, 66) / Math.max(.6, D.pop); if (S.calm && S.calm()) return; const live = G.foes.filter(f => f.st !== 'dead'); if (live.length > 11 + D.more * 3) return;
+    const H = humans(), occ = new Set(H.map(a => a.room)), cand = Object.keys(ROOMS).filter(r => ROOMS[r].scn === G.scn && !occ.has(r) && !ROOMS[r].calm && !(S.noSpawn || []).includes(r) && live.filter(f => f.room === r).length < 2 + D.more && H.some(h => routeLen(r, h.room) < 3)); if (!cand.length) return; const r = pick(cand), ty = pick(S.mix(D.set)), [x, z] = spot(r); if (ty === 'drip') return Drip.add(r, x, z); newFoe(ty, r, x, z, { hunt: rnd() < .35 + D.more * .1 ? 1 : 0 });
+  },
+  /* openings with a crowd behind them */
+  siege(dt) {
+    const F = G.flags, D = DIFF[G.diff], V = G.v; for (const k in G.doors) { const w = G.doors[k]; if (!w.op || w.br) continue; w.bt = (w.bt === undefined ? rr(2, 6) : w.bt) - dt; if (w.bt > 0) continue; const held = G.party.some(a => a.st === 'hold' && a.holdId === k); w.bt = rr(1.1, 2.6) / (.8 + D.more * .12); w.hp -= (w.bd ? 5 : 8) * (held ? .2 : 1) * (.7 + D.more * .2); w.shake = 1; const at = { room: w.room, x: w.x, z: w.z }; sfx('bang', at, .7); Fx.go('quake', w.room, .12); if (w.bd && w.hp < w.bd * 70) { w.bd--; sfx('snap', at); Fx.go('bits', w.room, w.x, 1.3, w.z - .2, [.4, .3, .18], 10); }
+      if (w.hp <= 0) { w.br = 1; w.bd = 0; sfx('glass', at); sfx('smash', at); Fx.go('bits', w.room, w.x, 1.3, w.z - .3, [.5, .55, .5], 26); Fx.go('quake', w.room, .8); tellAll(`The ${w.n} ${w.w > 2.5 ? 'are' : 'is'} gone.`, 3); for (const a of G.party) if (a.st === 'hold' && a.holdId === k) hurtPerson(a, 8, 1, at, { bleed: .4 }); for (let i = 0; i < 2 + (D.more > 1); i++) after(.4 + i * 1.4, 'climb', k); w.tr = rr(9, 14); Script.on('breach', w); } }
+    for (const k in G.doors) { const w = G.doors[k]; if (!w.op || !w.br || F.signdown) continue; w.tr -= dt; if (w.tr > 0) continue; const inside = G.party.some(a => alive(a) && a.room === w.room); w.tr = (inside ? rr(11, 18) : rr(20, 34)) / (.7 + D.more * .2); if (G.foes.filter(f => f.room === w.room && f.st !== 'dead').length < (inside ? 3 : 2) + D.more) Late.climb(k); }
+  },
+  /* has everybody finished, one way or another? */
+  over(dt) {
+    const V = G.v, H = G.party.filter(a => a.ctl !== 'ai'), left = H.filter(a => alive(a)), walking = H.some(a => a.fi && G.foes.some(f => f.pc === a.i)); if (G.party.some(a => a.saved) && !left.length && !walking) { const waiting = G.party.some(a => a.ctl === 'ai' && able(a) && a.room === V.exit && !(V.clock && V.clock.t <= 0)); V.wait = (V.wait || 0) + dt; if (!waiting && V.wait > 1.5 || V.wait > 9) return Game.finish(true); return; } V.wait = 0;
+    if (!left.length && !walking) { V.fail = (V.fail || 0) + dt; if (V.fail > 2.5) Game.finish(false, H.some(a => a.left) ? 'left' : 'turned'); return; }
+    const up = G.party.some(a => able(a)), self = left.some(a => a.inv.some(i => i && ITEMS[i.k].hp)); V.fail = !up && !self ? (V.fail || 0) + dt : 0; if (V.fail > 7) Game.finish(false, 'down');
+  },
+  step(dt) {
+    const S = SCN[G.scn], V = G.v; for (const n of G.npcs) n.t += dt; this.direct(dt); if (G.flags.siege) this.siege(dt); if (S.step) S.step(dt, G.flags, V); if (V.clock) { const o = V.clock.t; V.clock.t -= dt; for (const m of [60, 30, 10]) if (o > m && V.clock.t <= m) Script.on('clock', m); if (o > 0 && V.clock.t <= 0) S.zero && S.zero(); } this.over(dt);
+  },
+  /* out through the last door */
+  leave(a) { if (a.st === 'out') return; a.saved = 1; Act.set(a, 'out'); a.tr = null; tellAll(`${a.c.short} is out.`, 2.5); sfx('step', a); if (a === G.me) UI.away(); }
+};
+Late.climb = k => { const w = G.doors[k]; if (!w) return; const f = newFoe('walker', w.room, w.x + rr(-.6, .6) * w.w / 2, w.z - .5, { st: 'rise', yaw: PI, hunt: 1 }); sfx('moan', f, 1.2); };
+Late.say = (i, s) => { const a = G.party[i]; if (a) say(a, s); }; Late.tellAll = (s, t) => tellAll(s, t); Late.voice = (w, s, t) => voice(w, s, t); Late.sfx = (k, r, x, z, v) => sfx(k, { room: r, x, z }, v);
+Object.assign(DONE, {
+  pick(p, id) { const it = G.items.find(i => i.id === id); if (!it) return; if (!Bag.pick(p, it)) { sfx('locked', p, .5); tell(p, 'Your bag is full.'); } },
+  board(p, id) { const q = G.doors[id] || doorSt(LINKS.find(l => l.id === id)); if (q.br) return; q.bd++; q.hp += q.op ? 85 : 90; sfx('hammer', p); mark('board'); Script.on('board', p, id); },
+  unboard(p, id) { const q = G.doors[id]; if (!q || !q.bd) return; q.bd--; q.hp = Math.max(40, q.hp - 60); if (!Bag.add(p, 'planks', 1)) drop(p.room, p.x, p.z, 'planks', 1); },
+  unlock(p, id, key, pry) { if (key && !(SCN[G.scn].locks[LINKS.find(l => l.id === id).lock] || {}).keep && !spend(p, key)) return; unlock(id); sfx(pry ? 'crack' : 'unlock', p); if (pry) noiseAt(p, 8); tell(p, pry ? 'It gives.' : 'Unlocked.', 2); if (!key && !pry) mark('picked'); Script.on('unlock', p, id); }
+});
+/* sheets of paper and keypads belong to whoever is holding them */
+const openNote = (p, k) => p === G.me ? UI.note(SCN[G.scn].notes[k].t, noteText(k)) : p.ctl === 'net' && Net.ev('n', p.i, k, noteText(k));
+const noteText = k => { const b = SCN[G.scn].notes[k].b; return typeof b === 'function' ? b() : b; };
+const openPad = (p, k) => p === G.me ? UI.pad(k) : p.ctl === 'net' && Net.ev('d', p.i, k);
+
+/* ---------- what is in reach of somebody: worked out by whoever runs the world ---------- */
+function promptFor(p) {
+  if (p.st === 'held') return { label: 'Break its grip', spam: 1 }; if (p.st === 'down') return { label: p.inv.some(i => i && ITEMS[i.k].hp) ? 'Use a dressing to get up' : 'Crawl. Somebody has to reach you', info: 1, fn: q => Cmd.heal(q) }; if (p.st === 'hide') return { label: 'Come out', fn: q => Act.set(q, 'free') }; if (p.st === 'hold') return { label: 'Holding. Move to let go', info: 1 }; if (p.st !== 'free' || p.aim) return null;
+  let best = null, bs = 1e9; const add = (x, z, r, w, label, fn, f = 0) => { const d = hyp(x - p.x, z - p.z); if (d > r) return; const a = d < .35 ? 0 : Math.abs(angDiff(p.yaw, Math.atan2(x - p.x, z - p.z))), q = d * w + a * .28 - f; if (a < 2.1 && q < bs) { bs = q; best = { label, fn }; } };
+  for (const b of G.party) if (b !== p && b.room === p.room && b.st === 'down') add(b.x, b.z, 1.5, .3, `Help ${b.c.short} up`, q => Act.help(q, b), .6);
+  for (const i of G.items) if (i.room === p.room && !i.hide) add(i.x, i.z, i.y > .5 ? 1.25 : 1.05, .7, `Take the ${ITEMS[i.k].n.toLowerCase()}${ITEMS[i.k].stack && i.n > 1 ? ` (${i.n})` : ''}`, q => { if (!Bag.room(q, i.k)) { sfx('locked', q, .5); return tell(q, 'Your bag is full. Drop something, use something, or give something away.', 3); } Act.work(q, .34, 'pick', [i.id], { pose: i.y > .5 ? 'use' : 'low' }); });
+  for (const o of Script.objs(p)) add(o.x, o.z, o.r, .9, o.label, o.fn, .1);
+  for (const d of DOORS[p.room]) { const q = doorSt(d.L), open = isOpen(d.L), push_ = !q.br && !NOLEAF(d.L) && Script.pushing(d.L.id, p.room), nm = G.flags['seen_' + d.to] || d.L.sa ? ROOMS[d.to].name : 'Door'; add(d.x + d.n[0] * .3, d.z + d.n[1] * .3, 1.15, 1, push_ ? 'Hold the door' : q.bd ? `${nm}: pull the planks off` : `${nm}${open ? '' : ': locked'}`, push_ ? w => { w.yaw = Math.atan2(-d.n[0], -d.n[1]); w.x = d.ix; w.z = d.iz; Act.set(w, 'hold', { holdId: d.L.id }); mark('hold'); } : w => Script.tryDoor(w, d)); }
+  return best;
+}
+/* ---------- one-off commands. A visiting player's machine sends these by name ---------- */
+const Cmd = {
+  act(p) { if (p.st === 'held') return Cmd.struggle(p); const t = promptFor(p); if (t && t.fn) t.fn(p); },
+  struggle(p) { if (p.st !== 'held') return; p.free = (p.free || 0) + .15 * (p.k.strong || 1); if (p === G.me) G.hurt = Math.max(G.hurt, .15); },
+  atk(p) { if (p.fi) { if (p.I2) p.I2.hit = 1; return; } if (p.st === 'held') return Cmd.struggle(p); if (p.st === 'hide') return Act.set(p, 'free'); if (p.aim) { if (p.cool <= 0) Act.fire(p, p.aimT); } else Act.strike(p); },
+  fire(p) { if (p.aim && p.cool <= 0) Act.fire(p, p.aimT); }, reload: p => Act.reload(p), special: p => Act.special(p), next(p) { p.nextT = 1; }, lamp(p) { p.lamp = p.lamp ? 0 : 1; sfx('ui', p, .6); }, shout: (p, n) => Talk.shout(p, clamp(n | 0, 0, 9)),
+  use: (p, i) => Bag.use(p, i), comb(p, i, j) { if (!Bag.combine(p, i, j)) { sfx('locked', p, .5); tell(p, 'Those do nothing for each other.'); } },
+  drop(p, i) { const it = p.inv[i]; if (!it || !alive(p)) return; Bag.take(p, i); drop(p.room, p.x + Math.sin(p.yaw) * .4, p.z + Math.cos(p.yaw) * .4, it.k, it.n).t = -30; sfx('ui', p); },
+  give(p, i, b) { Bag.give(p, i, G.party[b]); }, ask(p, b, i) { const o = G.party[b]; if (o) Bag.ask(p, o, i); }, treat(p, i, b) { const it = p.inv[i], o = G.party[b]; if (!it || !o || o.room !== p.room || dist2(p, o) > 2.2 || ITEMS[it.k].type !== 'heal') return tell(p, 'Get closer.'); Bag.heal(p, o, it); Bag.take(p, i); if (o.ctl === 'ai') Talk.say(o, 'thanks', 1); },
+  heal(p) { if (!['free', 'down'].includes(p.st)) return; const need = p.mhp - p.hp, fv = p.fever > 45 && p.hold <= 0; let b = -1, bs = -1; p.inv.forEach((i, n) => { if (!i || ITEMS[i.k].type !== 'heal') return; const D = ITEMS[i.k]; let s = -1; if (D.hp && (need > 12 || p.bleed || p.st === 'down')) s = 100 - Math.abs(D.hp - need) + (p.bleed && D.blood ? 40 : 0); if (fv && (D.fv || D.hold) && need < 40 && !p.bleed) s = Math.max(s, 60); if (p.tox && D.tox) s = Math.max(s, 90); if (s > bs) { bs = s; b = n; } }); if (b < 0) return tell(p, need > 12 || p.bleed ? 'Nothing in your bag for that.' : 'You do not need it yet.', 2); Bag.use(p, b); },
+  pad(p, k, v) { const ok = SCN[G.scn].pads[k](p, v); if (!ok) { sfx('locked', p); tell(p, 'Nothing happens.', 1.6); } }
+};

@@ -16,7 +16,7 @@ const Paint = {
   curve(g, a, c, b, col, w, al = 1) { g.globalAlpha = al; g.strokeStyle = col; g.lineWidth = w; g.lineCap = 'round'; g.beginPath(); g.moveTo(...a); g.quadraticCurveTo(...c, ...b); g.stroke(); g.globalAlpha = 1; },
   /* a face, wrapped round the head */
   head(g, w, h, o, rg) {
-    const sk = o.skin, dk = mixH(sk, o.dead ? 0x2a2a20 : 0x3a1408, .55), lt = mixH(sk, 0xffffff, .25), sick = o.dead, age = o.age || 0, fem = o.fem;
+    const sk = o.skin, dk = mixH(sk, o.dead ? 0x2a2a20 : 0x3a1408, .55), lt = mixH(sk, 0xffffff, .25), sick = o.dead, age = smooth(34, 68, o.age || 30), fem = o.fem;
     const X = (x, z = .088) => headU(Math.atan2(x, z)) * w, Y = y => (1 - (y - HY0) / (HY1 - HY0)) * h, k = w / 384;
     g.fillStyle = hexA(sk); g.fillRect(0, 0, w, h); this.noise(g, w, h, 240, hexA(dk), .07, 2, 9, rg); this.noise(g, w, h, 160, hexA(lt), .06, 2, 7, rg);
     if (sick) { this.noise(g, w, h, 60, '#5d5a34', .20, 4, 16, rg); this.noise(g, w, h, 34, '#7a2c22', .16, 2, 8, rg); this.noise(g, w, h, 40, '#efe6bd', .22, 3, 11, rg); }
@@ -51,7 +51,8 @@ const Paint = {
   /* cloth: base colour, weave, and soft folds */
   cloth(g, w, h, col, rg, folds = 9, dir = 0) { const lum = ((col >> 16 & 255) + (col >> 8 & 255) + (col & 255)) / 765, fa = lerp(.17, .055, smooth(.35, .8, lum)); g.fillStyle = hexA(col); g.fillRect(0, 0, w, h); for (let i = 0; i < 46; i++) this.soft(g, rg() * w, rg() * h, 12 + rg() * 40, 10 + rg() * 34, i % 3 ? 0 : 0xffffff, i % 3 ? .12 : .06); for (let i = 0; i < folds; i++) { const x = rg() * w, y = rg() * h, l = lerp(.12, .4, rg()) * h, a = dir + (rg() - .5) * 1.1, dx = Math.sin(a) * l, dy = Math.cos(a) * l, bx = (rg() - .5) * 30; this.curve(g, [x, y], [x + dx / 2 + bx, y + dy / 2], [x + dx, y + dy], '#000', lerp(5, 14, rg()), fa); this.curve(g, [x + 4, y], [x + dx / 2 + bx + 4, y + dy / 2], [x + dx + 4, y + dy], '#fff', lerp(1.5, 4, rg()), .08); } },
   blood(g, w, h, n, rg, y0 = 0) { for (let i = 0; i < n; i++) { const x = rg() * w, y = y0 * h + rg() * h * (1 - y0), r = 4 + rg() * 24; g.fillStyle = rg() < .5 ? '#3a0b08' : '#54130d'; g.globalAlpha = .45 + rg() * .4; for (let j = 0; j < 9; j++) { g.beginPath(); g.ellipse(x + (rg() - .5) * r * 1.6, y + (rg() - .5) * r * 1.6, r * rg() * .6, r * rg() * .6, 0, 0, TAU); g.fill(); } g.fillRect(x - r * .2, y, r * .16 + 1, r * 2 * rg()); g.fillRect(x + r * .2, y, r * .1 + 1, r * 1.6 * rg()); } g.globalAlpha = 1; },
-  tallow(g, w, h, n, rg) { for (let i = 0; i < n; i++) { const x = rg() * w, y = rg() * h * .55, l = 10 + rg() * h * .4, r = 2 + rg() * 5; g.globalAlpha = .75; g.fillStyle = rg() < .5 ? '#d9cb94' : '#c4b47c'; g.beginPath(); g.ellipse(x, y, r * 2.6, r * 1.6, 0, 0, TAU); g.fill(); g.fillRect(x - r / 2, y, r, l); g.beginPath(); g.arc(x, y + l, r * .95, 0, TAU); g.fill(); } g.globalAlpha = 1; },
+  /* wax that ran and set: uneven streaks, close to the colour of what they are on */
+  tallow(g, w, h, n, rg) { for (let i = 0; i < n * 1.6; i++) { let x = rg() * w, y = rg() * h * .55; const l = 8 + rg() * h * .34, r = 1 + rg() * 3.4, c = rg() < .5 ? '#8f8460' : '#756a48'; g.fillStyle = c; g.globalAlpha = .28 + rg() * .3; for (let q = 0; q < l; q += 2) { x += (rg() - .5) * .9; g.beginPath(); g.ellipse(x, y + q, r * (1 - q / l * .55) * (.8 + rg() * .5), 2.4, 0, 0, TAU); g.fill(); } g.fillStyle = 'rgba(20,14,6,.5)'; g.fillRect(x + r * .7, y + l * .2, .8, l * .7); } g.globalAlpha = 1; },
   torso(g, w, h, o, rg) {
     const T = o.t || {}, cx = w / 2, B = '#000', Y = y => (1 - (y - .80) / .70) * h, k = w / 384; this.cloth(g, w, h, o.top, rg, 16, .1);
     const dark = hexA(mixH(o.top, 0, .55)), lite = hexA(mixH(o.top, 0xffffff, .25));
@@ -93,10 +94,13 @@ const Paint = {
     if (o.dead) { this.noise(g, w, h, 30, '#0d0b08', .36, 4, 18, rg); this.blood(g, w, h, 3, rg); this.tallow(g, w, h, 5, rg); }
   }
 };
-let _skc = null;
-/* paint one look into its slots */
-function paintLook(id, o) {
-  if (!_skc) { const c = document.createElement('canvas'), q = innerWidth < 700 || devicePixelRatio > 2.4 && innerWidth < 1000 ? .5 : 1; c.width = 4096 * q; c.height = 2304 * q; const g = c.getContext('2d'); g.scale(q, q); g.fillStyle = '#777'; g.fillRect(0, 0, 4096, 2304); _skc = { c, g, x: 0, y: 0 }; }
-  const { g } = _skc, rg = mulberry([...id].reduce((s, c) => s * 31 + c.charCodeAt(0) | 0, 7)), out = SK[id] = {};
-  for (const [k, w, h] of [['head', 384, 256], ['torso', 384, 256], ['leg', 256, 256], ['arm', 128, 256]]) { if (_skc.x + w > 4096) { _skc.x = 0; _skc.y += 256; } const { x, y } = _skc; g.save(); g.translate(x, y); g.beginPath(); g.rect(0, 0, w, h); g.clip(); Paint[k](g, w, h, o, rg); g.restore(); out[k] = [(x + 1.5) / 4096, (y + 1.5) / 2304, (x + w - 1.5) / 4096, (y + h - 1.5) / 2304]; _skc.x += w; }
-}
+/* only the people tonight needs are painted, as finely as the machine will stand */
+const Looks = {
+  have: new Set(), q: 0, budget: 22e6,
+  need(ids) {
+    ids = [...new Set(ids)].filter(i => LOOKS[i]); if (ids.every(i => this.have.has(i)) && this.made === this.budget) return; for (const k in Mesh) if (k.startsWith('c_')) { if (R3.gl) R3.freeMesh(Mesh[k]); delete Mesh[k]; } this.made = this.budget; this.have = new Set(ids); if (!R3.gl) return;
+    const cols = ids.length > 9 ? 3 : 2, rows = Math.ceil(ids.length / cols), lim = R3.gl.getParameter(R3.gl.MAX_TEXTURE_SIZE), q = Math.min(3, lim / (cols * 1152), lim / (rows * 256), Math.sqrt(this.budget / (ids.length * 1152 * 256))), c = document.createElement('canvas'); c.width = Math.floor(cols * 1152 * q); c.height = Math.floor(rows * 256 * q); const g = c.getContext('2d'), W = cols * 1152, H = rows * 256; g.scale(c.width / W, c.height / H); g.fillStyle = '#777'; g.fillRect(0, 0, W, H); this.q = q;
+    ids.forEach((id, n) => { const o = LOOKS[id], rg = mulberry([...id].reduce((s, c) => s * 31 + c.charCodeAt(0) | 0, 7)), out = SK[id] = {}; let x = (n % cols) * 1152; const y = Math.floor(n / cols) * 256; for (const [k, w, h] of [['head', 384, 256], ['torso', 384, 256], ['leg', 256, 256], ['arm', 128, 256]]) { g.save(); g.translate(x, y); g.beginPath(); g.rect(0, 0, w, h); g.clip(); Paint[k](g, w, h, o, rg); g.restore(); out[k] = [(x + 1) / W, (y + 1) / H, (x + w - 1) / W, (y + h - 1) / H]; x += w; } }); R3.setAtlas(c, 'skins'); c.width = c.height = 1;
+  }
+};
+const charMesh = k => mesh('c_' + k, () => buildBody(LOOKS[k], k));

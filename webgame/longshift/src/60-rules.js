@@ -1,0 +1,274 @@
+/* ---------- who they are and what the night does to them ---------- */
+const KIT = {
+  ines: { hp: 100, fev: 2.3, own: ['splicer', 1], inv: [], aim: 1, spc: 14, spn: 'Torch flash', skill: 'Flashes her torch in their faces and they reel. Lashes and mends weapons with no tape. Splices film in half the time.' },
+  dov: { hp: 130, fev: 2.6, own: ['pin', 0], inv: [], aim: .85, strong: 1.4, spc: 6, spn: 'Shoulder charge', skill: 'Charges straight through a crowd. Lifts, hauls and holds doors like two people. The fever climbs quickly in him.' },
+  ada: { hp: 90, fev: 1.8, own: ['pills', 1], inv: [['bandage', 1]], aim: .9, med: 1.5, spc: 18, spn: 'Tend', skill: 'Has people back on their feet in a second. Medicine goes further in her hands, and she makes up aspirin as she goes.' },
+  cal: { hp: 110, fev: 2.5, own: ['cosh', 0], inv: [], aim: 1, spc: 4, spn: 'Slip', skill: 'Slips back out of reach, and the next blow he lands is a hard one. Always has his tyre iron.' },
+  priya: { hp: 95, fev: 2.2, own: ['picks', 1], inv: [], aim: 1, spc: 5, spn: 'Duck', skill: 'Opens most locks with no key. Ducks under a grab, and they lose track of her.' },
+  tom: { hp: 105, fev: 2.4, own: ['boner', 0], inv: [], aim: .95, spc: 6, spn: 'Low cut', skill: 'Goes for the legs, and what he cuts down does not walk again. Always has his knife.' },
+  june: { hp: 80, fev: 2.1, own: ['satchel', 1], inv: [], aim: 1, fast: 1.13, spc: 1.8, spn: 'Dodge', skill: 'Quicker than anyone, and rolls clear of trouble. Carries twice as much. Cannot take much of a beating.' },
+  walt: { hp: 95, fev: 2.8, own: ['revolver', 6], inv: [['rounds', 6]], aim: 1.6, spc: 10, spn: 'Steady shot', skill: 'Finds his aim at once, and his steady shot drops anything it hits. Starts with a revolver. The fever likes him.' }
+};
+const IDS = Object.keys(KIT);
+const DIFF = {
+  gentle: { n: 'Gentle', d: 'Slower fever, softer blows, more supplies.', dmg: .55, fev: .55, foe: .75, boss: .7, rise: .3, more: 0, loot: 1.4, pop: 0, mul: .7, set: 0 },
+  normal: { n: 'Normal', d: 'The night as it was.', dmg: 1, fev: 1, foe: 1, boss: 1, rise: .5, more: 1, loot: 1, pop: 1, mul: 1, set: 1 },
+  hard: { n: 'Hard', d: 'More of them, and less to share out.', dmg: 1.25, fev: 1.25, foe: 1.2, boss: 1.25, rise: .65, more: 2, loot: .75, pop: 1.5, mul: 1.35, set: 2 },
+  grim: { n: 'Grim', d: 'Different things in different places. Very little of any of it.', dmg: 1.5, fev: 1.5, foe: 1.4, boss: 1.5, rise: .8, more: 3, loot: .55, pop: 2, mul: 1.8, set: 3 }
+};
+/* the fever is kept from 0 to 100 and shown in degrees */
+const deg = f => (37 + f * .05).toFixed(1);
+const COND = a => a.st === 'down' ? 'Down' : a.hp > a.mhp * .7 ? 'Fine' : a.hp > a.mhp * .45 ? 'Hurt' : a.hp > a.mhp * .2 ? 'Bad' : 'Failing';
+
+/* ---------- state ---------- */
+let G = null; const Mesh = {};
+const mesh = (k, f) => Mesh[k] || (Mesh[k] = R3.gl ? R3.mesh((() => { const r = f(); if (!(r instanceof MB)) throw new Error('mesh ' + k); return r; })()) : {});
+const itemMesh = (k, held) => mesh((held ? 'h_' : 'w_') + k, () => { const b = new MB(); (held ? IM : PM)[k](b); return b; });
+const alive = a => a.st !== 'gone' && a.st !== 'out', able = a => alive(a) && a.st !== 'down', here = o => o.room === G.view;
+const near = v => 1 / (1 + v * v * .02), QUIET = { bang: .3, shot: .35, coach: .4, roar: .4, slam: .35, glass: .4, moan: .22, shutter: .3, horn: 1 };
+const hearAt = (k, room, x, z, v) => { if (!room) return Snd.play(k, v); if (room === G.view) return Snd.play(k, v * (G.me ? near(hyp(x - G.me.x, z - G.me.z)) : 1)); if (QUIET[k] && DOORS[G.view] && DOORS[G.view].some(d => d.to === room)) Snd.play(k, v * QUIET[k], 1); };
+/* anything heard, seen or said goes through these, so that a host can pass it on */
+const sfx = (k, o, v = 1) => { Net.ev('s', k, o ? o.room : 0, o ? +o.x.toFixed(1) : 0, o ? +o.z.toFixed(1) : 0, +v.toFixed(2)); hearAt(k, o && o.room, o && o.x, o && o.z, v); };
+const tell = (p, s, t) => { if (p === G.me) UI.toast(s, t); else if (p && p.ctl === 'net') Net.ev('m', p.i, s, t || 0); };
+const tellAll = (s, t) => { UI.toast(s, t); Net.ev('m', -1, s, t || 0); };
+const say = (a, s, t) => { Net.ev('y', a.npc ? a.c.short : a.i, s, t || 0); UI.hear(a, s, t); };
+const voice = (who, s, t) => { Net.ev('y', who, s, t || 0); UI.hear({ c: { short: who }, far: 1 }, s, t); };
+
+function newPerson(id, ctl, i) {
+  const c = CAST[id], k = KIT[id], n = k.own[0] === 'satchel' ? 8 : 4;
+  return { person: 1, id, c, k, ctl, i, x: 0, y: 0, z: 0, yaw: 0, room: '', hp: k.hp, mhp: k.hp, fever: rr(1, 5), st: 'free', t: 0, inv: Array.from({ length: n }, (_, q) => k.inv[q] ? { k: k.inv[q][0], n: k.inv[q][1] } : null), own: { k: k.own[0], n: k.own[1] }, eq: 'own', cool: 0, ifr: 0, hold: 0, bleed: 0, tox: 0, ph: 0, sp: 0, steady: 0, recoil: 0, spT: 0, ownT: 0, crit: 0, lamp: 1, order: 'follow', trust: 50, think: rr(0, .4), saidT: {}, sc: { kills: 0, helped: 0, shared: 0, downs: 0, taken: 0, found: 0 }, I: { mx: 0, mz: 0, run: 0, aim: 0 }, rig: new Rig(1) };
+}
+const FOE = {
+  walker: { hp: 95, r: .29, reach: 1.02, dmg: 12, fv: 4, n: 'walker' }, loper: { hp: 72, r: .34, reach: 2.6, dmg: 15, fv: 3, n: 'loper' }, wick: { hp: 125, r: .32, reach: 1.15, dmg: 15, fv: 1.5, n: 'wick' }, snuff: { hp: 20, r: .22, reach: 1.9, dmg: 5, fv: 2.5, n: 'snuff' },
+  usher: { hp: 1050, r: .42, reach: 1.7, dmg: 30, fv: 5, n: 'the Usher', boss: 1, sc: 1.24 }, chandler: { hp: 1250, r: .52, reach: 2.1, dmg: 32, fv: 4, n: 'the Chandler', boss: 1, sc: 1.34 }, mother: { hp: 1700, r: 1.7, reach: 5.6, dmg: 26, fv: 6, n: 'Mother Tallow', boss: 1 }
+};
+let foeId = 1;
+function newFoe(ty, room, x, z, o = {}) {
+  const d = FOE[ty], D = DIFF[G.diff], f = Object.assign({ foe: 1, ty, id: foeId++, room, x, y: 0, z, yaw: rnd() * TAU, hp: d.hp * (d.boss ? D.boss * (.75 + .25 * G.party.filter(a => a.st !== 'none').length / 3) : D.foe * rr(.8, 1.2)), st: 'idle', t: 0, ph: rnd() * 9, sp: 0, v: 0, pace: rr(.55, 1.0) * (D.more > 1 ? 1.12 : 1), rises: 0, think: rnd(), cool: 0, hurtT: 0, kx: 0, kz: 0, poise: 0, moan: rr(1, 8), alert: 0, crawl: 0, burn: 0 }, o);
+  f.mhp = f.hp; if (ty === 'walker' && !f.look) f.look = 'w_' + pick(SCN[G.scn].crowd); f.rig = ty === 'snuff' ? new SnuffRig() : new Rig(d.sc || 1); G.foes.push(f); return f;
+}
+const drop = (room, x, z, k, n = 1, o) => { const it = Object.assign({ room, x, y: 0, z, k, n, ry: rnd() * TAU, id: 'i' + (foeId++), t: 0 }, o); const s = Stage.get(room); if (!it.y) it.y = Stage.ht(s, x, z); G.items.push(it); return it; };
+/* named callbacks on game time: these survive a save */
+const Late = {}, after = (t, f, ...a) => G.later.push({ f, a, t: G.t + t });
+
+/* ---------- bag ---------- */
+const WEAPON = { gun: 1, melee: 1, throw: 1 };
+const Bag = {
+  cur: a => a.eq === 'own' ? a.own : a.inv[a.eq], def(a) { const i = this.cur(a); return i ? ITEMS[i.k] : null; },
+  free: a => a.inv.indexOf(null), find: (a, k) => a.inv.findIndex(i => i && i.k === k),
+  room(a, k) { return this.free(a) >= 0 || (ITEMS[k].stack && this.find(a, k) >= 0); },
+  add(a, k, n) { const D = ITEMS[k]; if (D.stack) { const s = this.find(a, k); if (s >= 0) { a.inv[s].n += n; return true; } } const f = this.free(a); if (f < 0) return false; a.inv[f] = { k, n }; return true; },
+  take(a, i) { const it = a.inv[i]; a.inv[i] = null; if (a.eq === i) this.next(a); return it; },
+  next(a) { const w = a.inv.findIndex(i => i && ITEMS[i.k].type === 'melee'); a.eq = WEAPON[ITEMS[a.own.k].type] ? 'own' : w >= 0 ? w : 'own'; },
+  pick(a, it) { if (!G.items.includes(it) || !this.room(a, it.k)) return false; this.add(a, it.k, it.n); G.items.splice(G.items.indexOf(it), 1); G.got[it.id] = 1; a.sc.found++; sfx('pick', a); const w = ITEMS[it.k]; if (WEAPON[w.type] && w.type !== 'throw' && (!this.def(a) || !WEAPON[this.def(a).type])) a.eq = this.find(a, it.k); if (a.ctl !== 'ai') tell(a, `${w.n}${w.stack && it.n > 1 ? ' × ' + it.n : ''}: picked up`, 2.6); Script.on('pick', a, it); return true; },
+  ammoFor(a, w) { const D = ITEMS[w.k]; return a.inv.reduce((s, i) => s + (i && i.k === D.ammo ? i.n : 0), 0); },
+  reload(a) { const w = this.cur(a), D = w && ITEMS[w.k]; if (!D || D.type !== 'gun') return; for (let i = 0; i < a.inv.length && w.n < D.mag; i++) { const q = a.inv[i]; if (q && q.k === D.ammo) { const t = Math.min(D.mag - w.n, q.n); w.n += t; if (!G.endless) q.n -= t; if (q.n <= 0) a.inv[i] = null; } } },
+  tape(a, spend) { if (a.own.k === 'splicer') { if (a.ownT > 0) return false; if (spend) a.ownT = 60; return true; } const i = this.find(a, 'tape'); if (i < 0) return false; if (spend) this.take(a, i); return true; },
+  /* using something from the bag */
+  use(a, i) {
+    const it = i === 'own' ? a.own : a.inv[i]; if (!it || !alive(a)) return; const D = ITEMS[it.k];
+    if (WEAPON[D.type]) { a.eq = a.eq === i && i !== 'own' ? 'own' : i; a.steady = 0; sfx('ui', a); return; }
+    if (it.k === 'pills') { if (a.ownT > 0) return tell(a, `Another dose in ${Math.ceil(a.ownT)} seconds.`); if (!this.add(a, 'aspirin', 1)) return tell(a, 'No room for it.'); a.ownT = 120; sfx('use', a); return tell(a, 'Aspirin: made up'); }
+    if (it.k === 'splicer' || it.k === 'tape') { const w = this.cur(a), W = w && ITEMS[w.k]; if (!W || !W.dur || w.n >= W.dur) return tell(a, 'Take the thing you want mended in your hand first.'); if (!this.tape(a, 1)) return tell(a, `Ready again in ${Math.ceil(a.ownT)} seconds.`); w.n = W.dur; sfx('use', a); return tell(a, `${W.n}: mended`); }
+    if (it.k === 'planks') { const b = Script.boardable(a); if (!b) return tell(a, 'Stand by a door or a window that needs holding.'); if (a.st !== 'free') return; it.n--; if (it.n <= 0) this.take(a, i); return Act.work(a, 2.0 / (a.k.strong || 1), 'board', [b.id], { pose: 'turn', snd: 'hammer' }); }
+    if (D.type === 'heal') { if (a.st !== 'free' && a.st !== 'down') return; if (D.hp && !D.fv && !D.hold && !D.tox && a.hp >= a.mhp && !a.bleed) return tell(a, 'You are not hurt.'); this.heal(a, a, it); this.take(a, i); return true; }
+    if (D.type === 'ammo') { const w = [a.own, ...a.inv].find(q => q && ITEMS[q.k].ammo === it.k); if (!w) return tell(a, it.k === 'nails' ? 'Fits a nail gun. Or put them with a table leg.' : 'You have nothing that takes these.'); a.eq = w === a.own ? 'own' : a.inv.indexOf(w); return Act.reload(a); }
+    if (D.type === 'key' && Script.useKey(a, it.k)) return; tell(a, D.d, 4);
+  },
+  heal(by, a, it) { const D = ITEMS[it.k], m = by.k.med || 1; if (D.hp) a.hp = Math.min(a.mhp, a.hp + D.hp * m); if (D.blood) a.bleed = 0; if (D.tox) a.tox = 0; if (D.fv) a.fever = Math.max(0, a.fever - D.fv * m); if (D.hold) a.hold = Math.max(a.hold, D.hold * (by.k.med ? 1.3 : 1)); if (a.st === 'down' && D.hp) { Act.set(a, 'free'); a.ifr = 1.6; } sfx('use', a); a.show = 4; if (by !== a) { by.sc.helped++; this.warm(a, by, 12); } },
+  warm(a, by, n) { if (a.ctl === 'ai' && by.ctl !== 'ai') a.trust = clamp(a.trust + n, 0, 100); },
+  combine(a, i, j) {
+    const A = i === 'own' ? a.own : a.inv[i], B = j === 'own' ? a.own : a.inv[j]; if (!A || !B || i === j) return false; if (A.k === B.k && ITEMS[A.k].stack) { B.n += A.n; a.inv[i] = null; return true; }
+    const mend = (t, w, wi) => (t.k === 'tape' || t.k === 'splicer') && ITEMS[w.k].dur && w.n < ITEMS[w.k].dur && (() => { if (!this.tape(a, 1)) return tell(a, 'Not yet.'), true; w.n = ITEMS[w.k].dur; sfx('use', a); tell(a, `${ITEMS[w.k].n}: mended`); return true; })(); if (mend(A, B) || mend(B, A)) return true;
+    const M = mixOf(A.k, B.k); if (!M) return false; if (M.tape && !this.tape(a)) { tell(a, 'Those need lashing together. You want tape.', 3); return true; } const lump = [[A, i], [B, j]]; if (M.use) { const q = lump.find(([o]) => ITEMS[o.k].stack); if (q[0].n < M.use) { tell(a, `Not enough. It takes ${M.use}.`); return true; } }
+    if (M.tape) this.tape(a, 1); for (const [o, s] of lump) { if (M.keep === o.k || s === 'own') continue; if (M.use && ITEMS[o.k].stack) { o.n -= M.use; if (o.n > 0) continue; } this.take(a, s); } const full = ITEMS[M.out].dur || 1; if (!this.add(a, M.out, full)) drop(a.room, a.x, a.z, M.out, full); else if (WEAPON[ITEMS[M.out].type]) a.eq = this.find(a, M.out); sfx('use', a); tell(a, `${ITEMS[M.out].n}: made`); Script.on('mix', a, M.out); return true;
+  },
+  give(a, i, b) { const it = a.inv[i]; if (!it || !b || !able(a) || !alive(b) || b.room !== a.room) return tell(a, 'They are not here.'); if (dist2(a, b) > 6) return tell(a, 'Too far to hand it over.'); if (!this.room(b, it.k)) { const q = b.inv.findIndex(o => o && ITEMS[o.k].type !== 'key'); tell(a, `${b.c.short} has no room.`); if (b.ctl === 'ai') say(b, 'My hands are full.'); return q; } this.take(a, i); this.add(b, it.k, it.n); sfx('pick', b); a.sc.shared++; if (b.ctl === 'ai') { this.warm(b, a, ITEMS[it.k].type === 'heal' ? 12 : 7); Talk.say(b, 'thanks', 1); AI.sort(b); } else tell(b, `${ITEMS[it.k].n}: from ${a.c.short}`, 3); return true; },
+  /* asking: a partner says no if it is their only weapon, if they need it, or if they do not like you much */
+  ask(a, b, i) { const it = b.inv[i]; if (!it || !able(b) || b.room !== a.room) return tell(a, 'They are not here.'); if (b.ctl !== 'ai') { say(a, `Can I have the ${ITEMS[it.k].n.toLowerCase()}?`); return; } if (!this.room(a, it.k)) return tell(a, 'You have no room for it.'); const D = ITEMS[it.k], need = (WEAPON[D.type] && b.eq === i ? 30 : 0) + (D.type === 'heal' && b.hp < b.mhp * .5 ? 35 : 0) + (D.type === 'key' ? -60 : 0); if (b.trust + rr(-12, 12) < 25 + need) { b.trust = Math.max(0, b.trust - 2); return Talk.say(b, 'refuse', 1); } this.take(b, i); this.add(a, it.k, it.n); b.sc.shared++; sfx('pick', a); Talk.say(b, 'giving', 1); tell(a, `${D.n}: from ${b.c.short}`, 2.6); }
+};
+/* who in this room, starting with whoever is asking, is carrying the thing? */
+const holder = (p, k) => [p, ...G.party].find(a => able(a) && a.room === p.room && Bag.find(a, k) >= 0);
+const spend = (p, k) => { const a = holder(p, k); if (!a) return null; Bag.take(a, Bag.find(a, k)); return a; };
+
+/* ---------- particles and marks ---------- */
+const FXN = ['spray', 'mist', 'flash', 'mark', 'bits', 'splash', 'quake'];
+const Fx = {
+  p: [], marks: [], shake: 0,
+  go(k, ...a) { Net.ev('f', FXN.indexOf(k), ...a.map(v => typeof v === 'number' ? +v.toFixed(2) : v)); this[k](...a); },
+  add(o) { if (this.p.length < 900) this.p.push(Object.assign({ x: 0, y: 0, z: 0, vx: 0, vy: 0, vz: 0, g: 0, s: .05, gs: 0, c: [1, 1, 1], a: 1, k: 0, l: 1, t: 0, dr: 0, room: G.view, rot: rnd() * 6 }, o)); },
+  spray(room, x, y, z, dx, dz, n, big) { if (room !== G.view) return; for (let i = 0; i < n; i++) { const s = rr(.6, 3.4), w = rnd() < .4; this.add({ x, y, z, vx: dx * s + rr(-1, 1), vy: rr(.2, 2.6), vz: dz * s + rr(-1, 1), g: 9, s: rr(.012, w ? .045 : .03), c: w ? [.62, .52, .30] : [.13, .018, .012], a: .95, k: 2, l: rr(.35, .8), room }); } this.mist(room, x, y, z, [.15, .035, .025], big ? 6 : 3, .15); },
+  mist(room, x, y, z, c, n, s = .16) { if (room !== G.view) return; for (let i = 0; i < n; i++) this.add({ x: x + rr(-.15, .15), y: y + rr(-.15, .15), z: z + rr(-.15, .15), vx: rr(-.3, .3), vy: rr(.05, .5), vz: rr(-.3, .3), s: s * rr(.7, 1.3), gs: .35, c, a: .4, k: 2, l: rr(.5, 1.2), room, dr: 1.5 }); },
+  bits(room, x, y, z, c, n) { if (room !== G.view) return; for (let i = 0; i < n; i++) this.add({ x: x + rr(-.3, .3), y: y + rr(-.4, .4), z: z + rr(-.3, .3), vx: rr(-2, 2), vy: rr(.5, 3.5), vz: rr(-2, 2), g: 9, s: rr(.012, .04), c, a: 1, k: 2, l: rr(.5, 1), room }); },
+  flash(room, x, y, z, s = 1) { if (room !== G.view) return; this.add({ x, y, z, s: .16 * s, gs: 1, c: [6, 4, 2], a: 1, k: 3, l: .07, room }); this.mist(room, x, y, z, [.35, .33, .3], 3, .07); G.flashT = .07; G.flashP = [x, y, z]; },
+  splash(room, x, y, z, c, n) { if (room !== G.view) return; for (let i = 0; i < n; i++) { const a = rnd() * TAU, s = rr(.5, 2.4); this.add({ x, y, z, vx: Math.cos(a) * s, vy: rr(.5, 2.8), vz: Math.sin(a) * s, g: 8, s: rr(.02, .05), c, a: .9, k: 2, l: rr(.4, .9), room }); } },
+  mark(room, x, z, r, w = 0) { this.marks.push({ x, z, r, room, w, c: rnd(), t: 0 }); if (this.marks.length > 70) this.marks.shift(); },
+  quake(room, s) { if (room === G.view) this.shake = Math.max(this.shake, s); },
+  step(dt) { for (let i = this.p.length - 1; i >= 0; i--) { const p = this.p[i]; p.t += dt; if (p.t > p.l) { this.p.splice(i, 1); continue; } p.vy -= p.g * dt; const f = Math.exp(-p.dr * dt); p.vx *= f; p.vz *= f; p.vy *= f; p.x += p.vx * dt; p.y += p.vy * dt; p.z += p.vz * dt; p.s += p.gs * dt; if (p.g && p.y < .02) { p.y = .02; p.vx *= .3; p.vz *= .3; p.vy = 0; } } for (const m of this.marks) m.t += dt; this.shake *= Math.exp(-7 * dt); },
+  pack(room, extra) {
+    const d = R3.pdata, S_ = Stage.get(room); let n = 0; const put = (x, y, z, s, c, a, vx, vy, vz, k) => { if (n >= 2990) return; const o = n++ * 12; d[o] = x; d[o + 1] = y; d[o + 2] = z; d[o + 3] = s; d[o + 4] = c[0]; d[o + 5] = c[1]; d[o + 6] = c[2]; d[o + 7] = a; d[o + 8] = vx; d[o + 9] = vy; d[o + 10] = vz; d[o + 11] = k; };
+    for (const m of this.marks) if (m.room === room) put(m.x, Stage.ht(S_, m.x, m.z) + .012, m.z, m.r * smooth(0, .8, m.t), m.w ? [.30, .24, .12] : [.045 + m.c * .02, .006, .005], .84, 0, 0, 0, 4);
+    for (const p of this.p) if (p.room === room) { const f = 1 - p.t / p.l; if (p.k === 1) put(p.x, p.y, p.z, p.s, p.c, p.a * f, p.vx * .03, p.vy * .03, p.vz * .03, 1); else put(p.x, p.y, p.z, p.s, p.c, p.a * Math.min(1, f * 2), p.rot, 0, 0, p.k); }
+    if (extra) extra(put); return n;
+  }
+};
+
+/* ---------- things people do ---------- */
+const DONE = {}; /* finished pieces of work, by name */
+const Act = {
+  set(a, st, o) { a.st = st; a.t = 0; a.did = 0; if (o) Object.assign(a, o); },
+  work(a, dur, done, args = [], o) { this.set(a, 'work', Object.assign({ dur, done, args, pose: 'use', snd: null }, o)); },
+  reload(a) { const w = Bag.cur(a), D = w && ITEMS[w.k]; if (a.st !== 'free' || !D || D.type !== 'gun' || D.ammo === 'none' || w.n >= D.mag) return; if (!Bag.ammoFor(a, w)) return tell(a, `No ${ITEMS[D.ammo].n.toLowerCase()} left.`); this.set(a, 'reload', { dur: D.mag <= 2 ? 1.1 : 1.35 }); sfx('reload', a); },
+  fire(a, tg) {
+    const w = Bag.cur(a), D = w && ITEMS[w.k]; if (!D || a.cool > 0 || a.st !== 'free') return; if (D.type === 'throw') return this.toss(a, tg); if (D.type !== 'gun') return this.strike(a);
+    if (w.n <= 0) { a.cool = .3; sfx('dry', a); if (D.ammo === 'none') { if (w.k !== 'extinguisher') { tell(a, `${D.n}: empty`); Bag.take(a, a.eq); } else this.strike(a, 1); } else if (Bag.ammoFor(a, w)) this.reload(a); return; }
+    if (!G.endless || D.ammo !== 'none') w.n--; a.cool = D.rate; const f = [Math.sin(a.yaw), Math.cos(a.yaw)], mx = a.x + f[0] * .75 - f[1] * .1, mz = a.z + f[1] * .75 + f[0] * .1, my = a.y + 1.36;
+    if (D.foam || D.steam || D.flame) { a.recoil = .2; if (G.t - (a.jetT || 0) > .28) { sfx(D.flame ? 'flame' : 'spray', a, .8); a.jetT = G.t; } Net.ev('j', a.room, +mx.toFixed(2), +my.toFixed(2), +mz.toFixed(2), +f[0].toFixed(2), +f[1].toFixed(2), D.foam ? 0 : D.steam ? 1 : 2); this.jet(a.room, mx, my, mz, f[0], f[1], D.foam ? 0 : D.steam ? 1 : 2);
+      for (const o of G.foes) if (o.room === a.room && o.st !== 'dead' && dist2(a, o) - FOE[o.ty].r < D.range && Math.abs(angDiff(a.yaw, Math.atan2(o.x - a.x, o.z - a.z))) < .42) hurtFoe(o, D.dmg, a, { jet: D.foam ? 'foam' : D.steam ? 'steam' : 'flame', gun: 1 }); for (const z of G.zones) if (z.k === 'fire' && D.foam && z.room === a.room && hyp(z.x - a.x - f[0] * 1.8, z.z - a.z - f[1] * 1.8) < 1.8) z.t = Math.max(z.t, z.l - .3); return Script.on('jet', a, D); }
+    a.recoil = 1; sfx(D.heavy ? 'coach' : w.k === 'nailgun' ? 'nail' : 'shot', a, a.ctl === 'ai' ? .7 : 1); if (w.k !== 'nailgun') Fx.go('flash', a.room, mx, my, mz); Fx.go('quake', a.room, D.heavy ? .9 : .22); noiseAt(a, w.k === 'nailgun' ? 5 : 11); let hitany = 0;
+    if (tg && tg.st !== 'dead' && Math.abs(angDiff(a.yaw, Math.atan2(tg.x - a.x, tg.z - a.z))) < .5) {
+      const d = dist2(a, tg), s = a.steady, sure = a.sure || a.crit > 0, hitC = sure ? 1 : clamp(1.12 - d * .055 * (1.15 - s), .25, 1);
+      if (rnd() < hitC && d < D.range + 3 && Stage.sight(Stage.get(a.room), a.x, a.z, tg.x, tg.z)) { const crit = sure || (s > .94 && !D.heavy); hitany = 1; hurtFoe(tg, D.dmg * (.72 + .5 * s) * (crit ? 1.9 : 1) * (D.heavy ? clamp(1.5 - d * .13, .45, 1.2) : 1), a, { crit, heavy: D.heavy, gun: 1 }); }
+      if (D.heavy) for (const o of G.foes) if (o !== tg && o.room === a.room && dist2(a, o) < 3 && Math.abs(angDiff(a.yaw, Math.atan2(o.x - a.x, o.z - a.z))) < .45) hurtFoe(o, D.dmg * .55, a, { heavy: 1, gun: 1 });
+    }
+    if (here(a)) { const q = tg && hitany ? [tg.x, tg.y + 1.3, tg.z] : [mx + f[0] * 7, my + rr(-.4, .4), mz + f[1] * 7]; Fx.add({ x: (mx + q[0]) / 2, y: (my + q[1]) / 2, z: (mz + q[2]) / 2, vx: (q[0] - mx) * 16, vy: (q[1] - my) * 16, vz: (q[2] - mz) * 16, s: .012, c: [3, 2.4, 1.6], k: 1, l: .05, room: a.room }); }
+    a.sure = 0; a.crit = 0; a.steady = D.heavy ? 0 : .25;
+  },
+  jet(room, x, y, z, dx, dz, k) { if (room !== G.view) return; for (let i = 0; i < 4; i++) { const s = rr(4, 6.5); Fx.add({ x, y, z, vx: dx * s + rr(-.7, .7), vy: rr(-.8, .7), vz: dz * s + rr(-.7, .7), s: .06, gs: rr(.5, .9), c: k === 2 ? [3.2, 1.1, .25] : k ? [.62, .62, .58] : [.7, .72, .7], a: k === 2 ? .7 : .34, k: k === 2 ? 0 : 2, l: rr(.35, .65), dr: 2.6, room }); } if (k === 2) { G.flashT = .06; G.flashP = [x + dx * 1.4, y, z + dz * 1.4]; } },
+  toss(a, tg) { const w = Bag.cur(a); if (!w || a.st !== 'free') return; this.set(a, 'toss', { dur: .62, tg: null, aimAt: tg ? [tg.x, tg.z, tg.ty === 'mother' ? 1.6 : 1] : [a.x + Math.sin(a.yaw) * 5.5, a.z + Math.cos(a.yaw) * 5.5, .1] }); },
+  strike(a, bash) {
+    if (a.st !== 'free' || a.cool > 0) return; const D = Bag.def(a); if (D && D.type === 'throw') return this.toss(a, nearestFoe(a, 9, f => f.st !== 'down')); const dn = nearestFoe(a, 1.35, f => f.st === 'down' || f.crawl), up = nearestFoe(a, 2.6, f => f.st !== 'down' && !f.crawl);
+    if (dn && (!up || dist2(a, up) > 1.6)) { a.yaw = Math.atan2(dn.x - a.x, dn.z - a.z); return this.set(a, 'stomp', { dur: .7, tg: dn }); }
+    if (up) a.yaw = Math.atan2(up.x - a.x, up.z - a.z); if (D && (D.type === 'melee' || bash)) { this.set(a, 'swing', { dur: D.type === 'melee' ? D.rate : .8, side: !a.side, bash: bash ? 1 : 0 }); sfx('swing', a); } else this.shove(a);
+  },
+  shove(a) { if (a.st !== 'free') return; const up = nearestFoe(a, 1.8, f => f.st !== 'down'); if (up) a.yaw = Math.atan2(up.x - a.x, up.z - a.z); this.set(a, 'shove', { dur: .55 }); sfx('swing', a, .6); },
+  help(a, b) { this.set(a, 'help', { dur: 2.4 / Math.max(a.k.strong || 1, a.k.med || 1), tg: b }); a.yaw = Math.atan2(b.x - a.x, b.z - a.z); },
+  /* each survivor's own move */
+  special(a) {
+    if (a.st !== 'free' || a.spT > 0) { if (a.spT > 1.5 && a.ctl !== 'ai') tell(a, `${a.k.spn}: ${Math.ceil(a.spT)} s`, 1); return false; } const f = [Math.sin(a.yaw), Math.cos(a.yaw)], go = (st, o) => { this.set(a, st, o); a.spT = a.k.spc; return true; };
+    switch (a.id) {
+      case 'ines': { go('flash', { dur: .5 }); Fx.go('flash', a.room, a.x + f[0] * .4, a.y + 1.3, a.z + f[1] * .4, 4); sfx('flashb', a); let n = 0; for (const o of G.foes) if (o.room === a.room && !['dead', 'down'].includes(o.st) && dist2(a, o) < 5.5 && Math.abs(angDiff(a.yaw, Math.atan2(o.x - a.x, o.z - a.z))) < 1) { if (o.grab) release(o); if (FOE[o.ty].boss && o.ty !== 'usher') { o.cool += 1; continue; } o.st = 'stagger'; o.t = 0; o.dur = o.ty === 'usher' ? 1.6 : rr(2.4, 3.4); n++; } return n; }
+      case 'dov': return go('charge', { dur: .7, hitl: [] });
+      case 'ada': { const b = G.party.filter(b => b !== a && alive(b) && b.room === a.room && dist2(a, b) < 1.9).sort((p, q) => p.hp / p.mhp - q.hp / q.mhp)[0]; const t = b && (b.st === 'down' || b.hp < b.mhp * .8 || b.bleed) ? b : a; go('help', { dur: .7, tend: 1, tg: t }); if (t !== a) a.yaw = Math.atan2(t.x - a.x, t.z - a.z); return true; }
+      case 'cal': a.crit = 1.6; a.ifr = Math.max(a.ifr, .45); return go('slip', { dur: .42, dir: [-f[0] * 4.6, -f[1] * 4.6] });
+      case 'priya': a.ifr = Math.max(a.ifr, .95); a.unseen = 2.2; for (const o of G.foes) if (o.tg === a) { o.tg = null; o.think = 1.2; } return go('duck', { dur: .9 });
+      case 'tom': return go('sweep', { dur: .7 });
+      case 'june': { const l = hyp(a.I.mx, a.I.mz), d = l > .2 ? [a.I.mx / l, a.I.mz / l] : [-f[0], -f[1]]; a.ifr = Math.max(a.ifr, .5); return go('roll', { dur: .5, dir: [d[0] * 5.2, d[1] * 5.2] }); }
+      case 'walt': { const D = Bag.def(a); if (!D || D.type !== 'gun') { tell(a, 'He wants a gun in his hand for that.'); return false; } a.sure = 1; a.steady = 1; a.spT = a.k.spc; tell(a, 'Steady. Fire when ready.', 1.4); return true; }
+    }
+  }
+};
+const nearestFoe = (a, r, ok) => { let b = null, bd = r; for (const f of G.foes) { if (f.room !== a.room || f.st === 'dead' || f.up || (ok && !ok(f))) continue; const d = dist2(a, f) - FOE[f.ty].r * .5; if (d < bd) { bd = d; b = f; } } return b; };
+const noiseAt = (a, r) => { for (const f of G.foes) if (f.room === a.room && (f.st === 'idle' || f.st === 'slump') && dist2(a, f) < r) f.alert = Math.max(f.alert, .4 + rnd() * .8); };
+const threat = (a, r = 7) => G.foes.some(f => f.room === a.room && !['dead', 'down', 'idle', 'slump'].includes(f.st) && dist2(a, f) < r);
+/* the thing a gun or a throw will go for */
+function aimAt(p) {
+  let t = p.aimT; const S_ = Stage.get(p.room), ok = f => f.room === p.room && f.st !== 'dead' && f.st !== 'down' && !f.up && dist2(p, f) < 13 && Stage.sight(S_, p.x, p.z, f.x, f.z); if (t && ok(t) && !p.nextT) return t; const old = p.nextT ? t : null; p.nextT = 0; t = null; let bs = 1e9; for (const f of G.foes) { if (f === old || !ok(f)) continue; const q = dist2(p, f) + Math.abs(angDiff(p.yaw, Math.atan2(f.x - p.x, f.z - p.z))) * 2.2; if (q < bs) { bs = q; t = f; } } t = t || (old && ok(old) ? old : null); if (t !== p.aimT) p.steady = Math.min(p.steady, .2); return p.aimT = t;
+}
+
+/* ---------- hurting them ---------- */
+function hurtFoe(f, dmg, by, o = {}) {
+  if (f.st === 'dead' || f.gone) return; let d = [f.x - by.x, f.z - by.z]; const l = hyp(...d) || 1; d = [d[0] / l, d[1] / l]; const D = FOE[f.ty], low = f.ty === 'snuff' || f.st === 'down' || f.crawl, y = f.y + (low ? .2 : D.boss ? 1.7 : o.crit ? 1.6 : 1.3);
+  if (o.jet === 'foam') { if (f.burn || f.ty === 'wick') { f.burn = 0; if (f.ty === 'wick' && f.lit !== 0) { f.wet = (f.wet || 0) + 1; if (f.wet > 9) { f.lit = 0; f.pace *= .6; sfx('spray', f); Script.on('douse', by, f); } } } if (!D.boss) { f.kx = d[0] * 2.2; f.kz = d[1] * 2.2; if (f.grab) release(f); if (f.st !== 'stagger' && f.st !== 'down') { f.st = 'stagger'; f.t = 0; f.dur = .5; } } return; }
+  if (o.jet === 'steam' && D.boss) { f.soft = Math.min(12, (f.soft || 0) + .5); }
+  if (o.jet === 'flame' || o.fire) { if (f.ty !== 'wick') f.burn = Math.max(f.burn, 5); if (f.ty === 'chandler') f.soft = Math.min(12, (f.soft || 0) + .4); }
+  if (!o.jet || rnd() < .15) { Fx.go('spray', f.room, f.x - d[0] * .15, y, f.z - d[1] * .15, d[0], d[1], o.heavy ? 16 : 9, o.crit || o.heavy ? 1 : 0); sfx(o.crit || (o.heavy && !o.gun) ? 'crack' : 'hit', f, o.jet ? .3 : 1); } f.hurtT = .12;
+  if (!o.jet) { if (here(f) && by === G.me && !Net.on) G.stop = Math.max(G.stop, o.heavy ? .07 : o.crit ? .09 : .035); Fx.go('quake', f.room, o.heavy ? .5 : .2); }
+  if (D.boss) return Boss.hit(f, dmg, by, o);
+  if (f.ty === 'wick' && f.lit !== 0 && !o.gun && !o.jet && by.person && !o.thrown && rnd() < .3) hurtPerson(by, 3, 0, null, { quiet: 1, burn: 1 });
+  if (f.st === 'down') { f.fin = (f.fin || 0) + dmg; if (f.fin > 34 || o.heavy || o.fire || o.jet || o.lime) killFoe(f, by, true); return; }
+  if (o.lime) { f.lime = 1; return killFoe(f, by, true); } f.hp -= dmg; const k = o.heavy ? 3.4 : o.shove ? 2.6 * (by.k ? by.k.strong || 1 : 1) : o.jet ? .3 : 1.1; f.kx = d[0] * k; f.kz = d[1] * k; if (f.grab && (!o.jet || rnd() < .2)) release(f);
+  if (o.legs && f.ty === 'walker' && !f.crawl) { f.crawl = 1; f.pace *= .72; f.st = 'stagger'; f.t = 0; f.dur = 1.4; sfx('fall', f); }
+  if (f.hp <= 0) return killFoe(f, by, o.crit || o.heavy || o.fire || o.jet === 'flame' || f.ty === 'snuff' || f.crawl);
+  if (!o.jet && (f.st !== 'stagger' || o.heavy)) { const big = o.heavy || o.shove || o.crit || o.stun || f.st === 'wind' || rnd() < .45; if (big) { f.st = 'stagger'; f.t = 0; f.dur = o.stun ? 1.8 : o.heavy ? 1.1 : o.shove ? .95 : .5; } else if (f.st === 'idle' || f.st === 'slump') f.alert = .1; }
+}
+function killFoe(f, by, clean) {
+  if (f.pc !== undefined) { G.party[f.pc].fi = 0; f.pc = undefined; }
+  if (f.grab) release(f); const D = DIFF[G.diff], again = !clean && f.ty === 'walker' && f.rises < 2 && rnd() < D.rise * (f.rises ? .5 : 1); f.t = 0; f.kx *= .5; f.kz *= .5; f.fall = rnd() < .5 ? 1 : -1;
+  if (again) { f.st = 'down'; f.dur = rr(9, 20); f.fin = 0; } else { f.st = 'dead'; if (by && by.sc) by.sc.kills++; G.kills++; if (clean && f.ty !== 'snuff') sfx('crack', f, .8); if (f.ty === 'wick' && f.lit !== 0) zone('fire', f.room, f.x, f.z, .8, 7); Script.on('kill', by, f); }
+  sfx('fall', f); after(.5, 'mark', f.room, f.x, f.z, f.ty === 'snuff' ? .2 : rr(.35, .65));
+}
+Late.mark = (room, x, z, r, w) => Fx.go('mark', room, x, z, r, w || 0);
+const release = f => { const a = f.grab; f.grab = null; if (a && a.st === 'held') { Act.set(a, 'free'); a.ifr = .9; a.by = null; } };
+/* burning floors, wax pools */
+const zone = (k, room, x, z, r, l) => { G.zones.push({ k, room, x, z, r, l, t: 0, id: foeId++ }); if (G.zones.length > 24) G.zones.shift(); };
+function stepZones(dt) {
+  for (let i = G.zones.length - 1; i >= 0; i--) { const z = G.zones[i]; z.t += dt; if (z.t > z.l) { G.zones.splice(i, 1); continue; } if (z.k !== 'fire') continue; z.tk = (z.tk || 0) - dt; if (z.tk > 0) continue; z.tk = .4; for (const f of G.foes) if (f.room === z.room && f.st !== 'dead' && !f.up && hyp(f.x - z.x, f.z - z.z) < z.r + FOE[f.ty].r * .6) hurtFoe(f, 9, z.by || z, { jet: 'flame', gun: 1 }); for (const a of G.party) if (a.room === z.room && alive(a) && hyp(a.x - z.x, a.z - z.z) < z.r) hurtPerson(a, 4, 0, null, { quiet: 1, burn: 1 }); }
+}
+/* thrown things in the air */
+function stepShots(dt) {
+  for (let i = G.shots.length - 1; i >= 0; i--) { const s = G.shots[i], S_ = Stage.get(s.room); s.t += dt; s.vy -= 9.5 * dt; s.x += s.vx * dt; s.y += s.vy * dt; s.z += s.vz * dt; const D = ITEMS[s.k], by = G.party[s.by], hit = s.t > .08 && G.foes.find(f => f.room === s.room && f.st !== 'dead' && !f.up && f !== s.last && hyp(f.x - s.x, f.z - s.z) < FOE[f.ty].r + .25 && s.y < (f.st === 'down' || f.crawl ? .7 : f.ty === 'mother' ? 3 : 2)), fl = Stage.ht(S_, s.x, s.z); const wall = Stage.blocked(S_, s.x, s.z, .02) && s.y < 1.2; if (!hit && s.y > fl + .03 && !wall && s.t < 4) continue; G.shots.splice(i, 1);
+    if (hit) hurtFoe(hit, D.dmg, by, { heavy: 1, thrown: 1, stun: D.stun, lime: D.lime && !FOE[hit.ty].boss, fire: D.fire }); const p = { room: s.room, x: s.x, z: s.z };
+    if (D.fire) { sfx('glass', p, .8); sfx('flame', p, 1.4); Fx.go('quake', s.room, .5); zone('fire', s.room, s.x, s.z, D.fire > 1 ? 1.7 : 1.15, D.fire > 1 ? 11 : 7); for (const f of G.foes) if (f.room === s.room && f !== hit && f.st !== 'dead' && !f.up && hyp(f.x - s.x, f.z - s.z) < (D.fire > 1 ? 2.4 : 1.6)) hurtFoe(f, D.dmg * .6, by, { fire: 1, thrown: 1 }); } else if (D.lime) { sfx('glass', p); Fx.go('mist', s.room, s.x, .5, s.z, [.6, .6, .56], 16, .4); for (const f of G.foes) if (f.room === s.room && f !== hit && f.st !== 'dead' && !f.up && hyp(f.x - s.x, f.z - s.z) < 1.5) hurtFoe(f, D.dmg, by, { lime: !FOE[f.ty].boss, thrown: 1 }); if (hit && FOE[hit.ty].boss) { hit.soft = 0; hurtFoe(hit, 90, by, { heavy: 1, thrown: 1 }); } }
+    else if (D.noise) { sfx('glass', p); for (const f of G.foes) if (f.room === s.room && !['dead', 'down', 'grab'].includes(f.st) && !FOE[f.ty].boss) { f.lure = [s.x, s.z, 7]; f.tg = null; f.think = 4.5; if (f.st === 'idle' || f.st === 'slump') f.alert = .2; } } else { sfx('clank', p); if (!hit || rnd() < .5) drop(s.room, s.x - s.vx * .03, s.z - s.vz * .03, s.k, 1); }
+    Script.on('land', by, s); }
+}
+
+/* ---------- hurting us ---------- */
+function hurtPerson(a, dmg, fv, from, o = {}) {
+  if (!alive(a) || (a.ifr > 0 && !o.force && !o.burn) || G.god) return false; const D = DIFF[G.diff]; if (a.st === 'hide') Act.set(a, 'free'); const cut = a.ctl === 'ai' ? .7 : 1; a.fever = Math.min(100, a.fever + (a.hold > 0 ? fv * .3 : fv) * D.fev * (a.ctl === 'ai' ? .6 : 1)); a.show = 5; if (a.st === 'down') return true; a.hp -= dmg * D.dmg * cut; a.sc.taken += dmg; if (a === G.me) { G.hurt = 1; if (Opt.vib && navigator.vibrate) try { navigator.vibrate(40); } catch (e) { } } else if (a.ctl === 'net') Net.ev('h', a.i, dmg);
+  if (!o.quiet) { sfx(a.c.fem ? 'hurtf' : 'hurtm', a); Fx.go('quake', a.room, clamp(dmg / 22, .3, 1)); } if (o.bleed && rnd() < o.bleed) { a.bleed = 24; tell(a, 'You are bleeding.', 2.4); } if (o.tox) { a.tox = 50; tell(a, 'Wax in the blood. You cannot tell how bad it is.', 3); }
+  if (a.hp <= 0) { a.hp = 0; if (a.by) { const f = a.by; f.grab = null; f.st = 'chase'; f.t = 0; f.cool = 2.5; a.by = null; } if (a.tr) a.tr = null; Act.set(a, 'down'); a.sc.downs++; sfx('fall', a); if (a.ctl === 'ai') Talk.say(a, 'down', 1); else Talk.any('playerDown', a); Script.on('down', a); return true; }
+  if (!o.quiet && a.st !== 'held' && a.st !== 'cross') { if (from) { const d = hyp(a.x - from.x, a.z - from.z) || 1; a.kx = (a.x - from.x) / d * 2.4; a.kz = (a.z - from.z) / d * 2.4; } Act.set(a, 'hurt', { dur: dmg > 25 ? .8 : .42 }); a.ifr = .8; if (a.ctl === 'ai') Talk.say(a, 'hurt'); } return true;
+}
+/* the fever wins: they get up again as something else. A human keeps walking it for a while */
+function turnPerson(a) {
+  if (!alive(a)) return; const h = a.ctl !== 'ai'; if (a.by) release(a.by); Act.set(a, 'gone'); a.tr = null; for (let i = 0; i < a.inv.length; i++) if (a.inv[i]) { drop(a.room, a.x + rr(-.5, .5), a.z + rr(-.5, .5), a.inv[i].k, a.inv[i].n); a.inv[i] = null; } if (a.own.k === 'revolver' && a.own.n) drop(a.room, a.x, a.z, 'rounds', a.own.n);
+  const f = newFoe('walker', a.room, a.x, a.z, { yaw: a.yaw, look: 'x_' + a.id, hp: 150, st: 'rise', pace: 1.05, was: a.i }); a.wasT = G.t; if (h) { f.pc = a.i; a.fi = f.id; f.pcT = 32; tell(a, 'You are still walking. It is not you doing it.', 6); } tellAll(`${a.c.short} is one of them now.`, 5); Talk.any('lost', a); Script.on('lost', a);
+}
+
+/* ---------- one step of anybody, driven by an intent {mx, mz, run, aim} ---------- */
+function stepPerson(a, I, dt) {
+  const S_ = Stage.get(a.room), D = DIFF[G.diff]; a.I = I; a.t += dt; for (const k of ['cool', 'ifr', 'ownT', 'spT', 'hold', 'crit', 'unseen', 'bleed', 'tox', 'show']) a[k] = Math.max(0, (a[k] || 0) - dt); a.recoil = Math.max(0, a.recoil - dt * 6); if (!alive(a)) return;
+  const wax = G.zones.some(z => z.k === 'wax' && z.room === a.room && hyp(z.x - a.x, z.z - a.z) < z.r), wade = (ROOMS[a.room].flood && G.v.flood > .1) || (a.room === 'w_pool' && G.v.fill > .2 && a.y < -.2) ? 1 : 0;
+  if (a.hold <= 0 && !G.calm) a.fever += dt / 60 * a.k.fev * D.fev * (SCN[G.scn].fev || 1) * (a.st === 'down' ? 7 : 1) * (a.bleed ? 1.3 : 1) * (a.ctl === 'ai' ? .72 : 1); if (a.fever >= 100) { a.fever = 100; return turnPerson(a); } if (a.tox) a.hp = Math.max(1, a.hp - .5 * dt);
+  let mv = 0; const ox = a.x, oz = a.z; a.kx = (a.kx || 0) * Math.exp(-8 * dt); a.kz = (a.kz || 0) * Math.exp(-8 * dt); a.x += a.kx * dt; a.z += a.kz * dt; a.aim = 0; const fin = () => { a.st = 'free'; a.t = 0; }, step = (x, z) => { a.x += x * dt; a.z += z * dt; };
+  const hurtK = (a.hp < a.mhp * .2 ? .66 : a.hp < a.mhp * .45 ? .85 : 1) * (a.bleed ? .9 : 1) * (wax ? .5 : 1) * (wade ? .72 : 1), fr = o => Math.abs(angDiff(a.yaw, Math.atan2(o.x - a.x, o.z - a.z)));
+  if (a.st === 'free') {
+    const l = hyp(I.mx, I.mz), w = Bag.def(a), gun = w && (w.type === 'gun' || w.type === 'throw'); a.aim = I.aim && gun ? 1 : 0;
+    if (a.aim) { const tg = I.tg !== undefined ? I.tg : aimAt(a); if (tg) a.yaw = turnTo(a.yaw, Math.atan2(tg.x - a.x, tg.z - a.z), 7 * dt); else if (l > .2) a.yaw = turnTo(a.yaw, Math.atan2(I.mx, I.mz), 4 * dt); const m = l > .2 && (tg || I.tank) ? .8 * hurtK : 0; mv = m; if (m) step(I.mx / l * m, I.mz / l * m); a.steady = clamp(a.steady + dt * (tg ? .95 : 0) * a.k.aim * (m ? .25 : 1) * (a.hp < a.mhp * .3 ? .7 : 1) * (a.fever > 75 ? .75 : 1), 0, 1); a.back = m ? Math.sign(Math.cos(angDiff(a.yaw, Math.atan2(I.mx, I.mz)))) || 1 : 1; }
+    else { a.aimT = null; a.steady = 0; a.back = 1; if (l > .12) { a.yaw = turnTo(a.yaw, Math.atan2(I.mx, I.mz), (I.run ? 9 : 11) * dt); mv = (I.run ? 3.2 : 1.5 * clamp(l, .4, 1)) * hurtK * (a.k.fast || 1) * (w && w.heavy ? .94 : 1) * (I.boost || 1); const f = clamp(1.2 - Math.abs(angDiff(a.yaw, Math.atan2(I.mx, I.mz))) * .55, .15, 1); step(Math.sin(a.yaw) * mv * f, Math.cos(a.yaw) * mv * f); mv *= f; } else if (I.back) { step(-Math.sin(a.yaw) * hurtK, -Math.cos(a.yaw) * hurtK); mv = 1; a.back = -1; } }
+    if (a.bleed && mv > .3) { a.hp = Math.max(0, a.hp - dt * 1.5); if (a.hp <= 0) hurtPerson(a, 1, 0, null, { force: 1, quiet: 1 }); if (rnd() < dt * 2.2) Fx.go('mark', a.room, a.x, a.z, rr(.05, .13)); }
+  } else switch (a.st) {
+    case 'down': { const l = hyp(I.mx, I.mz); if (l > .2 && a.t > .6) { a.yaw = turnTo(a.yaw, Math.atan2(I.mx, I.mz), 3 * dt); mv = .55; step(Math.sin(a.yaw) * mv, Math.cos(a.yaw) * mv); } break; }
+    case 'reload': if (a.t > a.dur) { Bag.reload(a); fin(); } break;
+    case 'toss': if (!a.did && a.t > .3) { a.did = 1; const w = Bag.cur(a), q = a.aimAt; if (w && ITEMS[w.k].type === 'throw') { const d = clamp(hyp(q[0] - a.x, q[1] - a.z), 1, 11), T = .22 + d * .072, y0 = 1.5; G.shots.push({ k: w.k, room: a.room, by: a.i, t: 0, x: a.x, y: a.y + y0, z: a.z, vx: (q[0] - a.x) / T, vz: (q[1] - a.z) / T, vy: (q[2] - y0) / T + 4.75 * T, id: foeId++ }); Bag.take(a, a.eq); sfx('swing', a); } } else if (!a.did) a.yaw = turnTo(a.yaw, Math.atan2(a.aimAt[0] - a.x, a.aimAt[1] - a.z), 10 * dt); if (a.t > a.dur) fin(); break;
+    case 'swing': { const w = Bag.cur(a), W = w && (a.bash ? { dmg: 26, reach: 1.5, heavy: 1, n: 'Extinguisher' } : ITEMS[w.k]); if (!W || (!a.bash && W.type !== 'melee')) { fin(); break; } if (a.t < a.dur * .45) step(Math.sin(a.yaw) * .9, Math.cos(a.yaw) * .9); if (!a.did && a.t > a.dur * .38) { a.did = 1; let h = 0; const cr = a.crit > 0; for (const f of G.foes) if (f.room === a.room && f.st !== 'dead' && !f.up && h < (W.heavy ? 3 : 2) && dist2(a, f) - FOE[f.ty].r < W.reach && fr(f) < 1.0) { h++; hurtFoe(f, W.dmg * (a.k.strong ? 1.15 : 1) * rr(.9, 1.1) * (cr ? 2 : 1), a, { heavy: W.heavy || cr, crit: cr, stun: W.stun, legs: W.blade && rnd() < .12 }); } if (cr && h) a.crit = 0; if (!h) Script.on('swing', a, W); if (h && W.dur && !G.endless) { w.n--; if (w.n <= 0) { if (a.eq !== 'own') { a.inv[a.eq] = W.brk ? { k: W.brk, n: ITEMS[W.brk].dur || 1 } : null; if (!W.brk) Bag.next(a); } sfx('snap', a); tell(a, W.brk ? `${W.n}: broken. You still have the ${ITEMS[W.brk].n.toLowerCase()}` : `${W.n}: broken`); } } } if (a.t > a.dur) { fin(); a.cool = .06; } break; }
+    case 'shove': if (!a.did && a.t > .16) { a.did = 1; for (const f of G.foes) if (f.room === a.room && !['dead', 'down'].includes(f.st) && !f.up && dist2(a, f) < 1.35 + FOE[f.ty].r && fr(f) < 1.1 && !FOE[f.ty].boss) { hurtFoe(f, f.ty === 'snuff' ? 12 : 6, a, { shove: 1 }); sfx('shove', a); } } if (a.t > a.dur) { fin(); a.cool = .12; } break;
+    case 'stomp': if (!a.did && a.t > .3) { a.did = 1; if (a.tg && (a.tg.st === 'down' || a.tg.crawl) && dist2(a, a.tg) < 1.7) hurtFoe(a.tg, 38, a, { heavy: a.tg.crawl }); } if (a.t > a.dur) fin(); break;
+    case 'charge': step(Math.sin(a.yaw) * 6 * (1 - a.t / a.dur * .5), Math.cos(a.yaw) * 6 * (1 - a.t / a.dur * .5)); mv = 3; for (const f of G.foes) if (f.room === a.room && !['dead', 'down'].includes(f.st) && !f.up && !a.hitl.includes(f.id) && dist2(a, f) < .75 + FOE[f.ty].r) { a.hitl.push(f.id); hurtFoe(f, 22, a, { heavy: 1 }); if (!FOE[f.ty].boss && f.st !== 'dead' && f.st !== 'down') { f.kx = Math.sin(a.yaw) * 6; f.kz = Math.cos(a.yaw) * 6; f.dur = 1.6; } sfx('shove', a, 1.4); } if (a.t > a.dur) fin(); break;
+    case 'slip': case 'roll': step(a.dir[0] * (1 - a.t / a.dur * .6), a.dir[1] * (1 - a.t / a.dur * .6)); if (a.st === 'roll') a.yaw = turnTo(a.yaw, Math.atan2(a.dir[0], a.dir[1]), 16 * dt); if (a.t > a.dur) fin(); break;
+    case 'duck': { const l = hyp(I.mx, I.mz); if (l > .2) { a.yaw = turnTo(a.yaw, Math.atan2(I.mx, I.mz), 9 * dt); mv = 2.2; step(Math.sin(a.yaw) * mv, Math.cos(a.yaw) * mv); } if (a.t > a.dur) fin(); break; }
+    case 'sweep': if (!a.did && a.t > .3) { a.did = 1; sfx('swing', a); for (const f of G.foes) if (f.room === a.room && f.st !== 'dead' && !f.up && dist2(a, f) < 1.6 + FOE[f.ty].r && fr(f) < 1.2) hurtFoe(f, 34, a, { legs: 1, heavy: 0 }); } if (a.t > a.dur) fin(); break;
+    case 'flash': case 'hurt': if (a.t > a.dur) fin(); break;
+    case 'held': { const f = a.by; if (!f || f.grab !== a) { fin(); a.by = null; } else { a.free = (a.free || 0) + dt * (a.ctl === 'ai' ? .5 * (a.k.strong || 1) : .1); if (a.free >= 1) { release(f); f.st = 'stagger'; f.t = 0; f.dur = 1.3; a.free = 0; Act.set(a, 'shove', { dur: .5, did: 1 }); } } break; }
+    case 'help': { const b = a.tg; if (!b || (b !== a && (!alive(b) || b.room !== a.room || dist2(a, b) > 2.1)) || (!a.tend && b.st !== 'down')) { a.tend = 0; fin(); } else if (a.t > a.dur) { const was = b.st === 'down'; if (was) { Act.set(b, 'free'); b.ifr = 2; } b.hp = Math.min(b.mhp, Math.max(b.hp + (a.tend ? 18 : 0), was ? (a.tend ? 45 : 28) : 0)); if (a.tend) b.bleed = 0; if (was) { a.sc.helped++; Bag.warm(b, a, 25); Script.on('help', a, b); } b.show = 4; a.tend = 0; fin(); if (was) { if (b.ctl === 'ai') Talk.say(b, 'thanks', 1); else if (a.ctl === 'ai') Talk.say(a, 'gotYou', 1); } } break; }
+    case 'work': if (a.snd && (a.sndT = (a.sndT || 0) - dt) <= 0) { a.sndT = .42; sfx(a.snd, a, .7); } if (a.t > a.dur) { const d = a.done, g = a.args || []; fin(); if (d) DONE[d](a, ...g); } break;
+    case 'hold': { const q = G.doors[a.holdId]; if (!q || q.br || hyp(I.mx, I.mz) > .3 || !Script.pushing(a.holdId)) fin(); break; }
+    case 'cross': if (a.tr) { a.tr.t += dt; mv = a.tr.t < .9 ? 1.1 : 1.3; if (!a.tr.sw) step(Math.sin(a.yaw) * .55, Math.cos(a.yaw) * .55); const W = CROSS(a); if (!a.tr.sw && a.tr.t > W[0]) { a.tr.sw = 1; crossDoor(a, doorOf(a.room, a.tr.L)); a.st = 'cross'; a.t = 0; } if (a.tr.t > W[1]) { a.tr = null; fin(); } } else fin(); break;
+  }
+  a.sp = damp(a.sp, mv, 14, dt); const run = smooth(1.7, 3, a.sp), pp = a.ph; a.ph += a.sp * dt * TAU / lerp(1.42, 2.35, run) * (a.back || 1); if (a.sp > .3 && a.st !== 'down' && Math.floor(pp / PI) !== Math.floor(a.ph / PI)) { sfx(wade ? 'splash' : ROOMS[a.room].out || ROOMS[a.room].wet > .6 ? 'stepw' : 'step', a, a.ctl === 'ai' ? .28 : .5 + run * .6); if (wade) Fx.go('mist', a.room, a.x, a.y + .25, a.z, [.3, .36, .34], 2, .08); else if (run > .5 && a.ctl !== 'ai') noiseAt(a, 3.4); }
+  const R_ = Stage.get(a.room); if (!(a.tr && !a.tr.sw) && a.st !== 'hide') { Stage.resolve(R_, a, .26, Script.blocks(a.room)); for (const o of G.party) if (o !== a && o.room === a.room && alive(o) && o.st !== 'hide') push(a, o, .46, a.ctl !== 'ai' ? .1 : .9); for (const f of G.foes) if (f.room === a.room && !['dead', 'down', 'slump'].includes(f.st) && !f.up && f.grab !== a && !f.crawl && !['roll', 'duck'].includes(a.st)) push(a, f, .26 + FOE[f.ty].r, FOE[f.ty].boss ? 1 : .5); }
+  if (S_ === R_ && R_.R.ht) { if (Stage.ledge(R_, ox, oz, a.x, a.z)) { if (!Stage.ledge(R_, ox, oz, a.x, oz)) a.z = oz; else if (!Stage.ledge(R_, ox, oz, ox, a.z)) a.x = ox; else { a.x = ox; a.z = oz; } } } a.y = R_.R.ht ? damp(a.y, Stage.ht(R_, a.x, a.z), 18, dt) : 0;
+}
+/* how long a doorway takes: [when you arrive, when you can move] */
+const CROSS = a => Opt.quick && a === G.me || a.ctl === 'ai' ? [.45, .7] : [1.35, 1.95];
+const push = (a, b, m, k) => { const dx = a.x - b.x, dz = a.z - b.z, d = hyp(dx, dz); if (d >= m) return; if (d < .001) { a.x += .01; return; } const p = (m - d) / d; a.x += dx * p * k; a.z += dz * p * k; if (!b.person || b.ctl === 'ai') { b.x -= dx * p * (1 - k); b.z -= dz * p * (1 - k); } };
+
+/* walk a body along the navigation grid */
+function goTo(o, x, z, dt) {
+  const s = Stage.get(o.room), d = hyp(x - o.x, z - o.z); let tx = x, tz = z;
+  if (!Stage.clear(s, o.x, o.z, x, z)) {
+    o.pt = (o.pt || 0) - dt; if (!o.path || o.pt <= 0 || hyp(o.gx - x, o.gz - z) > 1.2) { o.path = Stage.path(s, o.x, o.z, x, z); o.gx = x; o.gz = z; o.pt = rr(.5, .9); }
+    if (o.path && o.path.length) { while (o.path.length > 1 && (hyp(o.path[0][0] - o.x, o.path[0][1] - o.z) < .3 || Stage.clear(s, o.x, o.z, o.path[1][0], o.path[1][1]))) o.path.shift(); tx = o.path[0][0]; tz = o.path[0][1]; }
+  } else o.path = null; const l = hyp(tx - o.x, tz - o.z) || 1; return { d, x: (tx - o.x) / l, z: (tz - o.z) / l };
+}
+
+/* ---------- doors: they lock, get boarded, get held and get broken ---------- */
+const doorSt = L => G.doors[L.id] || (G.doors[L.id] = { hp: L.hp || (L.style === 'steel' ? 260 : 170), br: 0, bd: 0 });
+const isOpen = L => !L.lock || !!G.flags['open_' + L.id], unlock = id => { G.flags['open_' + id] = 1; };
+const NOLEAF = L => !!LEAFLESS[L.style], canPass = L => isOpen(L) && !doorSt(L).bd;
+function crossDoor(o, d) {
+  const p = doorOf(d.to, d.L), from = o.room; if (o.foe && ROOMS[d.to].calm && !G.flags.siege_all) { o.trail = null; o.st = 'idle'; o.hunt = 0; return; } o.room = d.to; const j = o.person && o.ctl !== 'ai' ? 0 : rr(-.3, .3); o.x = p.ix + p.n[1] * j; o.z = p.iz + p.n[0] * j; o.yaw = Math.atan2(p.n[0], p.n[1]); o.path = null; o.y = Stage.ht(Stage.get(d.to), o.x, o.z);
+  if (o.person) { o.ifr = Math.max(o.ifr, .6); if (!o.tr) { o.st = 'free'; o.t = 0; } for (const f of G.foes) if (f.room === from && f.tg === o && !f.was_ && ['chase', 'wind', 'strike'].includes(f.st) && FOE[f.ty].r < 1 && rnd() < (FOE[f.ty].boss ? 1 : .6)) f.trail = { room: from, x: d.ix, z: d.iz, id: d.L.id }; if (o === G.me) { G.view = o.room; UI.place(ROOMS[o.room].name); } Script.on('enter', o, from); }
+}

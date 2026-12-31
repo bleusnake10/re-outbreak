@@ -5,14 +5,14 @@ const P = { plain: 0, tile: 1, plank: 2, concrete: 3, metal: 4, cloth: 5, crust:
 const S = (c, p = 0, r = .7, o) => Object.assign({ c, p, r, e: 0, m: 0, a: 1 }, o);
 const VS = 19;
 class MB {
-  constructor() { this.v = []; this.i = []; this.n = 0; this.m = null; this.stack = []; this.b = [0, 0, 1]; }
+  constructor() { this.v = []; this.i = []; this.n = 0; this.m = null; this.stack = []; this.b = [0, 0, 1]; this.k = 1; }
   push(m) { this.stack.push(this.m); this.m = this.m ? M4.mul(this.m, m) : m; return this; }
   pop() { this.m = this.stack.pop(); return this; }
   at(x, y, z, ry = 0, fn, rx = 0, rz = 0, s = 1) { this.push(M4.trs(x, y, z, rx, ry, rz, s)); fn(this); return this.pop(); }
   vert(p, n, st, u, v) {
     if (this.m) { p = M4.pt(this.m, p[0], p[1], p[2]); n = M4.dir(this.m, n[0], n[1], n[2]); }
-    const l = Math.hypot(n[0], n[1], n[2]) || 1, c = lin(st.c), b = this.b;
-    this.v.push(p[0], p[1], p[2], n[0] / l, n[1] / l, n[2] / l, c[0], c[1], c[2], st.e || 0, st.p, st.r, st.m || 0, st.a === undefined ? 1 : st.a,
+    const l = Math.hypot(n[0], n[1], n[2]) || 1, c = lin(st.c), b = this.b, k = this.k;
+    this.v.push(p[0], p[1], p[2], n[0] / l, n[1] / l, n[2] / l, c[0] * k, c[1] * k, c[2] * k, st.e || 0, st.p, st.r, st.m || 0, st.a === undefined ? 1 : st.a,
       b[0], b[1], b[2], u || 0, v || 0);
     return this.n++;
   }

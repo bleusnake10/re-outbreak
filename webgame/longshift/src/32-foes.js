@@ -99,3 +99,5 @@ const NPC = {
   lund: { name: 'Engineer Lund', short: 'Lund', job: 'Dam engineer', skin: 0xc79a80, hair: 0x9a8a6a, hs: 'crop', stubble: .5, iris: 0x5a7080, face: { jaw: 1.08, nose: 1.1, brow: 1.2 }, top: 0x8a4a22, legs: 0x33383a, shoes: 0x1c1a18, boots: 1, t: { zip: 1, pock: 2, word: 'WATER BOARD', ws: 10, wx: 40, wy: 1.36, belt: 0x1a1a1a, grime: 1 }, a: {}, l: { cargo: 1 }, pieces: {}, build: 1.05 }
 };
 const LOOKS = {}; for (const k in NPC) { LOOKS[k] = NPC[k]; LOOKS['x_' + k] = Object.assign({}, NPC[k], { dead: 1, skin: 0x8f8468, extra: b => growWax(b, mulberry(6), 9) }); } for (const k in CAST) { LOOKS[k] = CAST[k]; LOOKS['x_' + k] = Object.assign({}, CAST[k], { dead: 1, skin: 0x8f8468, glasses: 0, extra: b => growWax(b, mulberry(6), 9) }); } for (const k in WLK) LOOKS['w_' + k] = WLK[k]; Object.assign(LOOKS, { loper: LOPER, wick: WICK, usherB: USHER, chand: CHAND });
+/* the living have hands that open and close, drawn apart from the body */
+for (const T of [CAST, NPC]) for (const k in T) T[k].sep = 1;

@@ -40,7 +40,7 @@ function newPerson(id, ctl, i) {
 }
 const FOE = {
   walker: { hp: 95, r: .29, reach: 1.02, dmg: 12, fv: 4, n: 'walker' }, loper: { hp: 72, r: .34, reach: 2.6, dmg: 15, fv: 3, n: 'loper' }, wick: { hp: 125, r: .32, reach: 1.15, dmg: 15, fv: 1.5, n: 'wick' }, snuff: { hp: 20, r: .22, reach: 1.9, dmg: 5, fv: 2.5, n: 'snuff' },
-  usher: { hp: 1050, r: .42, reach: 1.7, dmg: 30, fv: 5, n: 'the Usher', boss: 1, sc: 1.24 }, chandler: { hp: 1250, r: .52, reach: 2.1, dmg: 32, fv: 4, n: 'the Chandler', boss: 1, sc: 1.34 }, mother: { hp: 1700, r: 1.7, reach: 5.6, dmg: 26, fv: 6, n: 'Mother Tallow', boss: 1 }
+  usher: { hp: 950, r: .42, reach: 1.7, dmg: 28, fv: 5, n: 'the Usher', boss: 1, sc: 1.24 }, chandler: { hp: 1250, r: .52, reach: 2.1, dmg: 32, fv: 4, n: 'the Chandler', boss: 1, sc: 1.34 }, mother: { hp: 2500, r: 1.7, reach: 5.6, dmg: 26, fv: 6, n: 'Mother Tallow', boss: 1 }
 };
 let foeId = 1;
 function newFoe(ty, room, x, z, o = {}) {
@@ -122,7 +122,7 @@ const Act = {
   fire(a, tg) {
     const w = Bag.cur(a), D = w && ITEMS[w.k]; if (!D || a.cool > 0 || a.st !== 'free') return; if (D.type === 'throw') return this.toss(a, tg); if (D.type !== 'gun') return this.strike(a);
     if (w.n <= 0) { a.cool = .3; sfx('dry', a); if (D.ammo === 'none') { if (w.k !== 'extinguisher') { tell(a, `${D.n}: empty`); Bag.take(a, a.eq); } else this.strike(a, 1); } else if (Bag.ammoFor(a, w)) this.reload(a); return; }
-    if (!G.endless || D.ammo !== 'none') w.n--; a.cool = D.rate; const f = [Math.sin(a.yaw), Math.cos(a.yaw)], mx = a.x + f[0] * .75 - f[1] * .1, mz = a.z + f[1] * .75 + f[0] * .1, my = a.y + 1.36;
+    if (!G.endless || D.ammo !== 'none') w.n--; a.cool = D.rate; const f = [Math.sin(a.yaw), Math.cos(a.yaw)], [mx, my, mz] = a.mz && a.room === G.view && hyp(a.mz[0] - a.x, a.mz[2] - a.z) < 1.5 ? a.mz : [a.x + f[0] * .75 - f[1] * .1, a.y + 1.36, a.z + f[1] * .75 + f[0] * .1];
     if (D.foam || D.steam || D.flame) { a.recoil = .2; if (G.t - (a.jetT || 0) > .28) { sfx(D.flame ? 'flame' : 'spray', a, .8); a.jetT = G.t; } Net.ev('j', a.room, +mx.toFixed(2), +my.toFixed(2), +mz.toFixed(2), +f[0].toFixed(2), +f[1].toFixed(2), D.foam ? 0 : D.steam ? 1 : 2); this.jet(a.room, mx, my, mz, f[0], f[1], D.foam ? 0 : D.steam ? 1 : 2);
       for (const o of G.foes) if (o.room === a.room && o.st !== 'dead' && dist2(a, o) - FOE[o.ty].r < D.range && Math.abs(angDiff(a.yaw, Math.atan2(o.x - a.x, o.z - a.z))) < .42) hurtFoe(o, D.dmg, a, { jet: D.foam ? 'foam' : D.steam ? 'steam' : 'flame', gun: 1 }); for (const z of G.zones) if (z.k === 'fire' && D.foam && z.room === a.room && hyp(z.x - a.x - f[0] * 1.8, z.z - a.z - f[1] * 1.8) < 1.8) z.t = Math.max(z.t, z.l - .3); return Script.on('jet', a, D); }
     a.recoil = 1; sfx(D.heavy ? 'coach' : w.k === 'nailgun' ? 'nail' : 'shot', a, a.ctl === 'ai' ? .7 : 1); if (w.k !== 'nailgun') Fx.go('flash', a.room, mx, my, mz); Fx.go('quake', a.room, D.heavy ? .9 : .22); noiseAt(a, w.k === 'nailgun' ? 5 : 11); let hitany = 0;
@@ -189,7 +189,7 @@ function killFoe(f, by, clean) {
   sfx('fall', f); after(.5, 'mark', f.room, f.x, f.z, f.ty === 'snuff' ? .2 : rr(.35, .65));
 }
 Late.mark = (room, x, z, r, w) => Fx.go('mark', room, x, z, r, w || 0);
-const release = f => { const a = f.grab; f.grab = null; if (a && a.st === 'held') { Act.set(a, 'free'); a.ifr = .9; a.by = null; } };
+const release = f => { const a = f.grab; f.grab = null; if (a && a.st === 'held') { Act.set(a, 'free'); a.ifr = 1.2; a.by = null; a.grT = G.t + [9, 6, 4.5, 3.5][DIFF[G.diff].more]; } };
 /* burning floors, wax pools */
 const zone = (k, room, x, z, r, l) => { G.zones.push({ k, room, x, z, r, l, t: 0, id: foeId++ }); if (G.zones.length > 24) G.zones.shift(); };
 function stepZones(dt) {
@@ -206,7 +206,7 @@ function stepShots(dt) {
 
 /* ---------- hurting us ---------- */
 function hurtPerson(a, dmg, fv, from, o = {}) {
-  if (!alive(a) || (a.ifr > 0 && !o.force && !o.burn) || G.god) return false; const D = DIFF[G.diff]; if (a.st === 'hide') Act.set(a, 'free'); const cut = a.ctl === 'ai' ? .7 : 1; a.fever = Math.min(100, a.fever + (a.hold > 0 ? fv * .3 : fv) * D.fev * (a.ctl === 'ai' ? .6 : 1)); a.show = 5; if (a.st === 'down') return true; a.hp -= dmg * D.dmg * cut; a.sc.taken += dmg; if (a === G.me) { G.hurt = 1; if (Opt.vib && navigator.vibrate) try { navigator.vibrate(40); } catch (e) { } } else if (a.ctl === 'net') Net.ev('h', a.i, dmg);
+  if (!alive(a) || (a.ifr > 0 && !o.force && !o.burn) || G.god) return false; const D = DIFF[G.diff]; if (a.st === 'hide') Act.set(a, 'free'); const cut = a.ctl === 'ai' ? .7 : 1; a.fever = Math.min(100, a.fever + (a.hold > 0 ? fv * .3 : fv) * D.fev * (a.ctl === 'ai' ? .6 : 1)); a.show = 5; if (a.st === 'down') return true; a.hp -= dmg * D.dmg * (SCN[G.scn].dmg || 1) * cut; a.sc.taken += dmg; if (a === G.me) { G.hurt = 1; if (Opt.vib && navigator.vibrate) try { navigator.vibrate(40); } catch (e) { } } else if (a.ctl === 'net') Net.ev('h', a.i, dmg);
   if (!o.quiet) { sfx(a.c.fem ? 'hurtf' : 'hurtm', a); Fx.go('quake', a.room, clamp(dmg / 22, .3, 1)); } if (o.bleed && rnd() < o.bleed) { a.bleed = 24; tell(a, 'You are bleeding.', 2.4); } if (o.tox) { a.tox = 50; tell(a, 'Wax in the blood. You cannot tell how bad it is.', 3); }
   if (a.hp <= 0) { a.hp = 0; if (a.by) { const f = a.by; f.grab = null; f.st = 'chase'; f.t = 0; f.cool = 2.5; a.by = null; } if (a.tr) a.tr = null; Act.set(a, 'down'); a.sc.downs++; sfx('fall', a); if (a.ctl === 'ai') Talk.say(a, 'down', 1); else Talk.any('playerDown', a); Script.on('down', a); return true; }
   if (!o.quiet && a.st !== 'held' && a.st !== 'cross') { if (from) { const d = hyp(a.x - from.x, a.z - from.z) || 1; a.kx = (a.x - from.x) / d * 2.4; a.kz = (a.z - from.z) / d * 2.4; } Act.set(a, 'hurt', { dur: dmg > 25 ? .8 : .42 }); a.ifr = .8; if (a.ctl === 'ai') Talk.say(a, 'hurt'); } return true;

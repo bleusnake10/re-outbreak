@@ -94,15 +94,17 @@ def build(id):
     parts += [eyeball(st, V), fuzz(st, V, L.get('brow', '001'), L.get('lash', 1)), teeth(st, V)]
     P, p = fit(V, 'proxies/tongue_tongue01.pack'); W = np.zeros((len(P), NJ)); W[:, 19] = 1; F_, U_ = fixwind(P, p['F'].copy(), p['U'].copy()); parts.append(Part('tongue', st(P, np.eye(NJ)[np.full(len(P), 4)]), F_, U_, p['uv'], W))
     ao(parts); H = Q[:NB]; hd = H[W26[:NB, 4] > .5]
-    e = st.eye; at = lambda y, s=1: hd[np.abs(hd[:, 1] - y) < .012]; band = at(e[1] + .055)
-    meta = dict(eye=e.round(5).tolist(), jaw=st.jaw.round(5).tolist(), top=float(H[:, 1].max().round(4)), brow=[float(np.abs(band[:, 0]).max().round(4)), float(band[:, 2].max().round(4)), float(band[:, 2].min().round(4))], f=float(np.round(st.f, 4)), chin=float(hd[(np.abs(hd[:, 0]) < .01) & (hd[:, 2] > e[2] - .03)][:, 1].min().round(4)))
+    jw = W26[:NB, 19] > .78; e = st.eye; at = lambda y, s=1: hd[np.abs(hd[:, 1] - y) < .012]; band = at(e[1] + .055)
+    meta = dict(eye=e.round(5).tolist(), jaw=st.jaw.round(5).tolist(), top=float(H[:, 1].max().round(4)), brow=[float(np.abs(band[:, 0]).max().round(4)), float(band[:, 2].max().round(4)), float(band[:, 2].min().round(4))], f=float(np.round(st.f, 4)), chin=float(H[jw & (np.abs(H[:, 0]) < .012) & (H[:, 2] > e[2] - .012)][:, 1].min().round(4)), mouth=float(H[jw & (np.abs(H[:, 0]) < .007) & (H[:, 2] > e[2] + .004)][:, 1].max().round(4)))
     return id, parts, jj, meta, dict(st=st, V=V)
 def beard_mask(V):
-    """0..1 per body point: where a beard grows"""
-    q = V - jt(V, 'eye.L') * [0, 1, 1]; s = (V[:NB, 1].max() - jt(V, 'eye.L')[1]) / 1.24; x, y, z = np.abs(q[:, 0]) / s, q[:, 1] / s, q[:, 2] / s
-    sm = lambda a, b, v: np.clip((v - a) / (b - a), 0, 1) ** 2 * (3 - 2 * np.clip((v - a) / (b - a), 0, 1))
-    line = -.43 + .34 * sm(.22, .72, x)                                    # the upper edge climbs to the ear
-    m = sm(line + .05, line - .06, y) * sm(-1.35, -1.12, y) * sm(-1.05, -.72, z); lip = np.exp(-((x / .30) ** 4 + ((y + .56) / .085) ** 4)); must = np.exp(-((x / .30) ** 4 + ((y + .445) / .055) ** 4)); m = np.maximum(m * (1 - lip), must * .95 * (1 - lip * .6)); m *= 1 - .6 * np.exp(-((x - .40) / .10) ** 2 - ((y + .62) / .10) ** 2); j = W26[:, 3] + W26[:, 4] + W26[:, 19]; return np.clip(m * j, 0, 1)
+    """0..1 per body point: where a beard grows.  u is out from the middle, t is up from the mouth; the eyes are at t = 1"""
+    e = jt(V, 'eye.L'); f = (np.abs(V[:NB, 0]) < .07) & (V[:NB, 2] > e[2] + .04) & (W26[:NB, 19] > .78); mo = V[:NB][f, 1].max(); h = e[1] - mo
+    u, t, z = np.abs(V[:, 0]) / h, (V[:, 1] - mo) / h, (V[:, 2] - e[2]) / ((V[:NB, 1].max() - e[1]) / 1.24); sm = lambda a, b, v: np.clip((v - a) / (b - a), 0, 1) ** 2 * (3 - 2 * np.clip((v - a) / (b - a), 0, 1))
+    line = -.03 + 1.05 * sm(.48, 1.18, u) ** 1.15                          # the upper edge climbs from the corner of the mouth to the ear
+    m = sm(line + .08, line - .07, t) * sm(-1.32, -1.04, t) * sm(-1.05, -.72, z); lip = np.exp(-((u / .40) ** 4 + ((t + .015) / .115) ** 4))
+    must = np.exp(-((u / .46) ** 6 + ((t - .175 + .19 * sm(.12, .46, u)) / .088) ** 4)); m = np.maximum(m * (1 - lip), must * .97 * (1 - .8 * lip * sm(.10, .04, t))); m *= 1 - .5 * np.exp(-((u - .27) / .10) ** 2 - ((t + .20) / .07) ** 2)
+    return np.clip(m * (W26[:, 3] + W26[:, 4] + W26[:, 19]), 0, 1)
 def ao(parts, nd=56, px=.0045):
     """how much of the sky each point can see, by looking at the whole person from many sides"""
     P = np.concatenate([p.P for p in parts]); T_ = []; o = 0

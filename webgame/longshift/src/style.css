@@ -185,6 +185,7 @@ textarea{width:100%;background:#efe4c2;border:1.5px solid #6b553499;padding:6px 
 
 /* story shots in the middle of play: nothing on top of them */
 .story #hud,.story #goal,.story #low,.story #timer,.story #ret,.story #stamp,.story #touchL,.story #touchR,.story #touchT,.story #stick,.story #place{opacity:0!important;pointer-events:none}
+.panelled #place{opacity:0!important}
 
 /* panels: hands on something, with the night going on behind */
 #panel{position:fixed;right:max(5vw,20px);bottom:max(9vh,20px);width:min(392px,92vw);z-index:6;color:#e9dfc2;background:linear-gradient(178deg,#1d1812f2,#120e0af5);border:1px solid #6b5a3c;box-shadow:0 18px 60px #000d,inset 0 1px 0 #ffffff12,inset 0 0 60px #0008;padding:17px 19px 16px}

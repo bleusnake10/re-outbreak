@@ -116,10 +116,10 @@ const Game = {
   },
   /* talking to somebody: their face, from close by, with room beside it for what you might say */
   talkCam(p, n) {
-    const T = p.tc; if (n.room !== p.room) return null; if (T && T.n === n.id && T.st === n.st && hyp(T.x - n.x, T.z - n.z) < .3 && G.t - T.t < 1.5) { T.t = G.t; return T.cam; }
-    const R = ROOMS[n.room], S_ = Stage.get(n.room), W = n.rig.W[J.head], h = W && hyp(W[12] - n.x, W[14] - n.z) < 1.2 && W[13] > .1 ? [W[12], W[13] + .06, W[14]] : [n.x, n.y + 1.25, n.z]; let c = null;
+    const T = p.tc; if (n.room !== p.room) return null; const W = n.rig.W[J.head], h = W && hyp(W[12] - n.x, W[14] - n.z) < 1.2 && W[13] > .1 ? [W[12], W[13] + .085, W[14]] : [n.x, n.y + 1.25, n.z]; if (T && T.n === n.id && T.st === n.st && hyp(T.x - n.x, T.z - n.z) < .3 && Math.abs(T.y - h[1]) < .10 && G.t - T.t < 1.5) { T.t = G.t; return T.cam; }
+    const R = ROOMS[n.room], S_ = Stage.get(n.room); let c = null;
     for (const d of [1.12, .9, 1.4]) { for (const a of [...(n.ca ? [n.ca] : []), .42, -.42, .7, -.7, .15, -.15, 1.0, -1.0, 1.35, -1.35]) { const x = h[0] + Math.sin(n.yaw + a) * d, z = h[2] + Math.cos(n.yaw + a) * d, dx = h[0] - x, dz = h[2] - z, t = clamp(((p.x - x) * dx + (p.z - z) * dz) / (d * d), 0, 1); if (Math.abs(x) > R.size[0] / 2 - .2 || Math.abs(z) > R.size[1] / 2 - .2 || hyp(p.x - x, p.z - z) < .5 || t < .9 && hyp(p.x - x - dx * t, p.z - z - dz * t) < .36 || !Stage.sight(S_, x, z, n.x, n.z) && !n.ca) continue; c = [x, h[1] + .05, z]; break; } if (c) break; }
-    if (!c) return null; const vx = h[0] - c[0], vz = h[2] - c[2], l = hyp(vx, vz) || 1, cam = { p: c, t: [h[0] - vz / l * .15, h[1] - .085, h[2] + vx / l * .15], f: 35, r: 0, l: { x: c[0] + vz / l * .55, y: h[1] + .42, z: c[2] - vx / l * .55, r: 2.6, h: 0, c: [.62, .50, .37] } }; p.tc = { n: n.id, st: n.st, x: n.x, z: n.z, t: G.t, cam }; return cam;
+    if (!c) return null; const vx = h[0] - c[0], vz = h[2] - c[2], l = hyp(vx, vz) || 1, cam = { p: c, t: [h[0] - vz / l * .15, h[1] - .085, h[2] + vx / l * .15], f: 35, r: 0, l: { x: c[0] + vz / l * .55, y: h[1] + .42, z: c[2] - vx / l * .55, r: 2.6, h: 0, c: [.62, .50, .37] } }; p.tc = { n: n.id, st: n.st, x: n.x, y: h[1], z: n.z, t: G.t, cam }; return cam;
   },
   /* through the door with them, from close by */
   doorShot(sc, p) {

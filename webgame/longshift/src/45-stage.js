@@ -3,18 +3,18 @@ const Stage = {
   cache: {}, leaves: {},
   get(id) {
     if (this.cache[id]) return this.cache[id];
-    const R = ROOMS[id], k = new RoomKit(id, R); R.build(k);
+    const R = ROOMS[id], k = new RoomKit(id, R); R.build(k); k.frames();
     const S_ = this.cache[id] = { id, R, kit: k, solids: k.solids, round: k.round, steam: k.steam, solid: { mesh: null, noShadow: false }, W: R.size[0], D: R.size[1] };
     this.nav(S_); return S_;
   },
   /* GPU upload is separate so rules can run without a canvas */
-  mesh(id) { const s = this.get(id); if (!s.up && R3.gl) { s.up = 1; s.item = { mesh: R3.mesh(s.kit.o) }; s.back = s.kit.f.n ? { mesh: R3.mesh(s.kit.f), noShadow: 1 } : null; s.glass = s.kit.t.n ? { mesh: R3.mesh(s.kit.t) } : null; s.cones = s.kit.c.n ? { mesh: R3.mesh(s.kit.c), add: 1 } : null; s.kit.o = s.kit.t = s.kit.c = s.kit.f = null; } return s; },
+  mesh(id) { const s = this.get(id); if (!s.up && R3.gl) { s.up = 1; s.item = { mesh: R3.mesh(s.kit.o) }; s.walls = {}; for (const k in s.kit.w) if (s.kit.w[k].n) s.walls[k] = { mesh: R3.mesh(s.kit.w[k]) }; s.back = s.kit.f.n ? { mesh: R3.mesh(s.kit.f), noShadow: 1 } : null; s.glass = s.kit.t.n ? { mesh: R3.mesh(s.kit.t) } : null; s.cones = s.kit.c.n ? { mesh: R3.mesh(s.kit.c), add: 1 } : null; s.kit.o = s.kit.t = s.kit.c = s.kit.f = s.kit.w = null; } return s; },
   leaf(L) { const k = L.style + (L.w || 1.1); if (!(k in this.leaves)) { const b = buildLeaf(L.style, (L.w || 1.1) - .06, doorH(L)); this.leaves[k] = b && R3.gl ? R3.mesh(b) : null; } return this.leaves[k]; },
   /* a pair of doors: each half hangs from its own side */
   half(L) { const k = L.style + (L.w || 1.1) + 'h'; if (!(k in this.leaves)) this.leaves[k] = [0, 1].map(i => R3.gl ? R3.mesh(buildLeaf(L.style, (L.w || 1.1) - .06, doorH(L), i)) : null); return this.leaves[k]; },
   ht(s, x, z) { return s.R.ht ? s.R.ht(x, z) : 0; },
   /* throw away the meshes of a finished scenario */
-  drop(keep) { for (const k in this.cache) if (ROOMS[k].scn !== keep) { const s = this.cache[k]; if (s.up) for (const q of ['item', 'glass', 'cones']) if (s[q]) R3.freeMesh(s[q].mesh); delete this.cache[k]; } },
+  drop(keep) { for (const k in this.cache) if (ROOMS[k].scn !== keep) { const s = this.cache[k]; if (s.up) for (const q of [s.item, s.glass, s.cones, s.back, ...Object.values(s.walls)]) if (q) R3.freeMesh(q.mesh); delete this.cache[k]; } },
   CELL: .25,
   nav(s) {
     const c = this.CELL, w = Math.ceil(s.W / c), h = Math.ceil(s.D / c), g = new Uint8Array(w * h);
@@ -81,13 +81,13 @@ for (const L of LINKS) for (const [e, f] of [['a', 'b'], ['b', 'a']]) { const p 
 const doorOf = (room, L) => DOORS[room].find(d => d.L === L);
 const routeTo = (from, to, open) => { if (from === to) return null; const prev = { [from]: 1 }, q = [from]; while (q.length) { const c = q.shift(); for (const d of DOORS[c]) { if (prev[d.to] || !open(d.L)) continue; prev[d.to] = [c, d]; if (d.to === to) { let k = to; while (prev[k][0] !== from) k = prev[k][0]; return prev[k][1]; } q.push(d.to); } } return null; };
 
-/* compose the renderer's scene for a room as seen from one of its cameras */
-function roomScene(id, camI, time, flags) {
-  const s = Stage.mesh(id), R = s.R, c = R.cams[camI] || R.cams[0], on = l => !(l.on && !flags[l.on]) && !(l.off && flags[l.off]);
+/* compose the renderer's scene for a room. Whoever asks says where from */
+function roomScene(id, time, flags) {
+  const s = Stage.mesh(id), R = s.R, on = l => !(l.on && !flags[l.on]) && !(l.off && flags[l.off]);
   const film = flags.film ? Film.light(time) : 1;
   const lights = R.lights.filter(on).map((l, i) => { let k = 1; if (l.film) k = film; else if (l.fl) { const n = Math.sin(time * 23 + i * 7) * Math.sin(time * 7.3 + i) * Math.sin(time * 1.7 + i * 3); k = n > .28 * (1.6 - l.fl) ? .25 : 1; } if (l.pulse) k *= .62 + .38 * Math.sin(time * 3.2 * l.pulse + i * 2) * Math.sin(time * 1.3 * l.pulse + i); return { x: l.x, y: l.y, z: l.z, r: l.r, h: l.h, c: l.c.map(v => v * k) }; });
   const still = R.lights.filter(on).map(l => ({ x: l.x, y: l.y, z: l.z, r: l.r, c: l.film ? l.c.map(v => v * .7) : l.c })), F = R.ht ? R.ht(0, 0) : 0;
   const K = R.key, kd = [K.t[0] - K.p[0], K.t[1] - K.p[1], K.t[2] - K.p[2]], kl = Math.hypot(...kd), lit = R.ambOn && flags[R.dark], amb = lit ? R.ambOn : R.amb, kk = R.key.on === 'film' ? .82 * Film.shut(time) : 1;
-  const sc = { eye: c.p.slice(), target: c.t.slice(), roll: (c.r || 0) * PI / 180, fov: c.f * PI / 180, time, lights, spots: [{ on: on(K), p: K.p, d: kd.map(v => v / kl), c: K.c.map(v => v * kk), in: K.in, out: K.out, range: K.range }, null, null], ambT: amb[0].slice(), ambB: amb[1].slice(), fog: R.fog.slice(), wet: R.wet || 0, refl: R.refl, reflY: R.reflY || 0, caustic: 0, items: s.back ? [s.item, s.back] : [s.item], trans: [], grade: R.grade, still, rain: R.out ? 1 : 0, probe: R.probe || [0, F + Math.min(R.h * .5, 1.7), 0], box: [R.size[0] / 2, R.h / 2, R.size[1] / 2], pk: id + lights.length + on(K) + lit };
+  const sc = { eye: [0, 1.6, R.size[1] / 2], target: [0, 1, 0], roll: 0, fov: .85, time, lights, spots: [{ on: on(K), p: K.p, d: kd.map(v => v / kl), c: K.c.map(v => v * kk), in: K.in, out: K.out, range: K.range }, null, null], ambT: amb[0].slice(), ambB: amb[1].slice(), fog: R.fog.slice(), wet: R.wet || 0, refl: R.refl, reflY: R.reflY || 0, caustic: 0, out: R.out ? 1 : 0, walls: s.walls, items: [s.item, ...Object.values(s.walls), ...(s.back ? [s.back] : [])], trans: [], grade: R.grade, still, rain: R.out ? 1 : 0, probe: R.probe || [0, F + Math.min(R.h * .5, 1.7), 0], box: [R.size[0] / 2, R.h / 2, R.size[1] / 2], pk: id + lights.length + on(K) + lit };
   if (R.air) sc.air = R.air; if (s.cones) sc.trans.push(s.cones); if (s.glass) sc.trans.push(s.glass); return sc;
 }

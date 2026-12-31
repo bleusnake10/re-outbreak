@@ -23,7 +23,7 @@ const FRAG = `#version 300 es
 precision highp float; precision highp samplerCube;
 in vec3 vP,vN,vO,vON; in vec4 vC,vM; in vec2 vB;
 uniform vec3 uEye,uAT,uAB,uRim,uPr; uniform float uT; uniform vec4 uLP[10]; uniform vec3 uLC[10]; uniform int uLN;
-uniform vec4 uFog,uBox,uQ; uniform sampler2D uNz,uAt,uRf,uSk,uHa,uHn; uniform vec3 uHc; uniform samplerCube uEn; uniform vec4 uWet; uniform vec2 uRes; uniform float uClip,uDead; uniform vec4 uTint; uniform float uGrow; uniform vec3 uDy;
+uniform vec4 uFog,uBox,uQ; uniform sampler2D uNz,uAt,uRf,uSk,uHa,uHn; uniform vec3 uHc; uniform samplerCube uEn; uniform vec4 uWet; uniform vec2 uRes; uniform float uClip,uDead; uniform vec4 uTint; uniform float uGrow; uniform vec3 uDy; uniform vec4 uSee; uniform float uKp;
 ${GLSH}
 out vec4 o;
 /* the same cloth in another dye: uDy.x turns the hue, uDy.y is how dark, uDy.z the hair */
@@ -56,6 +56,8 @@ void lit(vec3 L,vec3 col,vec3 N,vec3 V,float r){
 vec3 probe(vec3 d,float l){vec3 p=vec3(vP.x,vP.y-uBox.y,vP.z),k=(sign(d)*uBox.xyz-p)/(d+vec3(1e-5)*sign(d));float t=min(k.x,min(k.y,k.z));vec3 q=t>0.?p+vec3(0.,uBox.y,0.)+d*t-uPr:d;return textureLod(uEn,q,l).rgb;}
 void main(){
   if(uClip>.5&&vP.y<uClip-99.988)discard;
+  /* in front of whoever is being watched, or right up against the lens: thinned out */
+  if(uSee.w>0.&&uKp<.5&&uClip<.5){vec3 q_=uSee.xyz-uEye,w_=vP-uEye;float t_=dot(w_,q_)/dot(q_,q_),k_=max(smoothstep(.56,1.,length(w_-q_*t_)/(uSee.w*(.34+.66*clamp(t_,0.,1.)))),smoothstep(.88,.95,t_));k_*=smoothstep(.55,1.25,length(w_)/(uSee.w*1.5));if(k_<.995&&ign(floor(gl_FragCoord.xy))>=k_)discard;}
   int p=int(vM.x+.5); float r=vM.y,mt=vM.z,al=vM.w; vec3 c=vC.rgb; float em=vC.a; vec3 N=normalize(vN); vec2 G=vec2(0.),G2=vec2(0.),uv2=vB;
   vec3 a=abs(vON); vec2 u=a.y>.6?vO.xz:(a.x>a.z?vO.zy:vO.xy); WR=vec3(.10); SHN=0.; HAIRY=0.; COAT=0.; HT=vec3(0.); EX=vec3(0.); OC=1.;
   vec3 V=normalize(uEye-vP); float dist=length(uEye-vP);
@@ -341,7 +343,7 @@ const R3 = {
   /* sh: only the shape is wanted, for a shadow */
   drawItem(U, it, sh) {
     const gl = this.gl, M = it.mesh; if (!M || !M.vao) return; gl.uniformMatrix4fv(U.uMdl, false, it.m || this.ID); gl.uniform1i(U.uSkin, it.bones ? M.pk ? 2 : 1 : 0); if (it.bones) gl.uniformMatrix4fv(U.uB, false, it.bones);
-    if (U.uTint) { const t = it.tint; gl.uniform4f(U.uTint, t ? t[0] : 0, t ? t[1] : 0, t ? t[2] : 0, it.char ? 1 + (t ? t[3] : 0) : 0); gl.uniform1f(U.uGrow, it.grow === undefined ? 1 : it.grow); gl.uniform1f(U.uDead, +it.dead || 0); const y = it.dye; gl.uniform3f(U.uDy, y ? y[0] : 0, y ? y[1] : 1, y ? y[2] : 1); }
+    if (U.uTint) { const t = it.tint; gl.uniform4f(U.uTint, t ? t[0] : 0, t ? t[1] : 0, t ? t[2] : 0, it.char ? 1 + (t ? t[3] : 0) : 0); gl.uniform1f(U.uKp, it.char || it.keep ? 1 : 0); gl.uniform1f(U.uGrow, it.grow === undefined ? 1 : it.grow); gl.uniform1f(U.uDead, +it.dead || 0); const y = it.dye; gl.uniform3f(U.uDy, y ? y[0] : 0, y ? y[1] : 1, y ? y[2] : 1); }
     gl.bindVertexArray(M.vao); if (!M.parts) { gl.drawElements(gl.TRIANGLES, M.n, gl.UNSIGNED_INT, 0); this.stats.tris += M.n / 3; return; }
     /* people come in pieces, each with its own pictures */
     for (const p of M.parts) {
@@ -389,14 +391,14 @@ const R3 = {
     if (doR) {
       const mir = M4.id(); mir[5] = -1; mir[13] = 2 * ry; gl.bindFramebuffer(gl.FRAMEBUFFER, this.tR.f); gl.viewport(0, 0, this.tR.w, this.tR.h); gl.clearColor(bg[0], bg[1], bg[2], 1); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
       gl.uniform4f(U.uWet, sc.wet || 0, 0, sc.caustic || 0, 0); gl.uniform2f(U.uRes, this.tR.w, this.tR.h); gl.uniform1f(U.uClip, 100 + ry); gl.uniform3f(U.uEye, sc.eye[0], 2 * ry - sc.eye[1], sc.eye[2]);
-      gl.uniformMatrix4fv(U.uVP, false, M4.mul(VP, mir)); gl.cullFace(gl.FRONT); for (const it of sc.items) if (!it.noRefl) this.drawItem(U, it); gl.cullFace(gl.BACK); this.tex(8, this.tR.t);
+      gl.uniformMatrix4fv(U.uVP, false, M4.mul(VP, mir)); gl.cullFace(gl.FRONT); for (const it of sc.items) if (!it.noRefl && !it.hide) this.drawItem(U, it); gl.cullFace(gl.BACK); this.tex(8, this.tR.t);
     }
-    const tm = this.tM || this.tS; gl.bindFramebuffer(gl.FRAMEBUFFER, tm.f); gl.viewport(0, 0, this.w, this.h); gl.clearColor(bg[0], bg[1], bg[2], 1); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+    const tm = this.tM || this.tS; gl.bindFramebuffer(gl.FRAMEBUFFER, tm.f); gl.viewport(0, 0, this.w, this.h); { const k = sc.out ? 1 : 0; gl.clearColor(bg[0] * k, bg[1] * k, bg[2] * k, 1); } gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
     gl.uniform4f(U.uWet, sc.wet || 0, doR ? 10 + ry : 0, sc.caustic || 0, sc.rain ? 1 : 0); gl.uniform2f(U.uRes, this.w, this.h); gl.uniform1f(U.uClip, 0); gl.uniform3fv(U.uEye, sc.eye); gl.uniformMatrix4fv(U.uVP, false, VP);
-    this.ms = this.tM ? 1 : 0; gl.uniform4f(U.uQ, L.taps, this.ms, 1 / L.sh, 0); for (const it of sc.items) this.drawItem(U, it); this.ms = 0;
+    this.ms = this.tM ? 1 : 0; gl.uniform4f(U.uQ, L.taps, this.ms, 1 / L.sh, 0); { const s = sc.see; gl.uniform4f(U.uSee, ...(s || [0, 0, 0, 0])); } for (const it of sc.items) if (!it.hide) this.drawItem(U, it); this.ms = 0;
     q1(gl.BLEND); gl.depthMask(false);
     gl.blendFuncSeparate(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA, gl.ONE, gl.ONE); for (const it of sc.trans) if (!it.add) this.drawItem(U, it);
-    gl.blendFunc(gl.ONE, gl.ONE); for (const it of sc.trans) if (it.add && !L.vol) this.drawItem(U, it);
+    gl.blendFunc(gl.ONE, gl.ONE); for (const it of sc.trans) if (it.add && !L.vol) this.drawItem(U, it); gl.uniform4f(U.uSee, 0, 0, 0, 0);
     q0(gl.BLEND); q0(gl.DEPTH_TEST); q0(gl.CULL_FACE); this.cull = 0; gl.depthMask(true); gl.bindVertexArray(this.empty);
     if (this.tM) { gl.bindFramebuffer(gl.READ_FRAMEBUFFER, this.tM.f); gl.bindFramebuffer(gl.DRAW_FRAMEBUFFER, this.tS.f); gl.blitFramebuffer(0, 0, this.w, this.h, 0, 0, this.w, this.h, gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT, gl.NEAREST); gl.invalidateFramebuffer(gl.READ_FRAMEBUFFER, [gl.COLOR_ATTACHMENT0, gl.DEPTH_ATTACHMENT]); }
     const pass = (P_, t, f) => { gl.useProgram(P_.p); gl.bindFramebuffer(gl.FRAMEBUFFER, t ? t.f : null); gl.viewport(0, 0, t ? t.w : this.cv.width, t ? t.h : this.cv.height); f(P_.u); gl.drawArrays(gl.TRIANGLES, 0, 3); };

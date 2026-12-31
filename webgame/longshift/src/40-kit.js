@@ -15,7 +15,7 @@ const NOLEAF_ = s => ({ stair: 1, down: 1, ladder: 1, arch: 1, shutter: 1, gate:
 const doorH = L => ({ shutter: 2.6, double: 2.4, glass: 2.5, gate: 3, ladder: 2.2 })[L.style] || 2.12;
 /* the builder handed to each room: solid mesh, transparent mesh, colliders */
 class RoomKit {
-  constructor(id, R) { this.id = id; this.R = R; this.o = new MB(); this.t = new MB(); this.c = new MB(); this.f = new MB(); /* f: what is outside, which throws no shadow in here */ this.solids = []; this.shots = []; R.dead = []; }
+  constructor(id, R) { this.id = id; this.R = R; this.o = new MB(); this.t = new MB(); this.c = new MB(); this.f = new MB(); /* f: what is outside, which throws no shadow in here. w: what is fixed to each wall, which goes when the camera is behind it */ this.w = { N: new MB(), S: new MB(), W: new MB(), E: new MB() }; this.solids = []; this.shots = []; this.fr = {}; R.dead = []; }
   solid(x, z, w, d, h = 2) { this.solids.push([x - w / 2, z - d / 2, x + w / 2, z + d / 2, h]); return this; }
   /* a round one: posts, drums, housings. You slide past it instead of catching on a corner that is not there */
   post(x, z, r, h = 2) { this.solids.push([x - r, z - r, x + r, z + r, h, r]); return this; }
@@ -38,10 +38,12 @@ class RoomKit {
     const wa = opt.wains; if (wa) { split(0, wa.h, wa.st); split(wa.h, H, st); } else split(0, H, st);
     const strip = (y, h, d, m, skip) => { let s = -len / 2; const cut = holes.filter(q => q.y0 < y + h && q.y0 + q.h > y).map(q => [q.at - q.w / 2 - .09, q.at + q.w / 2 + .09]); for (const [a, b] of [...cut, [len / 2, 0]]) { if (a - s > .02) { const c = (s + a) / 2, l = a - s, q = P2(c, y), o = d / 2; this.o.box(q[0] + n[0] * o, y, q[2] + n[2] * o, ax[0] ? l : d, h, ax[0] ? d : l, m, .008); } s = b; } };
     if (opt.base !== 0) strip(0, .12, .03, opt.base || mats.dark); if (wa) strip(wa.h, .05, .045, wa.rail || mats.wood); if (opt.crown) strip(H - .16, .16, .10, opt.crown);
-    /* door reveals */
-    for (const d of this.doorsOn(side)) this.frame(side, d, P2, n, ax);
-    return this;
+    this.fr[side] = 1; for (const d of this.doorsOn(side)) this.frame(side, d, P2, n, ax); return this;
   }
+  /* dark ground beyond the walls, for a room without a roof that is looked into from outside */
+  skirt(m = 14) { const [W, D] = this.R.size; this.f.rect([-W / 2 - m, -.03, -D / 2 - m], [W + 2 * m, 0, 0], [0, 0, D + 2 * m], [0, 1, 0], S(0x0d0d0c, P.concrete, .95)); }
+  /* ways through where no wall was built: a hatch in a roof, a gate in a parapet, a door in the side of a hut */
+  frames() { const [W, D] = this.R.size; for (const side of ['N', 'S', 'W', 'E']) if (!this.fr[side]) { const o = this.o; this.o = this.w[side]; for (const d of this.doorsOn(side)) this.frame(side, d, (s, y) => side === 'N' ? [s, y, -D / 2] : side === 'S' ? [s, y, D / 2] : side === 'W' ? [-W / 2, y, s] : [W / 2, y, s], { N: [0, 0, 1], S: [0, 0, -1], W: [1, 0, 0], E: [-1, 0, 0] }[side], side === 'N' || side === 'S' ? [1, 0, 0] : [0, 0, 1]); this.o = o; } }
   frame(side, d, P2, n, ax) {
     const st = d.L.style, K_ = d.k, m = st === 'wood' || st === 'double' ? mats.wood : mats.dark, q = P2(d.at, 0), t = .11, dep = .24, off = -dep / 2 + .05, y0 = this.R.ht ? this.R.ht(q[0] + n[0] * .4, q[2] + n[2] * .4) : 0;
     const put = (s, y, w, h, o = off, dp = dep, mm = m) => this.o.box(q[0] + ax[0] * s + n[0] * o, y0 + y, q[2] + ax[2] * s + n[2] * o, ax[0] ? w : dp, h, ax[0] ? dp : w, mm, .010);
@@ -190,3 +192,4 @@ function house(o, rg, x, y, z, ry, w, d, n, { c, up = .8, lit = .2, far = 0, sho
 }
 /* a window with somebody at home, for a wall that is already there */
 const litWin = (o, i, x, y, z, w, h, ry, e = 1.6) => o.at(x, y, z, ry, q => { q.box(0, -.07, .03, w + .18, .09, .18, S(0x6a655a, P.concrete, .85), .01); q.box(0, h, .02, w + .22, .16, .10, S(0x6a655a, P.concrete, .85), .01); q.rect([-w / 2 - .05, -.02, .012], [w + .1, 0, 0], [0, h + .04, 0], [0, 0, 1], S(0x2a2c28, P.smooth, .5)); if (i < 0) { q.rect([-w / 2, 0, .02], [w, 0, 0], [0, h, 0], [0, 0, 1], S(0x090d11, P.smooth, .10)); q.box(0, 0, .03, .045, h, .03, S(0x5a6258, P.smooth, .55), .004); q.box(0, h * .5, .035, w, .05, .035, S(0x5a6258, P.smooth, .55), .004); } else q.rect([-w / 2, 0, .02], [w, 0, 0], [0, h, 0], [0, 0, 1], S(0xffffff, P.atlas, .7, { e }), AT['win' + i]); });
+for (const [m, i] of [['wall', 0], ['sign', 1], ['sconce', 0], ['radiator', 0], ['mirror', 0], ['window', 0], ['drips', 0]]) { const f = RoomKit.prototype[m]; RoomKit.prototype[m] = function (...a) { const o = this.o; this.o = this.w[a[i]]; f.apply(this, a); this.o = o; return this; }; }

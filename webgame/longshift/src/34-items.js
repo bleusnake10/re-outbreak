@@ -56,7 +56,7 @@ const ITEMS = {
   splicer: { n: 'Splicing kit', type: 'personal', d: 'Ines’s. Tape that never runs out: lash or mend anything, once a minute.' },
   pills: { n: 'Pill roll', type: 'personal', d: 'Adaeze’s. Makes up a dose of aspirin every two minutes.' },
   picks: { n: 'Lock picks', type: 'personal', d: 'Priya’s. Opens most locks, given the time.' },
-  satchel: { n: 'Courier bag', type: 'personal', d: 'June’s. Four more pockets.' },
+  satchel: { n: 'Courier bag', type: 'personal', d: 'June’s. She throws things out of it, and into it, from the other end of a room.' },
   sidearm: { n: 'Watchman’s revolver', type: 'personal', d: 'Walter’s. Thirty-one years, never fired.' },
 
   officekey: { n: 'Manager’s keys', type: 'key', d: 'Office, cellar, and a dozen that fit nothing.' }, boothkey: { n: 'Booth key', type: 'key', d: 'Projection booth. On a bit of film for a fob.' }, fuse: { n: 'Ceramic fuse', type: 'key', d: 'Sixty amp. The cinema board is short of one.' }, winch: { n: 'Winch handle', type: 'key', d: 'Fits the stage curtain, or anything else with a square drive.' },

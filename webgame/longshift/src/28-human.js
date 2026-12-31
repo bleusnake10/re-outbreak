@@ -1,7 +1,9 @@
 /* ---------- people: real bodies ----------
    Shapes, clothes, stance, bone weights and contact shadow are finished offline by tools/bake.py (base data CC0, see assets/CREDITS.md).
    Here they are unpacked, dyed, wounded, given hands that hold things, and moved.                                                      */
-const asset = n => { const e = document.getElementById('A_' + n); if (!e) return null; const s = atob(e.textContent), u = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) u[i] = s.charCodeAt(i); return u; };
+/* models and textures are in the page as text: thirteen bits to every two characters, out of ninety-one that mean nothing to HTML. build.mjs writes them */
+const A91 = (() => { const t = new Uint8Array(128); let n = 0; for (let c = 33; c < 127; c++) if (c !== 60 && c !== 38 && c !== 92) t[c] = n++; return t; })();
+const asset = n => { const e = document.getElementById('A_' + n); if (!e) return null; const s = e.textContent, m = +e.dataset.n, u = new Uint8Array(m); let b = 0, k = 0, o = 0; for (let i = 0; i + 1 < s.length; i += 2) { b |= (A91[s.charCodeAt(i)] + A91[s.charCodeAt(i + 1)] * 91) << k; k += 13; while (k > 7) { if (o < m) u[o++] = b & 255; b >>>= 8; k -= 8; } } return u; };
 const gunz = async u => new Uint8Array(await new Response(new Blob([u]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer());
 /* columns of small steps, low bytes then high bytes */
 const unpk = u => { let o = 4 + (u[0] | u[1] << 8 | u[2] << 16); const h = JSON.parse(new TextDecoder().decode(u.subarray(4, o))); return { h, d16(n, k, T = Uint16Array) { const N = n * k, r = new T(N); for (let a = 0; a < k; a++) { let v = 0; for (let i = 0; i < n; i++) { const q = o + a * n + i, z = u[q] | u[q + N] << 8; v += (z >> 1) ^ -(z & 1); r[i * k + a] = v; } } o += 2 * N; return r; }, d8(n, k) { const r = new Uint8Array(n * k); for (let a = 0; a < k; a++) for (let i = 0; i < n; i++) r[i * k + a] = u[o + a * n + i]; o += n * k; return r; } }; };

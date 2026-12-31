@@ -6,7 +6,7 @@ const KIT = {
   cal: { hp: 110, fev: 2.5, own: ['cosh', 0], inv: [], aim: 1, spc: 4, spn: 'Slip', skill: 'Slips back out of reach, and the next blow he lands is a hard one. Always has his tyre iron.' },
   priya: { hp: 95, fev: 2.2, own: ['picks', 1], inv: [], aim: 1, spc: 5, spn: 'Duck', skill: 'Opens most locks with no key. Ducks under a grab, and they lose track of her.' },
   tom: { hp: 105, fev: 2.4, own: ['boning', 0], inv: [], aim: .95, spc: 6, spn: 'Low cut', skill: 'Goes for the legs, and what he cuts down does not walk again. Always has his knife.' },
-  june: { hp: 80, fev: 2.1, own: ['satchel', 1], inv: [], aim: 1, fast: 1.13, spc: 1.8, spn: 'Dodge', skill: 'Quicker than anyone, and rolls clear of trouble. Carries twice as much. Cannot take much of a beating.' },
+  june: { hp: 80, fev: 2.1, own: ['satchel', 1], inv: [], aim: 1, fast: 1.13, far: 1, spc: 1.8, spn: 'Dodge', skill: 'Quicker than anyone, and rolls clear of trouble. Throws things across a room for the others to catch. Cannot take much of a beating.' },
   walt: { hp: 95, fev: 2.8, own: ['revolver', 6], inv: [['rounds', 6]], aim: 1.6, spc: 10, spn: 'Steady shot', skill: 'Finds his aim at once, and his steady shot drops anything it hits. Starts with a revolver. The fever likes him.' }
 };
 const IDS = Object.keys(KIT);
@@ -38,8 +38,10 @@ const tellAll = (s, t) => { UI.toast(s, t); Net.ev('m', -1, s, t || 0); };
 const say = (a, s, t) => { Net.ev('y', a.npc ? a.c.short : a.i, s, t || 0); UI.hear(a, s, t); };
 const voice = (who, s, t) => { Net.ev('y', who, s, t || 0); UI.hear({ c: { short: who }, far: 1 }, s, t); };
 
+/* everybody has six pockets. June's satchel lets her throw things across a room, and catch them */
+const POCKETS = 6, REACH = (a, b) => a.k.far || b.k.far ? 14 : 6;
 function newPerson(id, ctl, i) {
-  const c = CAST[id], k = KIT[id], n = k.own[0] === 'satchel' ? 8 : 4;
+  const c = CAST[id], k = KIT[id], n = POCKETS;
   return { person: 1, id, c, k, ctl, i, x: 0, y: 0, z: 0, yaw: 0, room: '', hp: k.hp, mhp: k.hp, fever: rr(1, 5), st: 'free', t: 0, inv: Array.from({ length: n }, (_, q) => k.inv[q] ? { k: k.inv[q][0], n: k.inv[q][1] } : null), own: { k: k.own[0], n: k.own[1] }, eq: 'own', cool: 0, ifr: 0, hold: 0, bleed: 0, tox: 0, ph: 0, sp: 0, steady: 0, recoil: 0, spT: 0, ownT: 0, crit: 0, lamp: 1, order: 'follow', trust: 50, think: rr(0, .4), saidT: {}, sc: { kills: 0, helped: 0, shared: 0, downs: 0, taken: 0, found: 0 }, I: { mx: 0, mz: 0, run: 0, aim: 0 }, rig: new Rig(bodyScale(id)) };
 }
 const FOE = {
@@ -89,7 +91,7 @@ const Bag = {
     const M = mixOf(A.k, B.k); if (!M) return false; if (M.tape && !this.tape(a)) { tell(a, 'Those need lashing together. You want tape.', 3); return true; } const lump = [[A, i], [B, j]]; if (M.use) { const q = lump.find(([o]) => ITEMS[o.k].stack); if (q[0].n < M.use) { tell(a, `Not enough. It takes ${M.use}.`); return true; } }
     if (M.tape) this.tape(a, 1); for (const [o, s] of lump) { if (M.keep === o.k || s === 'own') continue; if (M.use && ITEMS[o.k].stack) { o.n -= M.use; if (o.n > 0) continue; } this.take(a, s); } const full = ITEMS[M.out].dur || 1; if (!this.add(a, M.out, full)) drop(a.room, a.x, a.z, M.out, full); else if (WEAPON[ITEMS[M.out].type]) a.eq = this.find(a, M.out); sfx('use', a); tell(a, `${ITEMS[M.out].n}: made`); Script.on('mix', a, M.out); return true;
   },
-  give(a, i, b) { const it = a.inv[i]; if (!it || !b || !able(a) || !alive(b) || b.room !== a.room) return tell(a, 'They are not here.'); if (dist2(a, b) > 6) return tell(a, 'Too far to hand it over.'); if (Stage.apart(a, b)) return tell(a, 'There is a steel door between you.'); if (!this.room(b, it.k)) { const q = b.inv.findIndex(o => o && ITEMS[o.k].type !== 'key'); tell(a, `${b.c.short} has no room.`); if (b.ctl === 'ai') say(b, 'My hands are full.'); return q; } this.take(a, i); this.add(b, it.k, it.n); sfx('pick', b); a.sc.shared++; if (b.ctl === 'ai') { this.warm(b, a, ITEMS[it.k].type === 'heal' ? 12 : 7); Talk.say(b, 'thanks', 1); AI.sort(b); } else tell(b, `${ITEMS[it.k].n}: from ${a.c.short}`, 3); return true; },
+  give(a, i, b) { const it = a.inv[i]; if (!it || !b || !able(a) || !alive(b) || b.room !== a.room) return tell(a, 'They are not here.'); if (dist2(a, b) > REACH(a, b)) return tell(a, 'Too far to hand it over.'); if (Stage.apart(a, b)) return tell(a, 'There is a steel door between you.'); if (!this.room(b, it.k)) { const q = b.inv.findIndex(o => o && ITEMS[o.k].type !== 'key'); tell(a, `${b.c.short} has no room.`); if (b.ctl === 'ai') say(b, 'My hands are full.'); return q; } this.take(a, i); this.add(b, it.k, it.n); sfx('pick', b); a.sc.shared++; if (b.ctl === 'ai') { this.warm(b, a, ITEMS[it.k].type === 'heal' ? 12 : 7); Talk.say(b, 'thanks', 1); AI.sort(b); } else tell(b, `${ITEMS[it.k].n}: from ${a.c.short}`, 3); return true; },
   /* asking: a partner says no if it is their only weapon, if they need it, or if they do not like you much */
   ask(a, b, i) { const it = b.inv[i]; if (!it || !able(b) || b.room !== a.room) return tell(a, 'They are not here.'); if (b.ctl !== 'ai') { say(a, `Can I have the ${ITEMS[it.k].n.toLowerCase()}?`); return; } if (!this.room(a, it.k)) return tell(a, 'You have no room for it.'); const D = ITEMS[it.k], need = (WEAPON[D.type] && b.eq === i ? 30 : 0) + (D.type === 'heal' && b.hp < b.mhp * .5 ? 35 : 0) + (D.type === 'key' ? -60 : 0); if (b.trust + rr(-12, 12) < 25 + need) { b.trust = Math.max(0, b.trust - 2); return Talk.say(b, 'refuse', 1); } this.take(b, i); this.add(a, it.k, it.n); b.sc.shared++; sfx('pick', a); Talk.say(b, 'giving', 1); tell(a, `${D.n}: from ${b.c.short}`, 2.6); }
 };

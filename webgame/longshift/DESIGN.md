@@ -137,6 +137,26 @@ The switchboard gives everything back at once when number one comes into step: l
 telephone. It also wakes her. What you may say on the telephone depends on what you found and whom you got out on the
 first two nights, so the ending where nobody drowns is earned over the whole run.
 
+## How it was mixed
+
+By measuring, not by ear: nobody has listened to it. `test/sound.mjs` plays every effect, every bed of weather and every
+mood of the score into a buffer, works out its loudness the way broadcasters do (ITU-R BS.1770), and fails if anything is
+silent, clips, or sits more than 4 dB from where it should be. The order it aims for, loudest first:
+
+| Loudness (LUFS) | What |
+|---|---|
+| -13 to -15 | the coach gun, a pistol or revolver |
+| -17 to -20 | something hitting a door, a door going, a roar, a blow that lands |
+| -21 to -25 | doors, moans close by, somebody hurt |
+| -26 to -28 | your own feet on boards, tile, iron or wet ground; an empty gun |
+| -30 to -34 | the infected dragging a foot, picking something up, menus |
+| -30 (average) | the score with a boss in the room |
+| -32 to -34 | wind and sleet out of doors |
+| -40 and under | the score when nothing is wrong; an empty room |
+
+Sounds sit left or right by where they are across the picture, and what comes through a wall comes from its door. Each room
+rings by its size, and carpet and curtains take half of that away. Every so often something happens a street away.
+
 ## How it was balanced
 
 By computer-played games, not by people. The test player follows the plan for the night, with the same partner code the

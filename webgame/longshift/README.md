@@ -41,6 +41,8 @@ The game saves at every doorway. A shared night is not saved.
 
 One person presses *Start a night*, *Together*, *Make an invitation* and sends the code. The other pastes it under *Join someone’s night* and sends the reply back. On different networks, tick the box that says so: it asks a public server (Google's STUN) for your address, and some office and phone networks will still refuse. The host's tab has to stay in front; if it goes to the background, everybody's night stops until it comes back.
 
+If the game is shown inside another site's page, the browser may block connections between machines, controllers and saving. It says so when you try *Together*; open the game's own file in a tab of its own instead.
+
 ## Working on it
 
 ```
@@ -50,6 +52,7 @@ node test/inputs.mjs                                 # keys, controller and touc
 node test/startsave.mjs reel                         # start, save, load, leave
 node test/reach.mjs                                  # can everything be got at
 node test/endings.mjs                                # when a night is over, and whether it counts as getting out
+node test/sound.mjs list                             # how loud everything is, and whether that is right
 node test/play.mjs reel normal 1,2,3 ines,dov,ada    # the computer plays whole nights
 node test/coop.mjs reel gentle priya walt june 180   # real pages playing together
 ```
@@ -62,7 +65,7 @@ Files in `src/` are joined in name order into one script, so names at the top le
 | `25` to `39` | painted textures, people, clothes, creatures, items, signs |
 | `40` to `46` | rooms, collision, clocks |
 | `47`, `48` | the film on the cinema screen: where each shot is on its sheet, and the projector |
-| `50` | all sound and music, made in the browser |
+| `50` | all sound and music, made in the browser. The levels at the top come from `node test/sound.mjs tune` |
 | `60` to `65` | rules, movement, creatures, partners, two-person jobs, the script engine |
 | `66` to `69` | the three nights |
 | `70` to `80` | playing together, interface, panels, main loop |

@@ -11,7 +11,7 @@ const ITEMS = {
 
   pin: { n: 'Rolling pin', type: 'melee', dmg: 26, reach: 1.35, dur: 0, rate: .56, d: 'Maple. Dov has had it twenty years.' },
   cosh: { n: 'Tyre iron', type: 'melee', dmg: 30, reach: 1.4, dur: 0, rate: .6, d: 'Lives under Cal’s seat.' },
-  boner: { n: 'Boning knife', type: 'melee', dmg: 27, reach: 1.25, dur: 0, rate: .4, blade: 1, d: 'Six thin inches. Tomasz keeps an edge on it.' },
+  boning: { n: 'Boning knife', type: 'melee', dmg: 27, reach: 1.25, dur: 0, rate: .4, blade: 1, d: 'Six thin inches. Tomasz keeps an edge on it.' },
   pipe: { n: 'Iron pipe', type: 'melee', dmg: 32, reach: 1.55, dur: 26, rate: .66, brk: 'bentpipe', d: 'Off a radiator. It will bend before it breaks.' },
   bentpipe: { n: 'Bent pipe', type: 'throw', dmg: 46, stun: 1, d: 'No good for swinging now. Throws well.' },
   tableleg: { n: 'Table leg', type: 'melee', dmg: 24, reach: 1.45, dur: 12, rate: .56, brk: 'stake', d: 'Turned oak, one screw still in it.' },
@@ -68,7 +68,7 @@ const ITEMS = {
 };
 /* a + b, either way round, with what is used up; tape means a roll or Ines's kit */
 const MIX = [
-  { a: 'mop', b: 'boner', out: 'spear', tape: 1, keepB: 0 }, { a: 'pole', b: 'boner', out: 'spear', tape: 1 }, { a: 'mop', b: 'cleaver', out: 'spear', tape: 1 }, { a: 'pole', b: 'cleaver', out: 'spear', tape: 1 },
+  { a: 'mop', b: 'boning', out: 'spear', tape: 1, keepB: 0 }, { a: 'pole', b: 'boning', out: 'spear', tape: 1 }, { a: 'mop', b: 'cleaver', out: 'spear', tape: 1 }, { a: 'pole', b: 'cleaver', out: 'spear', tape: 1 },
   { a: 'tableleg', b: 'nails', out: 'club', use: 10 }, { a: 'bottle', b: 'alcohol', out: 'firebottle' }, { a: 'reel', b: 'lighter', out: 'hotreel', keep: 'lighter' }, { a: 'pipe', b: 'battery', out: 'shock', tape: 1 }, { a: 'bandage', b: 'alcohol', out: 'clean' }, { a: 'tonic', b: 'aspirin', out: 'quinine' }
 ];
 const mixOf = (x, y) => MIX.find(m => (m.a === x && m.b === y) || (m.a === y && m.b === x));

@@ -5,7 +5,7 @@ const KIT = {
   ada: { hp: 90, fev: 1.8, own: ['pills', 1], inv: [['bandage', 1]], aim: .9, med: 1.5, spc: 18, spn: 'Tend', skill: 'Has people back on their feet in a second. Medicine goes further in her hands, and she makes up aspirin as she goes.' },
   cal: { hp: 110, fev: 2.5, own: ['cosh', 0], inv: [], aim: 1, spc: 4, spn: 'Slip', skill: 'Slips back out of reach, and the next blow he lands is a hard one. Always has his tyre iron.' },
   priya: { hp: 95, fev: 2.2, own: ['picks', 1], inv: [], aim: 1, spc: 5, spn: 'Duck', skill: 'Opens most locks with no key. Ducks under a grab, and they lose track of her.' },
-  tom: { hp: 105, fev: 2.4, own: ['boner', 0], inv: [], aim: .95, spc: 6, spn: 'Low cut', skill: 'Goes for the legs, and what he cuts down does not walk again. Always has his knife.' },
+  tom: { hp: 105, fev: 2.4, own: ['boning', 0], inv: [], aim: .95, spc: 6, spn: 'Low cut', skill: 'Goes for the legs, and what he cuts down does not walk again. Always has his knife.' },
   june: { hp: 80, fev: 2.1, own: ['satchel', 1], inv: [], aim: 1, fast: 1.13, spc: 1.8, spn: 'Dodge', skill: 'Quicker than anyone, and rolls clear of trouble. Carries twice as much. Cannot take much of a beating.' },
   walt: { hp: 95, fev: 2.8, own: ['revolver', 6], inv: [['rounds', 6]], aim: 1.6, spc: 10, spn: 'Steady shot', skill: 'Finds his aim at once, and his steady shot drops anything it hits. Starts with a revolver. The fever likes him.' }
 };
@@ -26,7 +26,11 @@ const mesh = (k, f) => Mesh[k] || (Mesh[k] = R3.gl ? R3.mesh((() => { const r = 
 const itemMesh = (k, held) => mesh((held ? 'h_' : 'w_') + k, () => { const b = new MB(); (held ? IM : PM)[k](b); return b; });
 const alive = a => a.st !== 'gone' && a.st !== 'out', able = a => alive(a) && a.st !== 'down', here = o => o.room === G.view;
 const near = v => 1 / (1 + v * v * .02), QUIET = { bang: .3, shot: .35, coach: .4, roar: .4, slam: .35, glass: .4, moan: .22, shutter: .3, horn: 1 };
-const hearAt = (k, room, x, z, v) => { if (!room) return Snd.play(k, v); if (room === G.view) return Snd.play(k, v * (G.me ? near(hyp(x - G.me.x, z - G.me.z)) : 1)); if (QUIET[k] && DOORS[G.view] && DOORS[G.view].some(d => d.to === room)) Snd.play(k, v * QUIET[k], 1); };
+/* where a sound is across the picture; what comes through a wall comes from its door */
+const earPan = (x, z) => { const s = R3sc; if (!s || !s.eye || !s.target) return 0; const fx = s.target[0] - s.eye[0], fz_ = s.target[2] - s.eye[2], dx = x - s.eye[0], dz = z - s.eye[2]; return clamp((dz * fx - dx * fz_) / ((hyp(fx, fz_) || 1) * (hyp(dx, dz) || 1)) * .95, -.8, .8); };
+const hearAt = (k, room, x, z, v) => { if (!Snd.ac) return; if (!room) return Snd.play(k, v); if (room === G.view) return Snd.play(k, v * (G.me ? near(hyp(x - G.me.x, z - G.me.z)) : 1), 0, earPan(x, z)); if (QUIET[k] && DOORS[G.view]) { const d = DOORS[G.view].find(d => d.to === room); if (d) Snd.play(k, v * QUIET[k], 1, earPan(d.x, d.z)); } };
+/* what is underfoot: boards, carpet, an iron grating. Everything else is hard, and outside is wet */
+const UNDER = { r_office: 'stepb', r_mezz: 'stepb', r_stage: 'stepb', w_gall: 'stepb', r_aud: 'stepc', d_cable: 'stepi' };
 /* anything heard, seen or said goes through these, so that a host can pass it on */
 const sfx = (k, o, v = 1) => { Net.ev('s', k, o ? o.room : 0, o ? +o.x.toFixed(1) : 0, o ? +o.z.toFixed(1) : 0, +v.toFixed(2)); hearAt(k, o && o.room, o && o.x, o && o.z, v); };
 const tell = (p, s, t) => { if (p === G.me) UI.toast(s, t); else if (p && p.ctl === 'net') Net.ev('m', p.i, s, t || 0); };
@@ -44,7 +48,7 @@ const FOE = {
 };
 let foeId = 1;
 function newFoe(ty, room, x, z, o = {}) {
-  const d = FOE[ty], D = DIFF[G.diff], f = Object.assign({ foe: 1, ty, id: foeId++, room, x, y: 0, z, yaw: rnd() * TAU, hp: d.hp * (d.boss ? D.boss * (.55 + .45 * G.party.length / 3) * (G.party.length < 2 ? d.one || 1 : 1) : D.foe * rr(.8, 1.2)), st: 'idle', t: 0, ph: rnd() * 9, sp: 0, v: 0, pace: rr(.55, 1.0) * (D.more > 1 ? 1.12 : 1), rises: 0, think: rnd(), cool: 0, hurtT: 0, kx: 0, kz: 0, poise: 0, moan: rr(1, 8), alert: 0, crawl: 0, burn: 0 }, o);
+  const d = FOE[ty], D = DF(), f = Object.assign({ foe: 1, ty, id: foeId++, room, x, y: 0, z, yaw: rnd() * TAU, hp: d.hp * (d.boss ? D.boss * (.55 + .45 * G.party.length / 3) * (G.party.length < 2 ? d.one || 1 : 1) : D.foe * rr(.8, 1.2)), st: 'idle', t: 0, ph: rnd() * 9, sp: 0, v: 0, pace: rr(.55, 1.0) * (D.more > 1 ? 1.12 : 1), rises: 0, think: rnd(), cool: 0, hurtT: 0, kx: 0, kz: 0, poise: 0, moan: rr(1, 8), alert: 0, crawl: 0, burn: 0 }, o);
   f.mhp = o.mhp || f.hp; if (ty === 'walker' && !f.look) f.look = 'w_' + pick(SCN[G.scn].crowd); f.rig = foeRig(f); G.foes.push(f); return f;
 }
 function foeRig(f) { return f.ty === 'snuff' ? new GloryRig() : new Rig(FOE[f.ty].sc || bodyScale(f.look || f.ty) * (.98 + (f.id * 37 % 7) * .007)); }
@@ -186,12 +190,12 @@ function hurtFoe(f, dmg, by, o = {}) {
 }
 function killFoe(f, by, clean) {
   if (f.pc !== undefined) { G.party[f.pc].fi = 0; f.pc = undefined; }
-  if (f.grab) release(f); const D = DIFF[G.diff], again = !clean && f.ty === 'walker' && f.rises < 2 && rnd() < D.rise * (f.rises ? .5 : 1); f.t = 0; f.kx *= .5; f.kz *= .5; f.fall = rnd() < .5 ? 1 : -1;
+  if (f.grab) release(f); const D = DF(), again = !clean && f.ty === 'walker' && f.rises < 2 && rnd() < D.rise * (f.rises ? .5 : 1); f.t = 0; f.kx *= .5; f.kz *= .5; f.fall = rnd() < .5 ? 1 : -1;
   if (again) { f.st = 'down'; f.dur = rr(9, 20); f.fin = 0; } else { f.st = 'dead'; if (by && by.sc) by.sc.kills++; G.kills++; if (clean && f.ty !== 'snuff') sfx('crack', f, .8); if (f.ty === 'wick' && f.lit !== 0) zone('fire', f.room, f.x, f.z, .8, 7); Script.on('kill', by, f); }
   sfx('fall', f); after(.5, 'mark', f.room, f.x, f.z, f.ty === 'snuff' ? .2 : rr(.35, .65));
 }
 Late.mark = (room, x, z, r, w) => Fx.go('mark', room, x, z, r, w || 0);
-const release = f => { const a = f.grab; f.grab = null; if (a && a.st === 'held') { Act.set(a, 'free'); a.ifr = 1.2; a.by = null; a.grT = G.t + [9, 6, 4.5, 3.5][DIFF[G.diff].more]; } };
+const release = f => { const a = f.grab; f.grab = null; if (a && a.st === 'held') { Act.set(a, 'free'); a.ifr = 1.2; a.by = null; a.grT = G.t + [9, 6, 4.5, 3.5][DF().more]; } };
 /* burning floors, wax pools */
 const zone = (k, room, x, z, r, l) => { G.zones.push({ k, room, x, z, r, l, t: 0, id: foeId++ }); if (G.zones.length > 24) G.zones.shift(); };
 function stepZones(dt) {
@@ -209,14 +213,16 @@ function stepShots(dt) {
 /* ---------- hurting us ---------- */
 /* fewer hands, lighter blows */
 /* how many more of them there are: by difficulty, and by how many of you there are to meet them */
-const mob = () => { const m = DIFF[G.diff].more, n = G.party.length; return Math.max(0, m + (n < 2 ? -2 : n < 3 ? -1 : m > 1 ? SCN[G.scn].up || 0 : 0)); };
+/* what the chosen difficulty comes to tonight. Hard and Grim are written for three; two people get seven tenths of what they add, and one gets half */
+const DF = () => { const D = DIFF[G.diff], N = DIFF.normal, n = G.party.length; if (n > 2 || D.dmg <= 1) return D; const e = 'for' + n, u = n > 1 ? .7 : .5; if (!D[e]) { D[e] = { ...D }; for (const k of ['dmg', 'fev', 'foe', 'boss', 'rise', 'pop', 'loot']) D[e][k] = N[k] + (D[k] - N[k]) * u; } return D[e]; };
+const mob = () => { const m = DF().more, n = G.party.length; return Math.max(0, m + (n < 2 ? -2 : n < 3 ? -1 : m > 1 ? SCN[G.scn].up || 0 : 0)); };
 /* one number for the night, or one for each of the four settings */
-const byD = v => Array.isArray(v) ? v[DIFF[G.diff].set] : v === undefined ? 1 : v;
+const byD = v => Array.isArray(v) ? v[DF().set] : v === undefined ? 1 : v;
 /* on your own there is nobody to do the other half of it. The fever gives you a little longer */
 const ALONE_ = [1, .74, .94, 1, 1];
 const HANDS_ = [1, .52, .64, 1, 1.06], BLEED_ = [1, .5, .8, 1, 1];
 function hurtPerson(a, dmg, fv, from, o = {}) {
-  if (!alive(a) || (a.ifr > 0 && !o.force && !o.burn) || G.god) return false; const D = DIFF[G.diff]; if (a.st === 'hide') Act.set(a, 'free'); const solo = G.party.length < 2 ? SCN[G.scn].solo || 1 : 1, cut = (a.ctl === 'ai' ? .7 : 1) * HANDS_[Math.min(4, G.party.length)] * (solo < 1 ? .8 : 1); a.fever = Math.min(100, a.fever + (a.hold > 0 ? fv * .3 : fv) * D.fev * solo * (a.ctl === 'ai' ? .6 : 1)); a.show = 5; if (a.st === 'down') return true; const K_ = SCN[G.scn].dmg || 1; a.hp -= dmg * D.dmg * (K_.length ? K_[D.set] : K_) * cut; a.sc.taken += dmg; if (a === G.me) { G.hurt = 1; if (Opt.vib && navigator.vibrate) try { navigator.vibrate(40); } catch (e) { } } else if (a.ctl === 'net') Net.ev('h', a.i, dmg);
+  if (!alive(a) || (a.ifr > 0 && !o.force && !o.burn) || G.god) return false; const D = DF(); if (a.st === 'hide') Act.set(a, 'free'); const solo = G.party.length < 2 ? SCN[G.scn].solo || 1 : 1, cut = (a.ctl === 'ai' ? .7 : 1) * HANDS_[Math.min(4, G.party.length)] * (solo < 1 ? .8 : 1); a.fever = Math.min(100, a.fever + (a.hold > 0 ? fv * .3 : fv) * D.fev * solo * (a.ctl === 'ai' ? .6 : 1)); a.show = 5; if (a.st === 'down') return true; const K_ = SCN[G.scn].dmg || 1; a.hp -= dmg * D.dmg * (K_.length ? K_[D.set] : K_) * cut; a.sc.taken += dmg; if (a === G.me) { G.hurt = 1; if (Opt.vib && navigator.vibrate) try { navigator.vibrate(40); } catch (e) { } } else if (a.ctl === 'net') Net.ev('h', a.i, dmg);
   if (!o.quiet) { sfx(a.c.fem ? 'hurtf' : 'hurtm', a); Fx.go('quake', a.room, clamp(dmg / 22, .3, 1)); } if (o.bleed && rnd() < o.bleed) { a.bleed = 24; tell(a, 'You are bleeding.', 2.4); } if (o.tox) { a.tox = 50; tell(a, 'Wax in the blood. You cannot tell how bad it is.', 3); }
   if (a.hp <= 0) { a.hp = 0; if (a.by) { const f = a.by; f.grab = null; f.st = 'chase'; f.t = 0; f.cool = 2.5; a.by = null; } if (a.tr) a.tr = null; Act.set(a, 'down'); a.sc.downs++; sfx('fall', a); if (a.ctl === 'ai') Talk.say(a, 'down', 1); else Talk.any('playerDown', a); Script.on('down', a); return true; }
   if (!o.quiet && a.st !== 'held' && a.st !== 'cross') { if (from) { const d = hyp(a.x - from.x, a.z - from.z) || 1; a.kx = (a.x - from.x) / d * 2.4; a.kz = (a.z - from.z) / d * 2.4; } Act.set(a, 'hurt', { dur: dmg > 25 ? .8 : .42 }); a.ifr = .8; if (a.ctl === 'ai') Talk.say(a, 'hurt'); } return true;
@@ -229,7 +235,7 @@ function turnPerson(a) {
 
 /* ---------- one step of anybody, driven by an intent {mx, mz, run, aim} ---------- */
 function stepPerson(a, I, dt) {
-  const S_ = Stage.get(a.room), D = DIFF[G.diff]; a.I = I; a.t += dt; for (const k of ['cool', 'ifr', 'ownT', 'spT', 'hold', 'crit', 'unseen', 'bleed', 'tox', 'show']) a[k] = Math.max(0, (a[k] || 0) - dt); a.recoil = Math.max(0, a.recoil - dt * 6); if (!alive(a)) return;
+  const S_ = Stage.get(a.room), D = DF(); a.I = I; a.t += dt; for (const k of ['cool', 'ifr', 'ownT', 'spT', 'hold', 'crit', 'unseen', 'bleed', 'tox', 'show']) a[k] = Math.max(0, (a[k] || 0) - dt); a.recoil = Math.max(0, a.recoil - dt * 6); if (!alive(a)) return;
   const wax = G.zones.some(z => z.k === 'wax' && z.room === a.room && hyp(z.x - a.x, z.z - a.z) < z.r), wade = (ROOMS[a.room].flood && G.v.flood > .1) || (a.room === 'w_pool' && G.v.fill > .2 && a.y < -.2) ? 1 : 0, deep = wade && (a.room === 'd_drain' && inPit(a) ? G.v.fl2 : G.v.flood) > .6 ? 1 : 0;
   if (a.hold <= 0 && !G.calm) a.fever += dt / 60 * a.k.fev * D.fev * byD(SCN[G.scn].fev) * ALONE_[Math.min(4, G.party.length)] * (a.st === 'down' ? 7 : 1) * (a.bleed ? 1.3 : 1) * (a.ctl === 'ai' ? .72 : 1); if (a.fever >= 100) { a.fever = 100; return turnPerson(a); } if (a.tox) a.hp = Math.max(1, a.hp - .5 * dt);
   let mv = 0; const ox = a.x, oz = a.z; a.kx = (a.kx || 0) * Math.exp(-8 * dt); a.kz = (a.kz || 0) * Math.exp(-8 * dt); a.x += a.kx * dt; a.z += a.kz * dt; a.aim = 0; const fin = () => { a.st = 'free'; a.t = 0; }, step = (x, z) => { a.x += x * dt; a.z += z * dt; };
@@ -258,7 +264,7 @@ function stepPerson(a, I, dt) {
     case 'hold': { const q = G.doors[a.holdId]; if (!q || q.br || hyp(I.mx, I.mz) > .3 || !Script.pushing(a.holdId)) fin(); break; }
     case 'cross': if (a.tr) { a.tr.t += dt; mv = a.tr.t < .9 ? 1.1 : 1.3; if (!a.tr.sw) step(Math.sin(a.yaw) * .55, Math.cos(a.yaw) * .55); const W = CROSS(a); if (!a.tr.sw && a.tr.t > W[0]) { a.tr.sw = 1; crossDoor(a, doorOf(a.room, a.tr.L)); a.st = 'cross'; a.t = 0; } if (a.tr.t > W[1]) { a.tr = null; fin(); } } else fin(); break;
   }
-  a.sp = damp(a.sp, mv, 14, dt); const run = smooth(1.7, 3, a.sp), pp = a.ph; a.ph += a.sp * dt * TAU / lerp(1.42, 2.35, run) * (a.back || 1); if (a.sp > .3 && a.st !== 'down' && Math.floor(pp / PI) !== Math.floor(a.ph / PI)) { sfx(wade ? 'splash' : ROOMS[a.room].out || ROOMS[a.room].wet > .6 ? 'stepw' : 'step', a, a.ctl === 'ai' ? .28 : .5 + run * .6); if (wade) Fx.go('mist', a.room, a.x, a.y + .25, a.z, [.3, .36, .34], 2, .08); else if (run > .5 && a.ctl !== 'ai') noiseAt(a, 3.4); }
+  a.sp = damp(a.sp, mv, 14, dt); const run = smooth(1.7, 3, a.sp), pp = a.ph; a.ph += a.sp * dt * TAU / lerp(1.42, 2.35, run) * (a.back || 1); if (a.sp > .3 && a.st !== 'down' && Math.floor(pp / PI) !== Math.floor(a.ph / PI)) { sfx(wade ? 'splash' : ROOMS[a.room].out || ROOMS[a.room].wet > .6 ? 'stepw' : UNDER[a.room] || 'step', a, a.ctl === 'ai' ? .28 : .5 + run * .6); if (wade) Fx.go('mist', a.room, a.x, a.y + .25, a.z, [.3, .36, .34], 2, .08); else if (run > .5 && a.ctl !== 'ai') noiseAt(a, 3.4); }
   const R_ = Stage.get(a.room); if (!(a.tr && !a.tr.sw) && a.st !== 'hide') { if (!a.hop) Stage.resolve(R_, a, .26, Script.blocks(a.room)); Stage.unpin(R_, a, dt); if (a.ctl === 'ai') { a.slim = Math.max(0, (a.slim || 0) - dt); if (a.st === 'free' && hyp(I.mx, I.mz) > .3) { a.stk = (a.stk || 0) + dt; if (!a.stp || a.stk > .6) { if (a.stp && hyp(a.x - a.stp[0], a.z - a.stp[1]) < .3) a.slim = .9; a.stp = [a.x, a.z]; a.stk = 0; } } else { a.stk = 0; a.stp = null; } } for (const o of G.party) if (o !== a && o.room === a.room && alive(o) && o.st !== 'hide' && !(a.slim > 0 || o.slim > 0)) push(a, o, .46, a.ctl !== 'ai' ? .1 : .9); for (const f of G.foes) if (f.room === a.room && !['dead', 'down', 'slump'].includes(f.st) && !f.up && f.grab !== a && !f.crawl && !['roll', 'duck'].includes(a.st)) push(a, f, .26 + FOE[f.ty].r * (FOE[f.ty].boss && f.ty !== 'mother' && (f.st === 'strike' && f.t > .3 || f.st === 'stagger') ? .3 : 1), FOE[f.ty].boss ? 1 : .5); }
   if (S_ === R_ && R_.R.ht) { if (Stage.ledge(R_, ox, oz, a.x, a.z)) { if (!Stage.ledge(R_, ox, oz, a.x, oz)) a.z = oz; else if (!Stage.ledge(R_, ox, oz, ox, a.z)) a.x = ox; else { a.x = ox; a.z = oz; } } } a.y = R_.R.ht ? damp(a.y, Stage.ht(R_, a.x, a.z), 18, dt) : 0;
 }

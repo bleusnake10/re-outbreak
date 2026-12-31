@@ -17,7 +17,7 @@ function dropPin(p) {
 Late.cork = () => { sfx('splash', { room: 'w_pool', x: -6.75, z: .5 }); Scene.play('cork'); };
 Late.overs = () => { for (const [x, z] of [[8.7, -2.7], [6.2, 3.9]]) newFoe('walker', 'w_pool', x, z, { st: 'rise', look: 'w_robe', hunt: 1 }); };
 function poolStep(dt) {
-  const F = G.flags, V = G.v, D = DIFF[G.diff], S_ = Stage.get('w_pool'); if (!F.keyed) return;
+  const F = G.flags, V = G.v, D = DF(), S_ = Stage.get('w_pool'); if (!F.keyed) return;
   if (!F.plugged) { const h = Post.held('drain'), o = V.fill; V.fill = clamp(o + dt * (h ? 1 / 60 : -1 / 90), 0, .97); if (h) V.heldT = G.t; if (!h && o > .1 && !(V.gulp > G.t)) { V.gulp = G.t + 6; sfx('drain', { room: 'w_pool', x: 6.5, z: 0 }, .8); } }
   /* what was lying on the bottom gets up */
   RISE.forEach(([t, x, z], i) => { if (V.fill >= t && !V.up[i]) { V.up[i] = 1; if (G.party.length > 2 || i % 2) drowned(x, z); } });
@@ -27,10 +27,11 @@ function poolStep(dt) {
 }
 /* coal makes pressure, a little late. The valves want it between seventy and a hundred, both of them open, for as long as it takes to say so */
 function boilerStep(dt) {
-  const F = G.flags, V = G.v, D = DIFF[G.diff], at = { room: 'w_boil', x: .5, z: -1.6 }; if (F.steam) { V.pend = 0; V.psi = damp(V.psi, F.fire ? 64 : 0, .35, dt); return; }
+  const F = G.flags, V = G.v, D = DF(), at = { room: 'w_boil', x: .5, z: -1.6 }; if (F.steam) { V.pend = 0; V.psi = damp(V.psi, F.fire ? 64 : 0, .35, dt); return; }
   const up = Math.min(V.pend, 5 * dt); V.pend -= up; V.psi = Math.max(0, V.psi + up - dt * [.2, .35, .5, .55][D.set] * (Post.held('chain') && !V.pend ? 1.7 : 1));
   const n = Post.who('v1'), t = n && n.npc ? n : null, h2 = Post.held('v2'), h1 = Post.held('v1') && (!t || h2), p = V.psi;
   if (t && !Post.who('gauge') && p > 15 && (V.tr = (V.tr || 0) - dt) <= 0) { V.tr = 4; say(t, p > BAND[1] ? 'Too much. Let her sit a minute.' : p >= BAND[0] ? pick(['That’s seventy, by the sound. Take the other one, now.', 'She’s ready. I’m ready. Who’s on number two?']) : V.pend > 4 ? `${TENS[Math.round(p / 10)]}. Coming up.` : `${TENS[Math.round(p / 10)]}. She wants more in her.`, 1.6); }
+  { const q = V.sq || (V.sq = {}); for (const k of ['v1', 'v2']) { const h = Post.held(k) ? 1 : 0; if (h && !q[k]) sfx('valve', { room: 'w_boil', x: Post.def(k).x, z: Post.def(k).z }); q[k] = h; } }
   if (p > 114) { V.psi = 42; V.pend = 0; V.both = 0; V.loads = 1; V.blowT = G.t + 3.2; F.blown = 1; sfx('steam', at, 2); sfx('siren', at, .5); Fx.go('quake', 'w_boil', 1); noiseAt(at, 18); tellAll('The safety valve lifts. It is the loudest thing any of you has ever heard, and you are not the only ones who heard it.', 5); for (const a of G.party) if (a.room === 'w_boil' && able(a) && hyp(a.x - .5, a.z + 1.6) < 2.3) hurtPerson(a, 12, 0, at, { burn: 1 }); V.quiet = 0; V.dir = Math.min(V.dir === undefined ? 40 : V.dir, 5); return; }
   if (!(h1 && h2)) { V.both = 0; if (h1 || h2) V.psi = Math.max(0, p - 1.1 * dt); return; }
   if (p > BAND[1]) { V.both = 0; V.psi -= 16; sfx('steam', at, 1.6); Fx.go('quake', 'w_boil', .6); for (const k of ['v1', 'v2']) { const a = Post.who(k), w = Post.wedged(k); if (a && !a.npc) { Post.leave(a); hurtPerson(a, 8, 0, null, { burn: 1 }); } if (w) { delete V.wedge[k]; drop('w_boil', Post.def(k).x, Post.def(k).z, w.k, w.n); } } tellAll('Over a hundred. The wheels spin back and throw you off them.', 4); }
@@ -82,7 +83,7 @@ function askTully(p) { const F = G.flags, n = npc('tully'); if (!n || F.tulStay 
 function tiller(id) { const F = G.flags, V = G.v; if (F.tiller) return; F.tiller = 1; if (F.engine && !F.ready) V.clock.t = Math.max(6, V.clock.t - 18); }
 SCN.water = {
   n: 'Hot Water', time: '02:15', place: 'Alder Street Baths', start: 'w_foyer', at: [[.2, 1.5, PI], [-1.3, .5, 2.8], [1.4, .3, -2.9], [.1, -1.3, 0]], exit: 'w_yard', d: 'The bus brought them to a shelter. The shelter has stopped being one.',
-  crowd: ['robe', 'evacA', 'evacB', 'volunteer', 'robe', 'soldier', 'evacA'], fev: 1.05, dmg: [1, 1, 1.15, 1.35], noBoss: ['w_gall', 'w_show', 'w_change', 'w_boil', 'w_yard'], noSpawn: ['w_foyer', 'w_yard', 'w_gall'], noRoam: ['w_yard', 'w_boil', 'w_turk'],
+  crowd: ['robe', 'evacA', 'evacB', 'volunteer', 'robe', 'soldier', 'evacA'], fev: 1.05, dmg: [1, 1, 1.15, 1.2], noBoss: ['w_gall', 'w_show', 'w_change', 'w_boil', 'w_yard'], noSpawn: ['w_foyer', 'w_yard', 'w_gall'], noRoam: ['w_yard', 'w_boil', 'w_turk'],
   intro: [
     { r: 'w_pool', e: [-9.6, 5.4, 6.4], e2: [-8.2, 4.8, 5.4], t: [2.5, .4, -1.5], f: 52, d: 6.5, s: 'Alder Street Baths. Opened 1908.\nSince Tuesday, a shelter for two hundred.' },
     { r: 'w_pool', e: [-4.2, .5, -3.9], e2: [-4.5, .55, -4.2], t: [-6.2, .4, -5.8], f: 40, d: 6, s: 'They lit a candle for everyone who went quiet.\nBy midnight they had run out of candles.' },
@@ -219,13 +220,13 @@ SCN.water = {
     /* the river, a hand's width at a time */
     if (F.main && V.flood < .42) { const o = V.flood; V.flood = Math.min(.42, o + dt / 38); if (o < .14 && V.flood >= .14 && F.fire) { F.fire = 0; sfx('steam', { room: 'w_boil', x: .5, z: -1.6 }, 1.8); tellAll('The fires go out, one and then the other, like children being told.', 3.5); } if (o < .24 && V.flood >= .24 && !F.gone) for (let i = 0; i < 1 + Math.min(2, mob() >> 1); i++) { const f = newFoe('walker', 'w_laun', 1.6 - i * 2, -.6, { st: 'rise', hunt: 1, look: 'w_robe' }); sfx('splash', f, 1.2); } }
     /* the yard: they come over the wall and up out of the canal */
-    if (F.engine) { V.bn = (V.bn || 4) - dt; if (V.bn <= 0 && !F.gone) { V.bn = rr(4.2, 7) / ([.5, .55, .68, .8, .85][G.party.length] + mob() * .16); if (G.foes.filter(f => f.room === 'w_yard' && f.st !== 'dead').length < [2, 2, 3, 4, 5][G.party.length] + mob()) { const e = rnd() < .5; const f = newFoe(rnd() < .16 && DIFF[G.diff].set ? 'loper' : 'walker', 'w_yard', e ? rr(7.2, 8) : rr(-5.5, 6.5), e ? rr(-2.6, 1.2) : -3.75, { st: 'rise', hunt: 1, yaw: e ? -PI / 2 : 0, pace: rr(.75, 1.1) }); if (!e) { sfx('splash', f); Fx.go('splash', 'w_yard', f.x, .1, f.z, [.3, .36, .34], 14); } } } if (C && C.room !== 'w_yard' && G.t > F.engine + 24) { C.room = 'w_yard'; const d = doorOf('w_yard', LINKS.find(l => l.id === 'w_yard')); C.x = d.ix; C.z = d.iz; C.y = 0; C.path = C.trail = null; C.scald = 0; C.st = 'chase'; C.t = 0; C.think = 0; sfx('roar', C, 1.4); tellAll('He has found the open door. He never liked waste.', 4); } }
+    if (F.engine) { V.bn = (V.bn || 4) - dt; if (V.bn <= 0 && !F.gone) { V.bn = rr(4.2, 7) / ([.5, .55, .68, .8, .85][G.party.length] + mob() * .16); if (G.foes.filter(f => f.room === 'w_yard' && f.st !== 'dead').length < [2, 2, 3, 4, 5][G.party.length] + mob()) { const e = rnd() < .5; const f = newFoe(rnd() < .16 && DF().set ? 'loper' : 'walker', 'w_yard', e ? rr(7.2, 8) : rr(-5.5, 6.5), e ? rr(-2.6, 1.2) : -3.75, { st: 'rise', hunt: 1, yaw: e ? -PI / 2 : 0, pace: rr(.75, 1.1) }); if (!e) { sfx('splash', f); Fx.go('splash', 'w_yard', f.x, .1, f.z, [.3, .36, .34], 14); } } } if (C && C.room !== 'w_yard' && G.t > F.engine + 24) { C.room = 'w_yard'; const d = doorOf('w_yard', LINKS.find(l => l.id === 'w_yard')); C.x = d.ix; C.z = d.iz; C.y = 0; C.path = C.trail = null; C.scald = 0; C.st = 'chase'; C.t = 0; C.think = 0; sfx('roar', C, 1.4); tellAll('He has found the open door. He never liked waste.', 4); } }
   },
   on(ev, a, b) {
     const F = G.flags, V = G.v;
     if (ev === 'enter' && a.ctl !== 'ai') {
       const r = a.room; if (r === 'w_pool' && !F.poolseen) { F.poolseen = 1; if (!F.steam) goal('Look for a way through to the canal side. The boiler house is down the stairs'); }
-      if (r === 'w_gall' && !V.tulT && !F.tully && !F.tulLost) V.tulT = G.t + [540, 390, 320, 270][DIFF[G.diff].set];
+      if (r === 'w_gall' && !V.tulT && !F.tully && !F.tulLost) V.tulT = G.t + [540, 390, 320, 270][DF().set];
       if (r === 'w_laun') { if (!F.seenOd) { F.seenOd = 1; after(1.4, 'npcSay', 'oduya', 'Don’t shout. Please. They come when you shout.'); } if (!F.waxgone) goal(!F.steam ? 'The canal door is sealed with wax. Live steam would shift it. Get the boilers up' : holder(a, 'lance') ? 'Turn the steam lance on the wax' : 'The steam lance is in the Turkish bath'); }
       if (r === 'w_boil' && !F.steam && !F.wheel) goal(holder(a, 'valveA') ? 'Fit the wheel to the empty valve post' : 'One valve has no wheel. Find out what the stoker did with it'); if (r === 'w_yard' && !F.engine) { goal('Start the boat and cast off both ropes'); if (!F.seenyard) { F.seenyard = 1; tell(a, 'A coal boat, fifty feet of it, tied up and dark. The key is still in it.', 4); } }
       if (r === 'w_turk' && F.steam && chandler_() && !F.hintDoors) { F.hintDoors = 1; tell(a, 'The doors swing both ways, and they shut from the outside. There is a chain beside them.', 5); }
@@ -319,9 +320,9 @@ SCN.water = {
 };
 Object.assign(DONE, {
   bar(p) { if (G.flags.poolopen) return; G.flags.poolopen = 1; unlock('w_pool'); mark('bar'); sfx('unlock', p, 1.3); tellAll('The foyer doors are open.', 2.5); },
-  locker(p) { const F = G.flags; if (F.locker) return; F.locker = 1; if (holder(p, 'lockerkey')) spend(p, 'lockerkey'); sfx('unlock', p); drop('w_change', 4.2, -1.0, 'plug', 1, { id: 'lk_p' }); drop('w_change', 4.15, -1.45, 'rounds', Math.max(3, Math.round(8 * DIFF[G.diff].loot)), { id: 'lk_r' }); drop('w_change', 4.15, -.6, 'tonic', 1, { id: 'lk_t' }); tell(p, 'A donkey jacket, a flask, and a drain key as long as your arm.', 4); },
+  locker(p) { const F = G.flags; if (F.locker) return; F.locker = 1; if (holder(p, 'lockerkey')) spend(p, 'lockerkey'); sfx('unlock', p); drop('w_change', 4.2, -1.0, 'plug', 1, { id: 'lk_p' }); drop('w_change', 4.15, -1.45, 'rounds', Math.max(3, Math.round(8 * DF().loot)), { id: 'lk_r' }); drop('w_change', 4.15, -.6, 'tonic', 1, { id: 'lk_t' }); tell(p, 'A donkey jacket, a flask, and a drain key as long as your arm.', 4); },
   clinic(p) {
-    const F = G.flags, D = DIFF[G.diff]; if (F.clinic) return; F.clinic = 1; if (holder(p, 'clinickey')) spend(p, 'clinickey'); mark('clinic'); sfx('unlock', p); const s = drop('w_gall', 5.1, -1.2, 'serum', 1, { id: 'cl_s' }); if (s) s.t = -9999; drop('w_gall', 5.15, -1.75, D.set < 2 ? 'tin' : 'clean', 1, { id: 'cl_t' }); if (D.set < 3) drop('w_gall', 4.8, -1.5, 'quinine', 1, { id: 'cl_q' }); drop('w_gall', 5.0, -2.05, 'salve', 1, { id: 'cl_v' }); drop('w_gall', 4.75, -1.95, 'evbook', 1, { id: 'cl_b' });
+    const F = G.flags, D = DF(); if (F.clinic) return; F.clinic = 1; if (holder(p, 'clinickey')) spend(p, 'clinickey'); mark('clinic'); sfx('unlock', p); const s = drop('w_gall', 5.1, -1.2, 'serum', 1, { id: 'cl_s' }); if (s) s.t = -9999; drop('w_gall', 5.15, -1.75, D.set < 2 ? 'tin' : 'clean', 1, { id: 'cl_t' }); if (D.set < 3) drop('w_gall', 4.8, -1.5, 'quinine', 1, { id: 'cl_q' }); drop('w_gall', 5.0, -2.05, 'salve', 1, { id: 'cl_v' }); drop('w_gall', 4.75, -1.95, 'evbook', 1, { id: 'cl_b' });
     tell(p, 'One dose, on its own, in the middle of an empty shelf.', 4); after(1.6, 'radioB');
   },
   plug(p) { const F = G.flags; if (F.keyed || !spend(p, 'plug')) return; F.keyed = 1; sfx('unlock', p, 1.4); quiet(45); tell(p, 'It seats. It wants all your weight, and it wants it the whole time.', 4); after(.05, 'post', p.i, 'drain'); },

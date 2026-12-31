@@ -50,7 +50,10 @@
 </div>
 <div id="touchT"><button class="tb" data-t="pause">Pause</button><button class="tb" data-t="bag">Bag</button><button class="tb" data-t="call">Call</button><button class="tb" data-t="heal">Heal</button><button class="tb" data-t="lamp">Lamp</button></div>
 
+<section class="screen black" id="s-boot"><p class="type">Putting the lights on</p></section>
+
 <section class="screen" id="s-title" hidden>
+  <div class="shr corner"><claude-people></claude-people><claude-comment></claude-comment><claude-share></claude-share></div>
   <div class="tl"><h1>The Long<br>Shift</h1><p class="lead">Halloway, November 1999. Eight people were still at work.</p></div>
   <nav class="rows">
     <button id="b-cont" class="pri" hidden><i>In</i>Go back to your last doorway</button>
@@ -83,6 +86,14 @@
       <label class="ck" id="end-l"><input type="checkbox" id="o-endless"><span>Nothing runs out</span></label>
     </div>
     <div data-p="join" hidden>
+      <div id="hall" hidden>
+        <p class="small">Up to four people can work the same night from this page. Share it with the ones you want. Whoever opens the night runs it, and has to keep this page in front.</p>
+        <h4>Open nights</h4>
+        <div id="hall-l"></div>
+        <p id="hall-n" class="small"></p>
+        <div class="two"><button id="h-open"></button><div class="shr"><claude-share></claude-share></div></div>
+      </div>
+      <div id="codes">
       <p class="small">Up to four people can work the same night, each on their own machine. There is no server: you swap two codes by message.</p>
       <h4>Invite someone</h4>
       <div class="two"><button id="n-host">1. Make an invitation</button><textarea id="n-out" readonly rows="2" aria-label="Your invitation"></textarea></div>
@@ -91,6 +102,7 @@
       <div class="two"><textarea id="n-jin" rows="2" placeholder="Paste their invitation" aria-label="Their invitation"></textarea><button id="n-join">1. Make a reply</button></div>
       <textarea id="n-jout" readonly rows="2" aria-label="Your reply"></textarea>
       <label class="ck"><input type="checkbox" id="o-stun"><span>We are on different networks (asks a public server for your address)</span></label>
+      </div>
       <p id="net-m" class="small" role="status"></p>
     </div>
     <p id="net-s" class="small red"></p>

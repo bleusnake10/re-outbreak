@@ -69,6 +69,25 @@ Patterns, not content. These are what the three nights here are built from.
 * **People.** They can be treated, sent to a post, or leaned on somebody's shoulder and walked out. When you talk to one the camera goes in close, with the night still going on behind you.
 * **What carries over.** Evidence and people saved on one night change what can be said on the last one.
 
+## Playing together (`src/70-net.js`, `src/71-hall.js`)
+
+One machine runs the night and the others show it. Eighteen times a second over a direct line, and ten to fifteen through a page's
+room, the host sends each visitor a picture of the rooms they can see and what has changed since the last one. A visitor sends back
+only what their hands are doing.
+
+- **Your own feet do not wait for the host.** Every change of the stick has a number and a time, and every picture says how much of
+  that walking it already contains. The rest is laid on top, so a key answers in 1 to 23 thousandths of a second whatever the line is
+  like, and you end up within 5 cm of where the host has you.
+- **Two ways to reach each other.** Directly between two browsers, by swapping two codes; or through the room that claude.ai lends to
+  a page several people have open. The page shows who has a night open, and one button joins it.
+- **A room is not a telephone line.** It takes notes of up to 4 KB, about forty a second from one page, and may lose any of them.
+  So the host numbers its notes, each note carries the one before it when both fit, and it repeats whatever nobody has said they
+  read. What a visitor has to say stays in their own corner of the room, where nothing is lost, until the host has read it.
+- **People drop out.** Somebody whose line goes stands still and is waited for, nine seconds, then the computer walks on for them.
+  Closing the page says goodbye, so nobody waits for that.
+- **It is not a guess that both see the same night.** `test/coop.mjs` keeps every picture the host sent and compares the two worlds
+  at the same moment, with no tolerance.
+
 ## The picture on the screen (`src/48-film.js`, `tools/film.mjs`)
 
 The film is a rule of the first night (while it runs, they sit still), so it has to be a film. *The Lantern Keeper*, its
@@ -77,6 +96,19 @@ filmed by its own renderer in grey: 222 frames on two sheets, about 575 KB. The 
 weave, dust and scratches, and throws as much light into the hall as the shot has in it. What is up there is what the
 story says is up there: the can you threaded, the dots before a changeover, the white and then the brown when a loop
 burns through.
+
+## Blood, water and crowds (`src/60-rules.js` `Fx`, `src/68-water.js`, `src/28-human.js`)
+
+* **What is spilt belongs to the floor.** Blood, wax and soot are patches of the floor's own surface with an edge of their own, so
+  a lamp shines in fresh blood and a dark room keeps it dark. Blood dries over two and a half minutes, and it follows a slope.
+* **What flies is lit where it is.** Drops are solid and stretched along their flight, splinters tumble, sparks draw a line, and all
+  but the sparks take the light of the place they are in.
+* **Water comes from somewhere.** The pool fills from an iron mouth in the deep end and goes down with a swirl over the drain; the
+  boiler room floods from the river main, once somebody has opened it.
+* **No twins.** The common creatures share eleven bodies, so each wears its clothes in a dye and a hair shade picked by its number.
+  The further a dye strays from the original, the greyer it gets. Uniforms only fade.
+* **A blow lifts a creature's own light a little** and lets it go. It used to turn the whole figure white, which in a dark room looked
+  like a hole in the picture.
 
 ## The story
 
@@ -127,14 +159,16 @@ Interrupted work keeps most of its progress. The Chandler is wide: when he has j
 | The dark hall | The breaker was pulled and left on the level below, so that no fool could start anything. Fetching it means the cable gallery, in the dark. | The same |
 | Number one | One person on the governor wheel in the hall, one at the needle in the control room, and a brass tube between them. Within a hair of three hundred turns, then throw the switch at the top of the dial. Miss, and something downstairs turns over. | She holds her speed for a while: set the wheel, climb, look, go back. Ines can read it off the stripes on the shaft |
 | The crew safe | The number is whatever the broken level gauge upstairs stuck at. One reads it down the tube, one dials. | Read it, remember it, take the stairs |
-| Bulkhead three | A steel door that stays up while somebody leans on the bar. The red key is on the far side, round the neck of a man called Pollard. | Wedge the bar, for as long as the wedge lasts. A hatch on the far side is the other way out, for whoever has the winch handle |
+| Bulkhead three | A steel door that stays up while somebody leans on the bar. The red key is on the far side, round the neck of a man called Pollard. | Wedge the bar, for as long as the wedge lasts. A hatch on the far side is the other way out, for whoever has the winch handle. Shut in with nobody to call: wait until the water is under the door as well as against it, and lift |
 | Mother Tallow | She has settled over turbine two. The crane driver faces the wall, so somebody else has to stand where they can see her and shout near, middle or far. She leans at whoever is closest. | You know which side you were standing on when you left |
 | The telephone | One person turns the handle, one talks. Dr. Vane gives three reasons it cannot be helped. Three things found on three different nights answer them. | Crank, then talk fast; or wire a battery to it |
 | Two keys | Both stands, across the room from each other, turned to the same word within eight seconds. FULL drowns the low town. QUARTER needs the telephone call first. | Turn one and run |
 | The crest | FULL: get off before the wall goes. Somebody can stay on the siren instead. QUARTER: three motors that jam, each cranked free by hand with the lake climbing over the rail. | Fewer jams and a little longer |
 
 The switchboard gives everything back at once when number one comes into step: lights, shutter, crest door, crane, siren,
-telephone. It also wakes her. What you may say on the telephone depends on what you found and whom you got out on the
+telephone. It also wakes her. Moving Pollard lets go what was behind the wall, and from then on the drain fills on his side of the
+door. If somebody is down in there, a partner raises it, jams the bar with whatever they have (a belt, if nothing else) and goes in
+after them. What you may say on the telephone depends on what you found and whom you got out on the
 first two nights, so the ending where nobody drowns is earned over the whole run.
 
 ## How it was mixed
@@ -160,12 +194,25 @@ rings by its size, and carpet and curtains take half of that away. Every so ofte
 ## How it was balanced
 
 By computer-played games, not by people. The test player follows the plan for the night, with the same partner code the
-game uses; at "human pace" it also stops for 14 to 40 seconds after every step, the way somebody reading and looking
-round would. Wins out of 12, parties of two to four:
+game uses, and stops for 14 to 40 seconds after every step, the way somebody reading and looking round would. It gives up when
+one step has taken it more than five minutes. Games won, out of games played:
 
-| Night two | gentle | normal | hard | grim |
-|---|---|---|---|---|
-| No hesitation | 12 | 11 | 10 | 10 |
-| Human pace | 12 | 10 | 10 | 5 |
+| | party | gentle | normal | hard | grim |
+|---|---|---|---|---|---|
+| Night one, Last Reel | two to four people | 12 of 12 | 10 of 12 | 8 of 12 | 2 of 12 |
+| | two people | 12 of 12 | 9 of 12 | 5 of 12 | 2 of 12 |
+| | alone | 6 of 8 | 3 of 8 | 2 of 8 | 0 of 8 |
+| Night two, Hot Water | two to four people | 12 of 12 | 12 of 12 | 11 of 12 | 9 of 12 |
+| | two people | 12 of 12 | 12 of 12 | 12 of 12 | 10 of 12 |
+| | alone | 8 of 8 | 8 of 8 | 5 of 8 | 4 of 8 |
+| Night three, High Water | two to four people | 12 of 12 | 12 of 12 | 11 of 12 | 5 of 12 |
+| | two people | 12 of 12 | 12 of 12 | 12 of 12 | 4 of 12 |
+| | alone | 8 of 8 | 12 of 24 | 11 of 24 | 2 of 8 |
 
-One person alone, 8 games: gentle 7, normal 7, hard 2, grim 0.
+- A night takes the test player 9 to 16 minutes. Somebody who does not know the way will need longer.
+- "Two to four people" is two parties of three, one of four and one of two, three games each. With 8 to 24 games a cell, a difference
+  of one or two is chance.
+- Two games of night one alone (one gentle, one normal) were given up on, nearly dead in the fight on the roof. They count as not won.
+- Night one is the hardest because it is where you have least: the Usher is a chase on an open roof, and alone there is nobody to
+  draw him off while you pull the pins.
+- What this cannot tell: whether it is frightening, whether a clue is clear, or how it feels in the hands. No person has played it through.

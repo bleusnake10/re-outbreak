@@ -39,7 +39,7 @@ const Post = {
     const f = nearestFoe(a, P.brave || 1.7, f => !['down', 'seat', 'slump'].includes(f.st) && !f.sleep); if (f) { say(a, PSAY[a.id][1], 1); return this.leave(a); }
     if (G.foes.some(f => f.room === a.room && FOE[f.ty].boss && f.ty !== 'mother' && f.tg === a && !['down', 'dead', 'away'].includes(f.st) && dist2(f, a) < 3.3)) { say(a, PSAY[a.id][1], 1); return this.leave(a); }
     /* somebody is down and nobody else is going to them */
-    const dn = a.t > 1 && G.party.find(b => b !== a && b.st === 'down' && b.t > 1.2 && routeLen(a.room, b.room) < (G.party.some(c => c !== a && able(c)) ? 4 : 7)); if (dn && !G.party.some(b => b !== a && b !== dn && able(b) && b.st !== 'man' && b.hp > b.mhp * .2 && routeLen(b.room, dn.room) < 3)) { say(a, PSAY[a.id][1], 1); a.fetch = dn.i; return this.leave(a); }
+    const dn = a.t > 1 && G.party.find(b => b !== a && b.st === 'down' && b.t > 1.2 && routeLen(a.room, b.room) < (G.party.some(c => c !== a && able(c)) ? 4 : 7)); if (dn && !G.party.some(b => b !== a && b !== dn && able(b) && b.st !== 'man' && b.hp > b.mhp * .2 && routeLen(b.room, dn.room) < 3)) { const w = P.thru ? P.thru(dn) : 0; if (w === 1) return; if (w) { a.fetch = dn.i; return this.wedge(a, a.stn, JAM(a, P.wedge)); } say(a, PSAY[a.id][1], 1); a.fetch = dn.i; return this.leave(a); }
     if (!a.duty && P.want && !P.want(G.flags, G.v, a)) return this.leave(a); if (P.ai) P.ai(a, dt);
   },
   /* what is on offer here */

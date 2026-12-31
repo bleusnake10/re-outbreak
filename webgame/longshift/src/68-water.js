@@ -396,15 +396,20 @@ Object.assign(Dyn, {
     const V = G.v, F = G.flags, fd = this_.fd || 0; if (F.fire && fd > .15) for (const [x] of FIREBOX) for (let i = 0; i < 20; i++) { const t = (time * 1.25 + h(i)) % 1; put(x + (h(i + 7) - .5) * .7, .86 + t * .42 * fd, -1.45 + t * .16, .12 * (1 - t) + .03, [3.4, 1.35, .32], .55 * (1 - t) * fd, i, 0, 0, 0); }
     for (const i of [0, 1]) { const k = Post.held('v' + (i + 1)) ? .5 + clamp(V.psi / 100, 0, 1) : F.steam ? .7 : 0; if (k) puff(put, time, 18, k * .8, (t, q, a, o) => put(VPOST[i][0] + (i ? .2 : -.2) * t + a * .1, 1.2 + t * .9, VPOST[i][1] + a * .2, .05 + t * .34, [.55, .53, .48], o, q, 0, 0, 2)); }
     if (V.blowT > G.t) puff(put, time, 120, 1.3, (t, i, a, o) => put(.5 + a * (1 + t * 4), 3.2 + t * .9 - t * t * 1.4, -1.7 + t * 2.6 * h(i + 4), .2 + t * 1.1, [.7, .68, .6], o, i + time, 0, 0, 2));
-    if (F.main && V.flood < .42) puff(put, time, 60, 1.2, (t, i, a, o) => put(-5.0 + t * 1.9, Math.max(V.flood, .5 - t * 1.6), 1.3 + a * (.2 + t), .05 + t * .22, [.55, .62, .60], o, i, 0, 0, 2));
+    if (F.main && V.flood < .42) puff(put, time, 22, .5, (t, i, a, o) => put(-4.05 + a * (.4 + t * .5), Math.max(.03, V.flood) + .03 + t * .40, 1.3 + (h(i + 5) - .5) * (.4 + t * .6), .05 + t * .24, [.30, .34, .33], o, i, 0, 0, 2));
   };
   ROOMS.w_pool.scr = (put, sc, time) => {
-    const V = G.v, F = G.flags, y = poolLevel(V); if (F.keyed && !F.plugged && V.fill > 0) { const on = Post.held('drain'); if (on) { puff(put, time, 46, .42, (t, i, a, o) => put(7.15 - t * 1.7, y + .35 * (1 - t) * (1 - t) + .05, -2.0 + a * (.3 + t * 1.5), .10 + t * .34, [.20, .24, .22], o, i, 0, 0, 2)); for (let i = 0; i < 22; i++) { const t = (time * .22 + h(i)) % 1; put(6.6 - t * 2.6, y + .012, -2.0 + (h(i + 5) - .5) * (.6 + t * 2.4), .05 + t * .16, [.20, .24, .22], .07 * Math.sin(t * PI), i, 0, 0, 4); } } else for (let i = 0; i < 26; i++) { const t = (time * .5 + h(i)) % 1, a = t * 9 + i * 1.7, q = .7 * (1 - t); put(6.5 + Math.cos(a) * q, y + .012, .2 + Math.sin(a) * q, .04, [.42, .48, .44], .30 * t, a, 0, 0, 4); } }
+    const V = G.v, F = G.flags, y = poolLevel(V); if (F.keyed && !F.plugged && V.fill > 0 && Post.held('drain')) puff(put, time, 18, .30, (t, i, a, o) => put((this_.land || 6) + a * (.5 + t * .6), y + .04 + t * .34, INLET[2] + (h(i + 5) - .5) * (.5 + t * .7), .05 + t * .24, [.16, .19, .175], o, i, 0, 0, 2));
     if (this_.sc > .5 && V.st > 0) puff(put, time, 34, .8, (t, i, a, o) => put(10.86 + a * .1 - t * .3, 2.66 + t * .5, 3.05 + a * (.2 + t), .05 + t * .32, [.62, .6, .54], o, i, 0, 0, 2));
   };
 }
 /* a tool jammed where a pair of hands used to be */
 const jam_ = (add, id, M, B) => { const w = Post.wedged(id); if (w) add(jamMesh(w), B && w.k === 'belt' ? B : M); };
+/* water out of an opening at x, y0, z, turned by ry, s strong, and the place where it lands on more water at y1. Gives back how far out that is */
+const pour_ = (sc, x, y0, z, ry, s, y1) => {
+  const t = (.2 + Math.sqrt(.04 + 19.6 * Math.max(0, y0 - y1) / s)) / 9.8, q = 3.5 * t * s, at = (k, up, w) => sc.trans.push({ mesh: Dyn.foam(k), m: M4.trs(x + Math.sin(ry) * q, y1 + up, z + Math.cos(ry) * q, 0, ry + k * 2, 0, w * (.5 + .5 * s)) });
+  if (y0 > y1 - .03) sc.trans.push({ mesh: Dyn.jet(), m: M4.trs(x, y0, z, 0, ry, 0, s) }); at(0, .014, 1.35); at(1, .020, .78); return q;
+};
 SCN.water.draw = (r, sc, add, dt, time) => {
   const F = G.flags, V = G.v, T = this_; if (!V.vent) return; const hang = (x, y0, z, y1, rx = 0) => { const n = Math.max(1, Math.round((y0 - y1) / .030)); add(Dyn.links(n), M4.trs(x, y1 + n * .030 * Math.cos(rx), z + n * .030 * Math.sin(rx), rx)); };
   if (V.cand && V.cand.room === r) { const c = V.cand, k = 1 + Math.sin(time * 9.7) * .05 + Math.sin(time * 23) * .03; add(itemMesh('candle'), M4.trs(c.x, c.y, c.z, 0, .4, 0, 1.3)); add(Dyn.tongue(), M4.trs(c.x + .004, c.y + .216, c.z, Math.sin(time * 3.1) * .05, 0, Math.sin(time * 2.3) * .05, 1.25 * k)); sc.lights.unshift({ x: c.x, y: c.y + .34, z: c.z, r: 4.6, c: [3.0 * k, 1.75 * k, .72 * k] }); }
@@ -418,9 +423,10 @@ SCN.water.draw = (r, sc, add, dt, time) => {
     for (const i of [0, 1]) { const [x, z] = VPOST[i], on = Post.held('v' + (i + 1)), q = 'v' + i; T[q] = damp(T[q] || 0, on || F.steam ? 2.7 : 0, on ? 3.2 : 2.2, dt); const ry = i ? PI / 2 : -PI / 2, B = M4.trs(x, 1.14, z, 0, ry, 0); add(Dyn.vbody(), B); if (i === 0 || F.wheel) add(Dyn.wheel(i ? 0xa98042 : 0x6a2a20, i), M4.mul(B, M4.trs(0, 0, .29, 0, 0, T[q] + (on ? Math.sin(time * 29 + i) * .014 : 0)))); jam_(add, 'v' + (i + 1), M4.mul(B, M4.trs(-.08, .16, .345, PI / 2, 0, 0))); }
     /* the river main */
     const tn = npc('tully'), turning = G.party.some(a => a.st === 'work' && a.done === 'main') || (tn && F.tulStay && !F.main && tn.st === 'man' && tn.room === r); T.mw = (T.mw || 0) + (turning ? dt * 2.3 : 0); { const B = M4.trs(-5.22, 1.03, 1.3, 0, PI / 2, 0); add(Dyn.vbody(), B); add(Dyn.wheel(0x8e1a12, 'main'), M4.mul(B, M4.trs(0, 0, .29, 0, 0, T.mw, 1.35))); }
-    if (F.main) { const y = Math.max(.02, G.mode === 'play' && !Intro.L ? V.flood : .16) + Math.sin(time * 1.1) * .005; add(Dyn.water(11, 8, 'boil', 0x19211e), M4.trs(0, y, 0)); sc.reflY = y; sc.pk += Math.round(y * 8); }
+    if (F.main) { const y = Math.max(.02, G.mode === 'play' && !Intro.L ? V.flood : .16) + Math.sin(time * 1.1) * .005; add(Dyn.water(11, 8, 'boil', 0x19211e), M4.trs(0, y, 0)); sc.reflY = y; sc.pk += Math.round(y * 8); if (V.flood < .42) pour_(sc, -5.12, .70, 1.3, PI / 2, .55, y); }
   }
   if (r === 'w_turk') for (const i of [0, 1]) { const [x, z] = TVALVE[i], k = 't' + i, on = V.vent[i] > G.t ? 1 : 0; T[k] = damp(T[k] || 0, on * 1.6, 5, dt); add(Dyn.wheel(0xa98042, 1), M4.mul(M4.trs(x - .17, 1.0, z, 0, -PI / 2, 0), M4.trs(0, 0, .08, 0, 0, T[k]))); if (on) sc.fog[3] = Math.min(.26, sc.fog[3] + .05); }
+  if ((r === 'w_pool' || r === 'w_gall') && V.fill > 0) { const g = r === 'w_gall', on = F.keyed && !F.plugged && Post.held('drain') ? 1 : 0, k = T.pour = damp(T.pour || 0, on, on ? 1.6 : 2.4, dt); if (k > .04) T.land = INLET[0] - .11 - pour_(sc, INLET[0] - .11, INLET[1] - .02 - (g ? 3.52 : 0), INLET[2] + (g ? 8.51 : 0), -PI / 2, .18 + .64 * k, poolLevel(V) - (g ? 3.52 : 0)); if (F.keyed && !F.plugged && k < .5) sc.trans.push({ mesh: Dyn.gyre(), m: M4.trs(6.45, poolLevel(V) + .016 - (g ? 3.52 : 0), .2 + (g ? 8.51 : 0), 0, -time * 1.7, 0, .95 * (1 - k * 2)) }); }
   if (r === 'w_pool') {
     if (V.fill > 0) { const y = poolLevel(V) + Math.sin(time * .9) * .006; add(Dyn.water(POOL.x1 - POOL.x0, POOL.z * 2, 'pool', 0x1c2a24), M4.trs((POOL.x0 + POOL.x1) / 2, y, 0)); if (V.fill > .25) sc.reflY = y; sc.pk += V.fill * 6 | 0; }
     const it = G.items.find(i => i.id === 'float' && i.room === r); if (it) { it.y = poolLevel(V) + .03 + Math.sin(time * 1.3) * .03; add(Dyn.ring(), M4.trs(it.x, it.y, it.z, Math.sin(time) * .06, time * .1, Math.sin(time * 1.2) * .05)); }

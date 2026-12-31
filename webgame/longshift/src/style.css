@@ -141,6 +141,10 @@ h4{font:600 17px/1.2 var(--ui);color:var(--red);margin:15px 0 5px}
 #scn{display:grid;gap:6px}
 .card #scn button:not(.plain){display:grid;grid-template-columns:64px 1fr;text-align:left;gap:0 12px;padding:10px 12px;align-items:baseline}
 #scn i{font:400 17px var(--type);grid-row:span 2}#scn b{font:400 20px/1.2 var(--type)}#scn span{font-weight:500;font-size:16px;opacity:.8}
+/* the same night on a page other people have open. The three claude- parts draw themselves where the page is shown on that site, and nothing anywhere else */
+#hall-l{display:grid;gap:6px}.card #hall-l button:not(.plain){display:grid;grid-template-columns:78px 1fr;text-align:left;gap:0 12px;padding:9px 12px;align-items:baseline}#hall-l i{font:400 17px var(--type);grid-row:span 2;color:var(--red)}#hall-l b{font:400 19px/1.2 var(--type)}#hall-l span{font-weight:500;font-size:16px;opacity:.85}#hall-l button:disabled i{color:inherit}#hall-n:empty{display:none}#hall .two{margin-top:10px;align-items:center}
+.shr{display:flex;gap:4px;align-items:center;--claude-height:32px;--claude-radius:2px;--claude-font-family:var(--ui);--claude-background:transparent;--claude-color:var(--ink)}
+.corner{position:absolute;top:max(12px,env(safe-area-inset-top));right:max(16px,env(safe-area-inset-right));--claude-color:#d9ccaa}
 .ck{display:flex!important;gap:10px;align-items:center;margin-top:10px;font-size:17px;cursor:pointer}.ck input{width:19px;height:19px;accent-color:var(--red);flex:none}
 textarea{width:100%;background:#efe4c2;border:1.5px solid #6b553499;padding:6px 8px;font:13px/1.25 ui-monospace,Consolas,monospace;resize:none;user-select:text;-webkit-user-select:text;color:var(--ink)}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:6px}

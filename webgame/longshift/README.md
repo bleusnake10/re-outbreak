@@ -18,7 +18,7 @@ What you find and whom you save on the first two nights changes what you can say
 - Four difficulties, with different finds and more of the dead. Fill a night's record and you can play it with nothing running out.
 - Boarding up, holding doors, hiding, improvised and combined weapons that wear out, carrying the hurt, ten things to shout.
 - Several endings a night, a closing line for each survivor and a record that fills up over many plays.
-- Up to four people can share a night, each on their own machine. There is no server: you swap two codes by message.
+- Up to four people can share a night, each on their own machine: from a shared page with one click, or from the file by swapping two codes. There is no game server.
 
 ## Controls
 
@@ -39,9 +39,13 @@ The game saves at every doorway. A shared night is not saved.
 
 ## Playing together
 
-One person presses *Start a night*, *Together*, *Make an invitation* and sends the code. The other pastes it under *Join someone’s night* and sends the reply back. On different networks, tick the box that says so: it asks a public server (Google's STUN) for your address, and some office and phone networks will still refuse. The host's tab has to stay in front; if it goes to the background, everybody's night stops until it comes back.
+Up to four people, each on their own machine. Whoever opens the night runs it for everybody, so that tab has to stay in front: if it goes to the background, everybody's night stops until it comes back. If somebody drops out for good, the computer walks on for them.
 
-If the game is shown inside another site's page, the browser may block connections between machines, controllers and saving. It says so when you try *Together*; open the game's own file in a tab of its own instead.
+**From a page on claude.ai.** Published there as an artifact, the game sees who else has the page open. Press *Start a night*, *Together*, *Open my night*. The others press *Join someone's night* and find it in the list, with one button. Everybody has to be signed in. Joining takes permission to view the page; opening a night takes permission to contribute to it. A new version of the page reloads it for everybody, which ends an open night.
+
+**From the file.** Press *Start a night*, *Together*, *Make an invitation* and send the code. The other pastes it under *Join someone's night* and sends the reply back. On different networks, tick the box that says so: it asks a public server (Google's STUN) for your address, and some office and phone networks will still refuse.
+
+Shown inside any other site's page, the browser may block connections between machines, controllers and saving. The game says so when you try *Together*; open its own file in a tab of its own instead.
 
 ## Working on it
 
@@ -54,8 +58,13 @@ node test/reach.mjs                                  # can everything be got at
 node test/endings.mjs                                # when a night is over, and whether it counts as getting out
 node test/sound.mjs list                             # how loud everything is, and whether that is right
 node test/play.mjs reel normal 1,2,3 ines,dov,ada    # the computer plays whole nights
-node test/coop.mjs reel gentle priya walt june 180   # real pages playing together
+node test/shut.mjs                                   # nobody is trapped behind the flood door for good
+node test/coop.mjs reel gentle priya walt june 180   # real pages playing together, by codes
+ROOM=1 node test/coop.mjs water normal dov ada,tom   # the same from a shared page
+node test/hall.mjs                                   # open nights: finding, joining, refusing, dropping out; how it feels to the visitor; a visitor behind the flood door
 ```
+
+`LS=<file>` runs any of them on another build. `test/room.mjs` stands in for the page's room: it follows the published rules (4 KB a note, forty a second, some lost, some late), and it is a stand-in, not the real thing.
 
 Files in `src/` are joined in name order into one script, so names at the top level have to be unique across all of them:
 
@@ -68,6 +77,7 @@ Files in `src/` are joined in name order into one script, so names at the top le
 | `50` | all sound and music, made in the browser. The levels at the top come from `node test/sound.mjs tune` |
 | `60` to `65` | rules, movement, creatures, partners, two-person jobs, the script engine |
 | `66` to `69` | the three nights |
-| `70` to `80` | playing together, interface, panels, main loop |
+| `70`, `71` | playing together: the shared world, and the page's room as a way to reach each other |
+| `75` to `80` | interface, panels, main loop |
 
 `tools/` makes the people in `assets/` from public-domain MakeHuman data, and shoots the film the cinema shows with the game's own people and sets (`film.mjs`, `film-set.js`). `assets/CREDITS.md` has the names, the licence and the steps. Fonts are Special Elite and Barlow Condensed, with their licences in `fonts/`.

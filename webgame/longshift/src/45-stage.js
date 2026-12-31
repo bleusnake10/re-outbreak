@@ -53,6 +53,7 @@ const Stage = {
   clear(s, x0, z0, x1, z1) { const d = hyp(x1 - x0, z1 - z0), n = Math.ceil(d / .18); for (let i = 1; i < n; i++) { const t = i / n, [a, b] = this.cell(s, lerp(x0, x1, t), lerp(z0, z1, t)); if (s.g[b * s.nw + a]) return false; } return true; },
   /* can a shot at chest height pass? low furniture does not stop it */
   sight(s, x0, z0, x1, z1) {
+    if (s.leaf && (z0 < s.leaf) !== (z1 < s.leaf)) return false;
     const d = hyp(x1 - x0, z1 - z0), n = Math.ceil(d / .15); for (let i = 1; i < n; i++) { const t = i / n, x = lerp(x0, x1, t), z = lerp(z0, z1, t); if (s.round && hyp(x - s.round[0], z - s.round[1]) < s.round[2] - .1) return false; for (const b of s.solids) if (b[4] > 1.35 && !(x1 > b[0] && x1 < b[2] && z1 > b[1] && z1 < b[3]) && x > b[0] && x < b[2] && z > b[1] && z < b[3]) return false; } return true;
   },
   /* breadth-first path; returns world points */
@@ -64,6 +65,8 @@ const Stage = {
     if (prev[en] < 0) return null; const out = []; let c = en; while (c !== st) { out.push([-s.W / 2 + (c % w + .5) * this.CELL, -s.D / 2 + ((c / w | 0) + .5) * this.CELL]); c = prev[c]; } out.push([x1, z1]); return out;
   }
 };
+/* a steel door that comes down across the middle of a room (s.leaf is where it stands): nothing passes it, not a hand, a shot or a blow */
+Stage.apart = (a, b) => { const L = a.room === b.room && Stage.get(a.room).leaf; return !!L && (a.z < L) !== (b.z < L); };
 /* walking distance from a point to everywhere else in the room, in metres; -1 where nobody can go */
 Stage.flood = function (s, x, z) {
   const w = s.nw, h = s.nh, g = s.g, D = new Float32Array(w * h).fill(-1), q = []; let [ax, az] = this.cell(s, x, z); for (let r = 0; r < 6 && !q.length; r++) for (let j = -r; j <= r && !q.length; j++) for (let i = -r; i <= r; i++) { const X = ax + i, Z = az + j; if (X >= 0 && Z >= 0 && X < w && Z < h && !g[Z * w + X]) { q.push(Z * w + X); D[Z * w + X] = 0; break; } }

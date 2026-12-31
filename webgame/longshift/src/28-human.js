@@ -45,6 +45,8 @@ const DRESS = {
   wick: { skin: 0x5a4a40, hair: 0x100c0a, top: [0x2a2622, .96], legs: [0x1c1a18, .96], shoe: [0x100e0c, .8], s: .99 }
 };
 
+/* nobody in a crowd wears quite what the next one does: turn of hue, brightness, hair. A uniform only fades */
+const DYES = [[0, 1, 1], [2.1, .92, .60], [4.2, 1.08, 1.5], [1.0, .78, 1.2], [5.3, 1.16, .75], [3.3, .88, 1.9], [0, .70, .5]], dyeOf = f => { const k = f.look || ''; if (f.ty !== 'walker' || !k.startsWith('w_')) return null; const i = (f.id * 5 + (f.id >> 3)) % 7, q = DYES[i]; return /patron|evac|volunteer/.test(k) ? q : [k === 'w_robe' && i % 2 ? 3.1 : 0, .78 + .055 * i, q[2]]; };
 const bodyScale = (k, d = 1) => { const c = People.on(k) && DRESS[People.id(k)]; return c && c.s || d; };
 const People = {
   data: {}, topo: {}, tex: {}, wait: {}, HAS: null,

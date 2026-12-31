@@ -220,3 +220,4 @@ textarea{width:100%;background:#efe4c2;border:1.5px solid #6b553499;padding:6px 
 .panelled #right,.panelled #ret{opacity:0}.touch.panelled #touchL,.touch.panelled #touchR,.touch.panelled #touchT{display:none}
 @media (max-width:820px){#panel{right:50%;transform:translateX(50%);bottom:max(12px,env(safe-area-inset-bottom))}.sws{gap:5px}.sw{height:150px}.sw .lv{height:70px}.panelled #left{opacity:0}}
 @media (max-height:560px){#panel{bottom:8px;padding:10px 14px;max-height:96vh;overflow:auto}#panel[data-k=pad] .kg button{height:36px}.kv{padding:9px 0 4px;margin:8px 0;font-size:24px}.po button{padding:5px 10px}.sw{height:128px}.sw .lv{height:52px}.pb{font-size:14px;margin-top:4px}}
+.ldb{width:180px;height:3px;margin:18px auto 0;background:#1b1a17;overflow:hidden}.ldb i{display:block;height:100%;width:0;background:#cfa45a;transition:width .25s}

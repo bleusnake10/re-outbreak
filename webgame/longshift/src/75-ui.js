@@ -49,7 +49,7 @@ const UI = {
   toast(m, t = 3) { if (!m) return; $('toast').textContent = m; $('toast').classList.add('on'); this.toastT = t + m.length * .03; },
   /* the name of the next room, typed on black */
   place(n) { this.pl = n; this.plT = 0; $('place').textContent = ''; },
-  hear(a, s, t) { const c = a.c || {}, far = a.far || (a.room && G && a.room !== G.view && a !== G.me); const e = $('sub'); e.replaceChildren(el('b', a.far ? 'x' : TONE(c), c.short + (far && !a.far ? ', off' : '')), document.createTextNode(s)); e.classList.add('on'); this.subT = (t || 1.6) + s.length * .045; },
+  hear(a, s, t) { if (a.rig) a.talkT = clamp(s.length * .052, .6, 6); const c = a.c || {}, far = a.far || (a.room && G && a.room !== G.view && a !== G.me); const e = $('sub'); e.replaceChildren(el('b', a.far ? 'x' : TONE(c), c.short + (far && !a.far ? ', off' : '')), document.createTextNode(s)); e.classList.add('on'); this.subT = (t || 1.6) + s.length * .045; },
   goal(s) { if (!s) return; $('goal').textContent = s; $('goal').classList.add('on'); this.goalT = 9; },
   stamp(s) { const q = $('stamp'); q.textContent = s; q.classList.remove('go'); void q.offsetWidth; q.classList.add('go'); Snd.play('stamp', .8); },
   away() { this.toast('You are out. Watching the others.', 4); },
@@ -105,7 +105,7 @@ const UI = {
 /* ---------- choosing who works tonight ---------- */
 const Select = {
   id: 'ines', with: ['dov', 'ada'], diff: 'normal', scn: 'reel', endless: 0, guests: [], mode: 0,
-  start(join) { Object.assign(this, Store.get('pick', {})); if (!SCN[this.scn]) this.scn = 'reel'; if (!CAST[this.id]) this.id = 'ines'; this.with = this.with.filter(i => CAST[i]); if (Net.role !== 'guest') this.guests = Net.peers.map(p => p); G = Game.blank('select'); G.scn = 'menu'; G.view = 'x_clock'; Looks.need(IDS); this.jn = join ? 1 : 0; UI.show('select'); this.panel(join ? 'join' : 'who'); this.draw(); Snd.start(); if (Net.role === 'host') for (const p of Net.peers) Net.tx(p, ['home']); this.push(); },
+  start(join) { Object.assign(this, Store.get('pick', {})); if (!SCN[this.scn]) this.scn = 'reel'; if (!CAST[this.id]) this.id = 'ines'; this.with = this.with.filter(i => CAST[i]); if (Net.role !== 'guest') this.guests = Net.peers.map(p => p); G = Game.blank('select'); G.scn = 'menu'; G.view = 'x_clock'; Looks.need(IDS); Game.dark(); this.jn = join ? 1 : 0; UI.show('select'); this.panel(join ? 'join' : 'who'); this.draw(); Snd.start(); if (Net.role === 'host') for (const p of Net.peers) Net.tx(p, ['home']); this.push(); },
   panel(n) { this.pn = n; for (const s of document.querySelectorAll('[data-p]')) s.hidden = s.dataset.p !== n; for (const b of document.querySelectorAll('[data-tab]')) b.classList.toggle('sel', b.dataset.tab === n); },
   party() { const g = Net.peers.map(p => ({ id: p.id || IDS.find(i => i !== this.id && !Net.peers.some(q => q.id === i)), ctl: 'net', p })), used = [this.id, ...g.map(q => q.id)], m = this.with.filter(i => !used.includes(i)).slice(0, 4 - used.length); return [{ id: this.id, ctl: 'me' }, ...g, ...m.map(id => ({ id, ctl: 'ai' }))]; },
   taken(i) { return Net.role === 'guest' ? (this.L && this.L.party.some((q, n) => q === i && n !== this.L.you)) : Net.peers.some(p => p.id === i); },
@@ -122,5 +122,5 @@ const Select = {
   },
   push() { if (Net.role !== 'host') return; const P = this.party(); Net.peers.forEach(p => { Net.tx(p, ['l', { scn: this.scn, diff: this.diff, party: P.map(q => q.id), you: P.findIndex(q => q.p === p) }]); }); },
   joined(p) { p.id = IDS.find(i => i !== this.id && !Net.peers.some(q => q !== p && q.id === i)); Snd.play('stamp'); $('net-m').textContent = 'Connected.'; this.draw(); this.push(); }, guest(p, id) { if (id === this.id || Net.peers.some(q => q !== p && q.id === id)) return this.push(); p.id = id; this.with = this.with.filter(i => i !== id); this.draw(); this.push(); },
-  lobby(L) { this.L = L; this.scn = L.scn; this.diff = L.diff; this.id = L.party[L.you]; if (!G || G.mode !== 'select') { this.jn = 1; const s = this.start; G = Game.blank('select'); G.scn = 'menu'; G.view = 'x_clock'; Looks.need(IDS); } UI.show('select'); this.panel('who'); this.draw(); }
+  lobby(L) { this.L = L; this.scn = L.scn; this.diff = L.diff; this.id = L.party[L.you]; if (!G || G.mode !== 'select') { this.jn = 1; const s = this.start; G = Game.blank('select'); G.scn = 'menu'; G.view = 'x_clock'; Looks.need(IDS); Game.dark(); } UI.show('select'); this.panel('who'); this.draw(); }
 };

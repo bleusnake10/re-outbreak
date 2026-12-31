@@ -55,7 +55,7 @@ function posePerson(a, dt, time) {
   }
   if (a.lean && ['free', 'cross'].includes(a.st)) r.r(J.aL, .16, .2, .78).r(J.fL, -.62, .5).r(J.spine, .10, 0, .07).r(J.neck, 0, 0, -.06);
   if (a.look && a.st === 'free' && !a.aim) { const y = clamp(angDiff(a.yaw, Math.atan2(a.look.x - a.x, a.look.z - a.z)), -1.1, 1.1); r.r(J.neck, 0, y * .4).r(J.head, 0, y * .35); }
-  a.rig.solve(k, dt, a.x, a.y, a.z, a.yaw); grips(a, dt);
+  a.rig.solve(k, dt, a.x, a.y, a.z, a.yaw); if (a.rig.s !== 1 && a.st === 'man' && a.pose !== 'talk') a.rig.level(a.x, a.y, a.z); grips(a, dt); if (a.rig.HB || People.on(a.id)) People.face(a, dt, time, 0);
 }
 /* what each hand is doing, and the left one brought to whatever takes two */
 const EMPTY = new Set(['down', 'gone', 'help', 'held', 'work', 'cross', 'hold', 'hide', 'sit', 'slumped', 'out', 'man', 'lean']), PALM = new Set(['help', 'held', 'hold', 'shove', 'work', 'down', 'duck']), _open = { open: 1 };
@@ -67,6 +67,7 @@ function grips(a, dt) {
     a.rig.reach(H, u); }
   a.inH = k; a.qR = h ? h.q : PALM.has(a.st) ? _open : null; a.qL = q && u > .5 ? q.q : PALM.has(a.st) ? _open : null; a.mz = k && MZ[k] ? M4.pt(W, ...MZ[k]) : null;
 }
+const _claw = { claw: 1 }, _lamp = { w: .019 }, _pole = { w: .0155 };
 function poseFoe(f, dt, time) {
   if (f.ty === 'snuff') { const wind = f.st === 'wind' ? 1 : 0, leap = f.st === 'strike' && f.t < .42 ? Math.sin(f.t / .42 * PI) * .6 : 0, flip = f.st === 'stagger' || f.st === 'dead' || f.st === 'down' ? 1 : 0; f.fl = damp(f.fl || 0, flip, 12, dt); return f.rig.solve(f.x, f.y + leap, f.z, f.yaw, f.st === 'dead' ? 0 : f.ph + (wind ? time * 30 : 0) + time * .6, f.st === 'dead' ? 0 : smooth(0, .6, f.sp) + wind * .4 + .06, f.fl, leap * .5 + wind * .25, 1.15); }
   if (f.ty === 'mother') return;
@@ -75,7 +76,7 @@ function poseFoe(f, dt, time) {
   if (f.ty === 'loper' && f.st !== 'dead' && f.st !== 'down') { /* on all fours, folded wrong */
     const run = smooth(1.2, 3, f.sp), p = f.ph, S1 = Math.sin(p) * amp, C1 = Math.cos(p) * amp, leap = f.st === 'strike' && f.t < .5 ? Math.sin(f.t / .5 * PI) : 0, w = f.st === 'wind' ? 1 : 0, sg = f.st === 'stagger' ? Math.sin(clamp(f.t / f.dur, 0, 1) * PI) : 0; k = 16;
     r.root(0, -.42 - .10 * w + leap * .55 + Math.abs(S1) * .05 * run - sg * .15, 0, 1.12 - leap * .35 + w * .1 - sg * .5, 0, sg * .5).r(J.spine, .12 + .12 * S1 * run).r(J.chest, .1).r(J.neck, -.75).r(J.head, -.5 + .1 * s, 0, .3 * Math.sin(time * 2.3 + id));
-    r.r(J.aL, -1.35 + S1 * .6 - leap * 1.0, 0, .35).r(J.aR, -1.35 - (run > .5 ? -S1 : S1) * .6 - leap * 1.0, 0, -.35).r(J.fL, -.25 - Math.max(0, C1) * .5).r(J.fR, -.25 - Math.max(0, -C1) * .5).r(J.hL, -.7).r(J.hR, -.7).r(J.tL, -1.75 - S1 * .55 + leap * 1.2, 0, .3).r(J.tR, -1.75 + (run > .5 ? -S1 : S1) * .55 + leap * 1.2, 0, -.3).r(J.sL, 1.55 - leap * .8).r(J.sR, 1.55 - leap * .8).r(J.ftL, -.5).r(J.ftR, -.5); return f.rig.solve(k, dt, f.x, f.y, f.z, f.yaw);
+    r.r(J.aL, -1.35 + S1 * .6 - leap * 1.0, 0, .35).r(J.aR, -1.35 - (run > .5 ? -S1 : S1) * .6 - leap * 1.0, 0, -.35).r(J.fL, -.25 - Math.max(0, C1) * .5).r(J.fR, -.25 - Math.max(0, -C1) * .5).r(J.hL, -.7).r(J.hR, -.7).r(J.tL, -1.75 - S1 * .55 + leap * 1.2, 0, .3).r(J.tR, -1.75 + (run > .5 ? -S1 : S1) * .55 + leap * 1.2, 0, -.3).r(J.sL, 1.55 - leap * .8).r(J.sR, 1.55 - leap * .8).r(J.ftL, -.5).r(J.ftR, -.5); People.face(f, dt, time, 1); return f.rig.solve(k, dt, f.x, f.y, f.z, f.yaw);
   }
   if (f.st === 'dead' || f.st === 'down') { k = 9; lie(); if (f.st === 'down') r.r(J.hL, Math.sin(time * 9 + id) * .3).r(J.neck, .06 * Math.sin(time * 11)); }
   else if (f.st === 'seat') { k = 20; r.root(0, -.40, 0, 0).r(J.tL, -1.5, 0, .06).r(J.tR, -1.5, 0, -.06).r(J.sL, 1.4).r(J.sR, 1.4).r(J.spine, -.05).r(J.neck, .12 + (id % 3) * .12, (id % 5 - 2) * .12, (id % 4 - 1.5) * .1).r(J.aL, -.3, 0, .12).r(J.aR, -.3, 0, -.12).r(J.fL, -.7).r(J.fR, -.7); }
@@ -95,5 +96,5 @@ function poseFoe(f, dt, time) {
     if (f.st === 'grab') { k = 14; const e = Math.sin(time * 9 + id) * .1; r.r(J.aL, -.8, -.35).r(J.aR, f.ty === 'usher' ? 0 : -.6, .35).r(J.fL, -.5).r(J.fR, -.5).r(J.spine, .28 + e).r(J.neck, .25 - e * 2, .3); }
     if (f.st === 'stagger' || f.st === 'flee0') { k = 15; const e = f.dur > 3 ? smooth(0, .3, f.t) * smooth(f.dur, f.dur - .4, f.t) : Math.sin(clamp(f.t / f.dur, 0, 1) * PI); if (B) r.r(J.spine, .75 * e, .1 * Math.sin(time * 6)).root(0, -.24 * e).r(J.sL, .5 * e).r(J.sR, .5 * e).r(J.tL, -.35 * e).r(J.tR, -.4 * e).r(J.aL, -.3 * e, 0, .3 * e).r(J.aR, .4 * e).r(J.neck, .3 * e); else r.r(J.spine, -.62 * e, .3 * e).r(J.neck, -.35 * e).r(J.aL, .5 * e, 0, .55 * e).r(J.aR, .4 * e, 0, -.6 * e).r(J.tR, .3 * e).r(J.sL, .4 * e).root(0, -.08 * e); }
   }
-  f.rig.solve(k, dt, f.x, f.y, f.z, f.yaw);
+  f.rig.solve(k, dt, f.x, f.y, f.z, f.yaw); People.face(f, dt, time, 1);
 }

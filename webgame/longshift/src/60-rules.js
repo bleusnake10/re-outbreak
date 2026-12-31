@@ -36,7 +36,7 @@ const voice = (who, s, t) => { Net.ev('y', who, s, t || 0); UI.hear({ c: { short
 
 function newPerson(id, ctl, i) {
   const c = CAST[id], k = KIT[id], n = k.own[0] === 'satchel' ? 8 : 4;
-  return { person: 1, id, c, k, ctl, i, x: 0, y: 0, z: 0, yaw: 0, room: '', hp: k.hp, mhp: k.hp, fever: rr(1, 5), st: 'free', t: 0, inv: Array.from({ length: n }, (_, q) => k.inv[q] ? { k: k.inv[q][0], n: k.inv[q][1] } : null), own: { k: k.own[0], n: k.own[1] }, eq: 'own', cool: 0, ifr: 0, hold: 0, bleed: 0, tox: 0, ph: 0, sp: 0, steady: 0, recoil: 0, spT: 0, ownT: 0, crit: 0, lamp: 1, order: 'follow', trust: 50, think: rr(0, .4), saidT: {}, sc: { kills: 0, helped: 0, shared: 0, downs: 0, taken: 0, found: 0 }, I: { mx: 0, mz: 0, run: 0, aim: 0 }, rig: new Rig(1) };
+  return { person: 1, id, c, k, ctl, i, x: 0, y: 0, z: 0, yaw: 0, room: '', hp: k.hp, mhp: k.hp, fever: rr(1, 5), st: 'free', t: 0, inv: Array.from({ length: n }, (_, q) => k.inv[q] ? { k: k.inv[q][0], n: k.inv[q][1] } : null), own: { k: k.own[0], n: k.own[1] }, eq: 'own', cool: 0, ifr: 0, hold: 0, bleed: 0, tox: 0, ph: 0, sp: 0, steady: 0, recoil: 0, spT: 0, ownT: 0, crit: 0, lamp: 1, order: 'follow', trust: 50, think: rr(0, .4), saidT: {}, sc: { kills: 0, helped: 0, shared: 0, downs: 0, taken: 0, found: 0 }, I: { mx: 0, mz: 0, run: 0, aim: 0 }, rig: new Rig(bodyScale(id)) };
 }
 const FOE = {
   walker: { hp: 95, r: .29, reach: 1.02, dmg: 12, fv: 4, n: 'walker' }, loper: { hp: 72, r: .34, reach: 2.6, dmg: 15, fv: 3, n: 'loper' }, wick: { hp: 125, r: .32, reach: 1.15, dmg: 15, fv: 1.5, n: 'wick' }, snuff: { hp: 20, r: .22, reach: 1.9, dmg: 5, fv: 2.5, n: 'snuff' },
@@ -45,7 +45,7 @@ const FOE = {
 let foeId = 1;
 function newFoe(ty, room, x, z, o = {}) {
   const d = FOE[ty], D = DIFF[G.diff], f = Object.assign({ foe: 1, ty, id: foeId++, room, x, y: 0, z, yaw: rnd() * TAU, hp: d.hp * (d.boss ? D.boss * (.55 + .45 * G.party.length / 3) : D.foe * rr(.8, 1.2)), st: 'idle', t: 0, ph: rnd() * 9, sp: 0, v: 0, pace: rr(.55, 1.0) * (D.more > 1 ? 1.12 : 1), rises: 0, think: rnd(), cool: 0, hurtT: 0, kx: 0, kz: 0, poise: 0, moan: rr(1, 8), alert: 0, crawl: 0, burn: 0 }, o);
-  f.mhp = f.hp; if (ty === 'walker' && !f.look) f.look = 'w_' + pick(SCN[G.scn].crowd); f.rig = ty === 'snuff' ? new SnuffRig() : new Rig(d.sc || 1); G.foes.push(f); return f;
+  f.mhp = f.hp; if (ty === 'walker' && !f.look) f.look = 'w_' + pick(SCN[G.scn].crowd); f.rig = ty === 'snuff' ? new GloryRig() : new Rig(d.sc || bodyScale(f.look || ty) * (.98 + (f.id * 37 % 7) * .007)); G.foes.push(f); return f;
 }
 const drop = (room, x, z, k, n = 1, o) => { const it = Object.assign({ room, x, y: 0, z, k, n, ry: rnd() * TAU, id: 'i' + (foeId++), t: 0 }, o); const s = Stage.get(room); if (!it.y) it.y = Stage.ht(s, x, z); G.items.push(it); return it; };
 /* named callbacks on game time: these survive a save */

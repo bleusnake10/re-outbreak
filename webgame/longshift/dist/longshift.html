@@ -3420,6 +3420,10 @@ function stepShots(dt) {
 /* fewer hands, lighter blows */
 /* how many more of them there are: by difficulty, and by how many of you there are to meet them */
 const mob = () => { const m = DIFF[G.diff].more, n = G.party.length; return Math.max(0, m + (n < 2 ? -2 : n < 3 ? -1 : m > 1 ? SCN[G.scn].up || 0 : 0)); };
+/* one number for the night, or one for each of the four settings */
+const byD = v => Array.isArray(v) ? v[DIFF[G.diff].set] : v === undefined ? 1 : v;
+/* on your own there is nobody to do the other half of it. The fever gives you a little longer */
+const ALONE_ = [1, .74, .94, 1, 1];
 const HANDS_ = [1, .52, .64, 1, 1.06];
 function hurtPerson(a, dmg, fv, from, o = {}) {
   if (!alive(a) || (a.ifr > 0 && !o.force && !o.burn) || G.god) return false; const D = DIFF[G.diff]; if (a.st === 'hide') Act.set(a, 'free'); const cut = (a.ctl === 'ai' ? .7 : 1) * HANDS_[Math.min(4, G.party.length)]; a.fever = Math.min(100, a.fever + (a.hold > 0 ? fv * .3 : fv) * D.fev * (a.ctl === 'ai' ? .6 : 1)); a.show = 5; if (a.st === 'down') return true; const K_ = SCN[G.scn].dmg || 1; a.hp -= dmg * D.dmg * (K_.length ? K_[D.set] : K_) * cut; a.sc.taken += dmg; if (a === G.me) { G.hurt = 1; if (Opt.vib && navigator.vibrate) try { navigator.vibrate(40); } catch (e) { } } else if (a.ctl === 'net') Net.ev('h', a.i, dmg);
@@ -3437,7 +3441,7 @@ function turnPerson(a) {
 function stepPerson(a, I, dt) {
   const S_ = Stage.get(a.room), D = DIFF[G.diff]; a.I = I; a.t += dt; for (const k of ['cool', 'ifr', 'ownT', 'spT', 'hold', 'crit', 'unseen', 'bleed', 'tox', 'show']) a[k] = Math.max(0, (a[k] || 0) - dt); a.recoil = Math.max(0, a.recoil - dt * 6); if (!alive(a)) return;
   const wax = G.zones.some(z => z.k === 'wax' && z.room === a.room && hyp(z.x - a.x, z.z - a.z) < z.r), wade = (ROOMS[a.room].flood && G.v.flood > .1) || (a.room === 'w_pool' && G.v.fill > .2 && a.y < -.2) ? 1 : 0;
-  if (a.hold <= 0 && !G.calm) a.fever += dt / 60 * a.k.fev * D.fev * (SCN[G.scn].fev || 1) * (a.st === 'down' ? 7 : 1) * (a.bleed ? 1.3 : 1) * (a.ctl === 'ai' ? .72 : 1); if (a.fever >= 100) { a.fever = 100; return turnPerson(a); } if (a.tox) a.hp = Math.max(1, a.hp - .5 * dt);
+  if (a.hold <= 0 && !G.calm) a.fever += dt / 60 * a.k.fev * D.fev * byD(SCN[G.scn].fev) * ALONE_[Math.min(4, G.party.length)] * (a.st === 'down' ? 7 : 1) * (a.bleed ? 1.3 : 1) * (a.ctl === 'ai' ? .72 : 1); if (a.fever >= 100) { a.fever = 100; return turnPerson(a); } if (a.tox) a.hp = Math.max(1, a.hp - .5 * dt);
   let mv = 0; const ox = a.x, oz = a.z; a.kx = (a.kx || 0) * Math.exp(-8 * dt); a.kz = (a.kz || 0) * Math.exp(-8 * dt); a.x += a.kx * dt; a.z += a.kz * dt; a.aim = 0; const fin = () => { a.st = 'free'; a.t = 0; }, step = (x, z) => { a.x += x * dt; a.z += z * dt; };
   const hurtK = (a.hp < a.mhp * .2 ? .66 : a.hp < a.mhp * .45 ? .85 : 1) * (a.bleed ? .9 : 1) * (wax ? .5 : 1) * (wade ? .72 : 1), fr = o => Math.abs(angDiff(a.yaw, Math.atan2(o.x - a.x, o.z - a.z)));
   if (a.st === 'free') {
@@ -3687,7 +3691,7 @@ const Boss = {
     if (lit && f.st === 'chase' && d > 2 && d < 7) { T.glare = (T.glare || 0) + dt; if (T.glare > 1.5 && able(T) && T.st === 'free') { T.glare = -3; Act.set(T, 'hurt', { dur: .6 }); tell(T, 'The light. You cannot see past it.', 1.8); } }
     if (f.st === 'stagger') { if (f.t > f.dur) { f.st = 'chase'; f.t = 0; } }
     else if (f.st === 'wind') { if (T) f.yaw = turnTo(f.yaw, Math.atan2(T.x - f.x, T.z - f.z), 2.6 * dt); if (f.t > .8) { f.st = 'strike'; f.t = 0; f.did = 0; sfx('swing', f, 1.6); } }
-    else if (f.st === 'strike') { if (f.t < .35) { f.x += Math.sin(f.yaw) * 2.6 * dt; f.z += Math.cos(f.yaw) * 2.6 * dt; } if (f.t > .12 && f.t < .5) for (const a of G.party) if (a.room === f.room && able(a) && a.st !== 'hide' && dist2(a, f) < 1.55 && Math.abs(angDiff(f.yaw, Math.atan2(a.x - f.x, a.z - f.z))) < 1.1) hurtPerson(a, D.dmg, D.fv, f, { bleed: .25 }); if (f.t > 1.15) { f.st = 'chase'; f.t = 0; f.cool = rr(1.5, 2.4) - DIFF[G.diff].more * .3; } }
+    else if (f.st === 'strike') { if (f.t < .35) { f.x += Math.sin(f.yaw) * 2.6 * dt; f.z += Math.cos(f.yaw) * 2.6 * dt; } if (f.t > .12 && f.t < .5) for (const a of G.party) if (!(f.did >> a.i & 1) && a.room === f.room && able(a) && a.st !== 'hide' && dist2(a, f) < 1.55 && Math.abs(angDiff(f.yaw, Math.atan2(a.x - f.x, a.z - f.z))) < 1.1) { f.did |= 1 << a.i; if (a.by) { const w = a.by; release(w); w.st = 'stagger'; w.t = 0; w.dur = .8; a.ifr = 0; } hurtPerson(a, D.dmg, D.fv, f, { bleed: .25 }); } if (f.t > 1.15) { f.st = 'chase'; f.t = 0; f.cool = rr(1.5, 2.4) - DIFF[G.diff].more * .3; } }
     else { f.swp = f.known > 0 ? damp(f.swp || 0, 0, 5, dt) : Math.sin(G.t * .9 + f.id) * .75; if (T && f.known > 0) { f.trail = null; const g = goTo(f, T.x, T.z, dt); if (d < D.reach && f.cool <= 0 && T.st !== 'down') { f.st = 'wind'; f.t = 0; sfx('usher', f, 1); } else if (d > 1.1) { mv = 1.45 * (G.diff === 'grim' ? 1.15 : 1); f.yaw = turnTo(f.yaw, Math.atan2(g.x, g.z), 2.6 * dt); } else if (T.st === 'down' && f.cool <= 0) { nibble(f, T, 6, 1.7); } }
       else if (f.trail && f.trail.room === f.room) { const e = f.trail, g = goTo(f, e.x, e.z, dt); if (g.d > .8) { mv = 1.3; f.yaw = turnTo(f.yaw, Math.atan2(g.x, g.z), 2.6 * dt); f.dw = 1.2; } else atDoor(f, dt, e.id); }
       else { f.roam = (f.roam || 0) - dt; if (f.roam <= 0 && !T) { f.roam = rr(9, 16); const h = huntRoom(f), L = h && LINKS.find(l => l.id === h.id); if (h && !(SCN[G.scn].noBoss || []).includes(doorOf(f.room, L).to)) f.trail = h; } mv = wander(f, dt) ? .9 : 0; } }
@@ -4007,7 +4011,7 @@ const Script = {
   over(dt) {
     const V = G.v, H = G.party.filter(a => a.ctl !== 'ai'), left = H.filter(a => alive(a)), walking = H.some(a => a.fi && G.foes.some(f => f.pc === a.i)), S = SCN[G.scn]; if (S.waits && G.party.some(a => a.saved) && !left.length && !walking && S.waits(G.flags, V)) { V.wait = 0; return; } if (G.party.some(a => a.saved) && !left.length && !walking) { const waiting = G.party.some(a => a.ctl === 'ai' && able(a) && a.room === V.exit && !(V.clock && V.clock.t <= 0)); V.wait = (V.wait || 0) + dt; if (!waiting && V.wait > 1.5 || V.wait > 9) return Game.finish(true); return; } V.wait = 0;
     if (!left.length && !walking) { V.fail = (V.fail || 0) + dt; if (V.fail > 2.5) Game.finish(false, H.some(a => a.left) ? 'left' : 'turned'); return; }
-    const up = G.party.some(a => able(a)), self = left.some(a => a.inv.some(i => i && ITEMS[i.k].hp)); V.fail = !up && !self ? (V.fail || 0) + dt : 0; if (V.fail > 7) Game.finish(false, 'down');
+    const up = G.party.some(a => able(a)), self = left.some(a => a.inv.some(i => i && ITEMS[i.k].hp) || grit(a)); V.fail = !up && !self ? (V.fail || 0) + dt : 0; if (V.fail > 7) Game.finish(false, 'down');
   },
   step(dt) {
     const S = SCN[G.scn], V = G.v; for (const n of G.npcs) n.t += dt; Post.tick(dt); this.direct(dt); if (G.flags.siege) this.siege(dt); if (S.step) S.step(dt, G.flags, V); if (V.clock) { const o = V.clock.t; V.clock.t -= dt; for (const m of [60, 30, 10]) if (o > m && V.clock.t <= m) Script.on('clock', m); if (o > 0 && V.clock.t <= 0) S.zero && S.zero(); } this.over(dt);
@@ -4030,8 +4034,11 @@ const noteText = k => { const b = SCN[G.scn].notes[k].b; return typeof b === 'fu
 const openPad = (p, k) => p === G.me ? UI.pad(k) : p.ctl === 'net' && Net.ev('d', p.i, k);
 
 /* ---------- what is in reach of somebody: worked out by whoever runs the world ---------- */
+/* alone, there is nobody to help you up. So you do it yourself, once or twice in a night */
+const grit = p => G.party.length === 1 && p.st === 'down' && (p.grit || 0) < [2, 2, 1, 0][DIFF[G.diff].set];
+const getUp = p => { if (!grit(p) || p.t < 1.2) return; p.grit = (p.grit || 0) + 1; p.hp = Math.max(p.hp, p.mhp * .42); p.bleed = 0; Act.set(p, 'free'); p.ifr = 2.6; p.unseen = 1.4; for (const f of G.foes) if (f.room === p.room && !f.up && ['chase', 'wind', 'strike', 'grab'].includes(f.st) && dist2(f, p) < 1.9) { if (f.grab) release(f); if (!FOE[f.ty].boss) { f.st = 'stagger'; f.t = 0; f.dur = 1.6; } f.cool = 2.4; } sfx(p.c.fem ? 'hurtf' : 'hurtm', p); tell(p, p.grit > 1 ? 'Again. There will not be another one.' : 'Nobody is coming. You get up.', 4); };
 function promptFor(p) {
-  if (p.st === 'held') return { label: 'Break its grip', spam: 1 }; if (p.st === 'down') return { label: p.inv.some(i => i && ITEMS[i.k].hp) ? 'Use a dressing to get up' : 'Crawl. Somebody has to reach you', info: 1, fn: q => Cmd.heal(q) }; if (p.st === 'hide') return { label: 'Come out', fn: q => Act.set(q, 'free') }; if (p.st === 'hold') return { label: 'Holding. Move to let go', info: 1 }; if (p.st === 'man') return Post.prompt(p); if (p.st !== 'free' || p.aim) return null;
+  if (p.st === 'held') return { label: 'Break its grip', spam: 1 }; if (p.st === 'down') { const h = p.inv.some(i => i && ITEMS[i.k].hp); return !h && grit(p) ? { label: 'Get up. There is nobody else', fn: getUp } : { label: h ? 'Use a dressing to get up' : 'Crawl. Somebody has to reach you', info: 1, fn: q => Cmd.heal(q) }; } if (p.st === 'hide') return { label: 'Come out', fn: q => Act.set(q, 'free') }; if (p.st === 'hold') return { label: 'Holding. Move to let go', info: 1 }; if (p.st === 'man') return Post.prompt(p); if (p.st !== 'free' || p.aim) return null;
   let best = null, bs = 1e9; const add = (x, z, r, w, label, fn, f = 0) => { const d = hyp(x - p.x, z - p.z); if (d > r) return; const a = d < .35 ? 0 : Math.abs(angDiff(p.yaw, Math.atan2(x - p.x, z - p.z))), q = d * w + a * .28 - f; if (a < 2.1 && q < bs) { bs = q; best = { label, fn }; } };
   for (const b of G.party) if (b !== p && b.room === p.room && b.st === 'down') add(b.x, b.z, 1.5, .3, `Help ${b.c.short} up`, q => Act.help(q, b), .6);
   for (const i of G.items) if (i.room === p.room && !i.hide) add(i.x, i.z, i.y > .5 ? 1.25 : 1.05, .7, `Take the ${ITEMS[i.k].n.toLowerCase()}${ITEMS[i.k].stack && i.n > 1 ? ` (${i.n})` : ''}`, q => { if (!Bag.room(q, i.k)) { sfx('locked', q, .5); return tell(q, 'Your bag is full. Drop something, use something, or give something away.', 3); } Act.work(q, .34, 'pick', [i.id], { pose: i.y > .5 ? 'use' : 'low' }); }, !Bag.room(p, i.k) ? -1 : ITEMS[i.k].type === 'key' ? .3 : i.t < 0 && i.t > -900 ? -.7 : 0);
@@ -4125,7 +4132,7 @@ function picture(dt) {
 const NOTE_CARD = (V, a) => a ? V.wire.map((w, i) => `${i + 1}   ${w}`).join('\n') : WIRES.map(w => `${w}: ${BRK[V.brk[V.wire.indexOf(w)]].n.toLowerCase()}`).join('\n');
 SCN.reel = {
   n: 'Last Reel', time: '21:40', place: 'The Regent, Carder Street', start: 'r_lobby', at: [[-.4, 2.0, PI], [1.4, 2.5, 2.9], [-1.5, 3.1, -2.9], [.5, 3.3, 3.1]], exit: 'r_alley', d: 'A picture house with its doors shut from the outside.',
-  crowd: ['patronA', 'patronB', 'patronC', 'patronA', 'patronB', 'usher'], fev: 1, dmg: .78, noBoss: ['r_office', 'r_alley', 'r_wash', 'r_booth', 'r_boil'], noSpawn: ['r_lobby', 'r_alley', 'r_booth'], noRoam: ['r_alley', 'r_roof', 'r_boil'],
+  crowd: ['patronA', 'patronB', 'patronC', 'patronA', 'patronB', 'usher'], fev: [1, 1, .9, .82], dmg: [.78, .78, .72, .66], noBoss: ['r_office', 'r_alley', 'r_wash', 'r_booth', 'r_boil'], noSpawn: ['r_lobby', 'r_alley', 'r_booth'], noRoam: ['r_alley', 'r_roof', 'r_boil'],
   intro: [
     { r: 'r_aud', e: [5.6, 4.6, 7.2], e2: [4.2, 4.3, 6.0], t: [-.5, 2.6, -8], f: 46, d: 6.5, fl: { film: 1 }, s: 'Halloway, the twenty-sixth of November, 1999.\nIt has been sleeting since noon.', seats: 1 },
     { r: 'r_aud', e: [-2.2, 2.0, -4.0], e2: [-1.6, 1.9, -3.6], t: [-5.2, 1.3, 1.8], f: 40, d: 6.5, fl: { film: 1 }, s: 'The late show. Thirty-one tickets sold.\nNobody has laughed for twenty minutes.', seats: 1 },

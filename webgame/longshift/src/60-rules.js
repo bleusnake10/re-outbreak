@@ -209,6 +209,10 @@ function stepShots(dt) {
 /* fewer hands, lighter blows */
 /* how many more of them there are: by difficulty, and by how many of you there are to meet them */
 const mob = () => { const m = DIFF[G.diff].more, n = G.party.length; return Math.max(0, m + (n < 2 ? -2 : n < 3 ? -1 : m > 1 ? SCN[G.scn].up || 0 : 0)); };
+/* one number for the night, or one for each of the four settings */
+const byD = v => Array.isArray(v) ? v[DIFF[G.diff].set] : v === undefined ? 1 : v;
+/* on your own there is nobody to do the other half of it. The fever gives you a little longer */
+const ALONE_ = [1, .74, .94, 1, 1];
 const HANDS_ = [1, .52, .64, 1, 1.06];
 function hurtPerson(a, dmg, fv, from, o = {}) {
   if (!alive(a) || (a.ifr > 0 && !o.force && !o.burn) || G.god) return false; const D = DIFF[G.diff]; if (a.st === 'hide') Act.set(a, 'free'); const cut = (a.ctl === 'ai' ? .7 : 1) * HANDS_[Math.min(4, G.party.length)]; a.fever = Math.min(100, a.fever + (a.hold > 0 ? fv * .3 : fv) * D.fev * (a.ctl === 'ai' ? .6 : 1)); a.show = 5; if (a.st === 'down') return true; const K_ = SCN[G.scn].dmg || 1; a.hp -= dmg * D.dmg * (K_.length ? K_[D.set] : K_) * cut; a.sc.taken += dmg; if (a === G.me) { G.hurt = 1; if (Opt.vib && navigator.vibrate) try { navigator.vibrate(40); } catch (e) { } } else if (a.ctl === 'net') Net.ev('h', a.i, dmg);
@@ -226,7 +230,7 @@ function turnPerson(a) {
 function stepPerson(a, I, dt) {
   const S_ = Stage.get(a.room), D = DIFF[G.diff]; a.I = I; a.t += dt; for (const k of ['cool', 'ifr', 'ownT', 'spT', 'hold', 'crit', 'unseen', 'bleed', 'tox', 'show']) a[k] = Math.max(0, (a[k] || 0) - dt); a.recoil = Math.max(0, a.recoil - dt * 6); if (!alive(a)) return;
   const wax = G.zones.some(z => z.k === 'wax' && z.room === a.room && hyp(z.x - a.x, z.z - a.z) < z.r), wade = (ROOMS[a.room].flood && G.v.flood > .1) || (a.room === 'w_pool' && G.v.fill > .2 && a.y < -.2) ? 1 : 0;
-  if (a.hold <= 0 && !G.calm) a.fever += dt / 60 * a.k.fev * D.fev * (SCN[G.scn].fev || 1) * (a.st === 'down' ? 7 : 1) * (a.bleed ? 1.3 : 1) * (a.ctl === 'ai' ? .72 : 1); if (a.fever >= 100) { a.fever = 100; return turnPerson(a); } if (a.tox) a.hp = Math.max(1, a.hp - .5 * dt);
+  if (a.hold <= 0 && !G.calm) a.fever += dt / 60 * a.k.fev * D.fev * byD(SCN[G.scn].fev) * ALONE_[Math.min(4, G.party.length)] * (a.st === 'down' ? 7 : 1) * (a.bleed ? 1.3 : 1) * (a.ctl === 'ai' ? .72 : 1); if (a.fever >= 100) { a.fever = 100; return turnPerson(a); } if (a.tox) a.hp = Math.max(1, a.hp - .5 * dt);
   let mv = 0; const ox = a.x, oz = a.z; a.kx = (a.kx || 0) * Math.exp(-8 * dt); a.kz = (a.kz || 0) * Math.exp(-8 * dt); a.x += a.kx * dt; a.z += a.kz * dt; a.aim = 0; const fin = () => { a.st = 'free'; a.t = 0; }, step = (x, z) => { a.x += x * dt; a.z += z * dt; };
   const hurtK = (a.hp < a.mhp * .2 ? .66 : a.hp < a.mhp * .45 ? .85 : 1) * (a.bleed ? .9 : 1) * (wax ? .5 : 1) * (wade ? .72 : 1), fr = o => Math.abs(angDiff(a.yaw, Math.atan2(o.x - a.x, o.z - a.z)));
   if (a.st === 'free') {

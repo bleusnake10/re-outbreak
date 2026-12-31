@@ -70,7 +70,7 @@ function picture(dt) {
 const NOTE_CARD = (V, a) => a ? V.wire.map((w, i) => `${i + 1}   ${w}`).join('\n') : WIRES.map(w => `${w}: ${BRK[V.brk[V.wire.indexOf(w)]].n.toLowerCase()}`).join('\n');
 SCN.reel = {
   n: 'Last Reel', time: '21:40', place: 'The Regent, Carder Street', start: 'r_lobby', at: [[-.4, 2.0, PI], [1.4, 2.5, 2.9], [-1.5, 3.1, -2.9], [.5, 3.3, 3.1]], exit: 'r_alley', d: 'A picture house with its doors shut from the outside.',
-  crowd: ['patronA', 'patronB', 'patronC', 'patronA', 'patronB', 'usher'], fev: 1, dmg: .78, noBoss: ['r_office', 'r_alley', 'r_wash', 'r_booth', 'r_boil'], noSpawn: ['r_lobby', 'r_alley', 'r_booth'], noRoam: ['r_alley', 'r_roof', 'r_boil'],
+  crowd: ['patronA', 'patronB', 'patronC', 'patronA', 'patronB', 'usher'], fev: [1, 1, .9, .82], dmg: [.78, .78, .72, .66], noBoss: ['r_office', 'r_alley', 'r_wash', 'r_booth', 'r_boil'], noSpawn: ['r_lobby', 'r_alley', 'r_booth'], noRoam: ['r_alley', 'r_roof', 'r_boil'],
   intro: [
     { r: 'r_aud', e: [5.6, 4.6, 7.2], e2: [4.2, 4.3, 6.0], t: [-.5, 2.6, -8], f: 46, d: 6.5, fl: { film: 1 }, s: 'Halloway, the twenty-sixth of November, 1999.\nIt has been sleeting since noon.', seats: 1 },
     { r: 'r_aud', e: [-2.2, 2.0, -4.0], e2: [-1.6, 1.9, -3.6], t: [-5.2, 1.3, 1.8], f: 40, d: 6.5, fl: { film: 1 }, s: 'The late show. Thirty-one tickets sold.\nNobody has laughed for twenty minutes.', seats: 1 },

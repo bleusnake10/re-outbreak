@@ -407,7 +407,7 @@ const jam_ = (add, id, M, B) => { const w = Post.wedged(id); if (w) add(jamMesh(
 SCN.water.draw = (r, sc, add, dt, time) => {
   const F = G.flags, V = G.v, T = this_; if (!V.vent) return; const hang = (x, y0, z, y1, rx = 0) => { const n = Math.max(1, Math.round((y0 - y1) / .030)); add(Dyn.links(n), M4.trs(x, y1 + n * .030 * Math.cos(rx), z + n * .030 * Math.sin(rx), rx)); };
   if (V.cand && V.cand.room === r) { const c = V.cand, k = 1 + Math.sin(time * 9.7) * .05 + Math.sin(time * 23) * .03; add(itemMesh('candle'), M4.trs(c.x, c.y, c.z, 0, .4, 0, 1.3)); add(Dyn.tongue(), M4.trs(c.x + .004, c.y + .216, c.z, Math.sin(time * 3.1) * .05, 0, Math.sin(time * 2.3) * .05, 1.25 * k)); sc.lights.unshift({ x: c.x, y: c.y + .34, z: c.z, r: 4.6, c: [3.0 * k, 1.75 * k, .72 * k] }); }
-  for (const a of G.party) if (a.coal && a.room === r && a.st !== 'work') add(Dyn.lumps(), M4.mul(a.rig.W[J.hR], M4.trs(0, -.12, .06)));
+  for (const a of G.party) if (a.coal && a.room === r && a.st !== 'work' && a.st !== 'man') add(Dyn.lumps(), M4.mul(a.rig.W[J.hR], M4.trs(0, -.12, .06)));
   if (r === 'w_boil') {
     const wet = F.main && V.flood > .14, up = Post.held('chain') ? 1 : 0, fd = T.fd = damp(T.fd || 0, up, up ? 4 : 9, dt), k = wet ? 0 : F.fire ? 2 : 1, br = up && !Post.wedged('chain') ? Math.sin(time * 13) * .006 : 0;
     for (const x of [-1.2, 2.2]) { const y = .73 + fd * .62; add(Dyn.fmouth(k), M4.trs(x, .745, -1.492)); add(Dyn.fdoor(), M4.trs(x, y, -1.476)); hang(x, 2.44, -1.464, y + .632, .11); if (k && fd > .05) sc.lights.unshift({ x, y: 1.0, z: -.95, r: k > 1 ? 4.6 : 3.0, c: (k > 1 ? [3.3, 1.2, .28] : [1.3, .42, .10]).map(v => v * fd * (.86 + .14 * Math.sin(time * 11 + x))) }); }

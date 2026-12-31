@@ -50,11 +50,13 @@ function craneHit(M, s, by) {
   if (M.hp <= 0) return Boss.fall(M, p); M.scream = ok ? 1.6 : .5; Boss.open(M, ok ? 7 : 1.5); sfx('roar', M, ok ? 1.5 : 1); for (const l of M.limbs || []) if (l.st !== 'rest') { l.st = 'back'; l.t = 0; } tellAll(ok ? 'Nine tons, straight down through the crown of her. She splits. Now, while she is open.' : 'It goes past her and into the floor. It winds her, and that is all.', 3.5);
 }
 /* --- bulkhead three: it stays up while somebody is on the bar, and not a second longer --- */
-const LEAF_ = [-.88, BULK - .06, .88, BULK + .30], inPit = a => a.room === 'd_drain' && a.z < BULK + .1, gateUp = () => (G.v.gate || 0) > .72, BAR_ = { room: 'd_drain', x: .6, z: BULK + .2 };
+const LEAF_ = [-.88, BULK - .06, .88, BULK + .30], inPit = a => a.room === 'd_drain' && a.z < BULK + .1, under_ = a => a.room === 'd_drain' && a.z < BULK + .62, gateUp = () => (G.v.gate || 0) > .72, BAR_ = { room: 'd_drain', x: .6, z: BULK + .2 };
 function bulkStep(dt) {
   const F = G.flags, V = G.v, S_ = Stage.get('d_drain'), h = Post.held('lever'), o = V.gate || 0; V.gate = clamp(o + (h ? dt / 2.2 : -dt / .5), 0, 1); if (h && !V.gm && o < 1) { V.gm = 1; sfx('shutter', BAR_, 1.1); } if (!h) V.gm = 0;
   if (!h && o > .12 && V.gate <= .12) { sfx('slam', BAR_, 1.8); Fx.go('quake', 'd_drain', .9); Fx.go('splash', 'd_drain', 0, .2, BULK + .3, [.35, .42, .38], 20); }
   if (V.gate < .72 && !S_.bar) {
+    /* nobody is left standing inside a door: out if they were on the way out */
+    for (const a of G.party) if (a.room === 'd_drain' && alive(a) && Math.abs(a.x) < 1.2 && a.z > BULK - .36 && a.z < BULK + .6) { a.z = a.z > BULK - .12 ? BULK + .6 : BULK - .36; a.path = null; }
     S_.bar = 1; for (let j = 0; j < S_.nh; j++) for (let i = 0; i < S_.nw; i++) { const x = -S_.W / 2 + (i + .5) * .25, z = -S_.D / 2 + (j + .5) * .25; if (Math.abs(x) < 1.0 && z > BULK - .30 && z < BULK + .55) S_.g[j * S_.nw + i] = 1; }
     for (const a of [...G.party, ...G.foes]) if (a.room === 'd_drain') { a.path = null; if (Math.abs(a.x) < 1.0 && a.z > BULK - .34 && a.z < BULK + .58) { a.z = a.z < BULK + .12 ? BULK - .40 : BULK + .62; if (o > .15 && a.ctl && alive(a)) { hurtPerson(a, 8, 0, BAR_, { quiet: 1 }); if (a.ctl !== 'ai') tell(a, 'It comes down on your shoulder. You go the way you were falling.', 3); } } }
   } else if (V.gate >= .72 && S_.bar) { S_.bar = 0; Stage.nav(S_); for (const a of [...G.party, ...G.foes]) if (a.room === 'd_drain') a.path = null; }
@@ -175,7 +177,7 @@ Late.lundMot = () => { const n = npc('lund'); if (!n || G.flags.open3) return; n
 function walkOff(p) { const F = G.flags, n = Lean.of(p); if (n) { p.lean = 0; n.st = 'gone'; F.lundOn = 1; mark('lundoff'); } Script.leave(p); }
 SCN.dam = {
   n: 'High Water', time: '05:10', place: 'Harrow Dam', start: 'd_gate', at: [[1.6, -1.2, 2.6], [-.9, .6, 2.9], [2.4, .2, -2.4], [-.6, -1.4, 1.2]], exit: 'd_crest', d: 'At six the city opens the sluices. Somebody has to be there to turn the keys.',
-  crowd: ['guard', 'fitter', 'soldier', 'fitter', 'evacB', 'guard'], fev: [1, 1, 1.05, 1.05], dmg: [1, 1, 1.05, 1.1], noBoss: [], noSpawn: ['d_gate', 'd_crest', 'd_turb', 'd_drain'], noRoam: ['d_crest', 'd_drain', 'd_turb'],
+  crowd: ['guard', 'fitter', 'soldier', 'fitter', 'evacB', 'guard'], fev: [1, 1.1, 1, 1], dmg: [1, 1.12, 1, 1.05], noBoss: [], noSpawn: ['d_gate', 'd_crest', 'd_turb', 'd_drain'], noRoam: ['d_crest', 'd_drain', 'd_turb'],
   intro: [
     { r: 'd_crest', e: [-9.4, 3.8, 2.3], e2: [-8.4, 3.5, 2.4], t: [6, .8, -1.6], f: 50, d: 4.6, s: 'Harrow Dam holds back nine miles of black water.' },
     { r: 'd_crest', e: [-2.6, 2.9, -2.1], e2: [-3.3, 3.0, -2.4], t: [1.2, -13.5, -44], f: 44, d: 4.6, s: 'Below it is the low town.' },
@@ -246,7 +248,7 @@ SCN.dam = {
       hand(p, k) { const F = G.flags; if (k === 'picks') { Post.leave(p); return Act.work(p, F.mine_priya ? 6 : 13, 'crewsafe', [], { pose: 'low', snd: 'pickl' }); } if (k === G.v.code) { if (G.v.tube && G.v.tube.s === k) mark('read'); Post.leave(p); DONE.crewsafe(p); } else { sfx('locked', p); tell(p, 'The handle does not move.', 1.8); } },
       want: F => !F.safe && humans().some(h => h.room === 'd_ctrl'), ai(a) { const V = G.v, T = V.tube; if (T && a.ansT !== T.t && G.t - T.t > 1.4 && a.t > .8) { a.ansT = T.t; if (T.s === V.code) { mark('read'); Post.leave(a); DONE.crewsafe(a); } else { sfx('locked', a); tube_(a, 'No. It won’t have it. Read it again?', 'u'); } } } },
     /* the bar that holds up bulkhead three */
-    lever: { room: 'd_drain', x: 1.7, z: -1.75, yaw: PI, name: 'The flood door', pose: 'brace', r: 1.1, brave: 1.1, snd: 'clank', wedge: PINCH, get slip() { return G.flags.burst ? 24 : 70; }, label: 'Lean on the flood-door bar', hold: () => gateUp() ? G.party.some(b => inPit(b) && b.stn !== 'lever' && alive(b)) ? 'It is up, and somebody is in there. Do not let go' : 'The door is up. Somebody go through' : 'It is coming up', want: (F, V, a) => G.party.some(b => b !== a && alive(b) && inPit(b)) || !F.burst && humans().some(h => h.room === 'd_drain'), cam: { p: [-.70, 1.62, .55], t: [1.02, 1.18, -2.9], f: 56, r: -3 },
+    lever: { room: 'd_drain', x: 1.7, z: -1.75, yaw: PI, name: 'The flood door', pose: 'brace', r: 1.1, brave: 1.1, snd: 'clank', wedge: PINCH, get slip() { return G.flags.burst ? 24 : 70; }, label: 'Lean on the flood-door bar', hold: () => gateUp() ? G.party.some(b => under_(b) && b.stn !== 'lever' && alive(b)) ? 'It is up, and somebody is in there. Do not let go' : 'The door is up. Somebody go through' : 'It is coming up', want: (F, V, a) => G.party.some(b => b !== a && alive(b) && under_(b)) || !F.burst && humans().some(h => h.room === 'd_drain'), cam: { p: [-.70, 1.62, .55], t: [1.02, 1.18, -2.9], f: 56, r: -3 },
       on(a) { a.barT = 0; }, step(a, dt) { if (gateUp() && G.party.some(b => b !== a && inPit(b))) { a.barT = (a.barT || 0) + dt; if (a.barT > 2) mark('bar'); } } },
     /* the overhead crane */
     crane: { room: 'd_turb', x: -3.5, z: 5.02, yaw: 0, name: 'The crane', panel: 'ask', order: 1, pose: 'gauge', r: 1.1, brave: 1.5, snd: 'switch', ok: F => F.power3 && !F.motherdead, label: 'Take the crane box', cam: { p: [-5.05, 1.95, 5.35], t: [-3.1, 1.32, 4.9], f: 50, r: 2 },
@@ -301,7 +303,7 @@ SCN.dam = {
     put('d_drain', 1.8, 7.3, 'bandage'); put('d_drain', 1.9, .6, 'stanchion', 20); put('d_drain', -1.5, 2.4, 'rounds', am(8)); put('d_drain', 1.5, -6.9, 'lime'); put('d_drain', .2, -8.0, 'serum'); put('d_drain', -1.0, -6.2, 'keyred', 1);
     put('d_crest', 9.6, -1.4, 'tonic'); put('d_crest', 3.4, .3, 'rounds', am(12)); put('d_crest', 1.0, -1.7, 'brick'); put('d_crest', -2.4, 1.2, 'shells', am(5)); put('d_crest', -7.4, -1.8, 'bandage');
     const b = alt([['d_cable', 1.5, 1.6], ['d_cable', -1.3, -6.4], ['d_cable', 1.6, -3.3]]); put(b[0], b[1], b[2], 'breaker', 1); const c = alt([['d_lift', 1.2, -6.9], ['d_ctrl', 5.3, .4], ['d_cable', -1.2, 5.0]]); put(c[0], c[1], c[2], 'coach', 2);
-    W('walker', 'd_lift', -.6, 3.4, { yaw: 0 }); W('walker', 'd_lift', 1.0, -2.0, { yaw: 1 }); if (m) W('walker', 'd_lift', -1.8, -7.0, { st: 'slump', yaw: 1 }); W('walker', 'd_ctrl', 3.6, .2, { yaw: 2.6 }); W('walker', 'd_ctrl', -3.0, -2.0, { st: 'slump', yaw: .5 }); if (m > 1) W('loper', 'd_ctrl', -4.6, 1.2, {}); W('loper', 'd_cable', .4, -4.6, { yaw: 0 }); W('walker', 'd_cable', .6, 3.4, { yaw: PI }); Drip.add('d_cable', .2, .6); if (m > 1) W('walker', 'd_cable', -.6, 6.0, { yaw: PI });
+    W('walker', 'd_lift', -.6, 3.4, { yaw: 0 }); W('walker', 'd_lift', 1.0, -2.0, { yaw: 1 }); if (m) W('walker', 'd_lift', -1.8, -7.0, { st: 'slump', yaw: 1 }); W('walker', 'd_ctrl', 3.6, .2, { yaw: 2.6 }); W('walker', 'd_ctrl', -3.0, -2.0, { st: 'slump', yaw: .5 }); if (m > 1) W('loper', 'd_ctrl', -4.6, 1.2, {}); W('loper', 'd_cable', .4, -4.6, { yaw: 0 }); W('walker', 'd_cable', .6, 3.4, { yaw: PI }); Drip.add('d_cable', .2, .6); if (D.set && G.party.length > 1) for (const R_ of ['d_lift', 'd_crew', 'd_ctrl', 'd_cable'].slice(0, 2 + D.set)) { const [x, z] = spot(R_, 2.6); W('walker', R_, x, z, { yaw: rg() * TAU, pace: .7 + rg() * .3 }); } if (m > 1) W('walker', 'd_cable', -.6, 6.0, { yaw: PI });
     const M = W('mother', 'd_turb', 4.8, -2.6, { yaw: 0, sleep: 1, st: 'idle' }); M.y = 0; W('walker', 'd_turb', 2.8, 2.3, { yaw: 2.4 }); W('walker', 'd_turb', 7.8, 1.2, { yaw: -2.2 }); if (m) W('walker', 'd_turb', -6.2, 3.0, { st: 'slump', yaw: 1 });
     W('walker', 'd_drain', .8, 3.2, { yaw: 0 }); W('walker', 'd_drain', -.4, -5.0, { yaw: 0, look: 'w_fitter' }); Drip.add('d_drain', .8, -1.0); if (m > 1) W('loper', 'd_drain', 1.0, -7.4, {}); W('walker', 'd_crest', 1.6, .8, { yaw: 1.4 }); W('walker', 'd_crest', -4.4, -.8, { yaw: 1.4 }); if (D.set > 0) W('wick', 'd_crest', -8.0, .6, { yaw: 1.5 });
     goal('The lift gate wants a pass. The guard will have one'); after(1.8, 'reelTalk', 0); after(9, 'voice', 'A radio, somewhere', 'All stations. Release at oh six hundred. Release at oh six hundred. God forgive us.', 5);
@@ -396,8 +398,8 @@ SCN.dam = {
       for (const i of J) { free.sort((x, y) => hyp(x.x - GMOT[i], x.z - 1.42) - hyp(y.x - GMOT[i], y.z - 1.42)); if (free.shift() === a) return post('mot' + i, 1); } return null;
     }
     /* bulkhead three: one stays on the bar, and one goes under it */
-    { const kr = G.items.find(i => i.k === 'keyred' && i.room === 'd_drain'), hb = H.some(h => h.stn === 'lever'), shut = G.party.some(b => b !== a && alive(b) && inPit(b));
-      if (inPit(a)) { if (kr && Post.held('lever') && !F.burst && !H.some(inPit)) return fetch(kr); if (gateUp() && (F.burst || !H.some(inPit))) return { room: 'd_drain', x: .2, z: -1.1, r: .5, now: 1 }; }
+    { const kr = G.items.find(i => i.k === 'keyred' && i.room === 'd_drain'), hb = H.some(h => h.stn === 'lever'), shut = G.party.some(b => b !== a && alive(b) && under_(b));
+      if (under_(a)) { if (kr && Post.held('lever') && !F.burst && !H.some(inPit)) return fetch(kr); if (gateUp() && (F.burst || !H.some(inPit))) return { room: 'd_drain', x: .2, z: -1.1, r: .5, now: 1 }; }
       else { if (shut && !Post.held('lever') && routeLen(a.room, 'd_drain') < 3) { const j = post('lever', 1); if (j) return j; } if (kr && hb && nth === 0) return gateUp() ? fetch(kr) : { room: 'd_drain', x: .3, z: -1.7, r: .5 }; if (kr && !hb && nth === 0 && H.some(h => h.room === 'd_drain' && h.z < 1.2 && !inPit(h))) { const j = post('lever'); if (j) return j; } } }
     /* the wheel in the hall, and the needle upstairs */
     if (F.brk && !F.power3) {

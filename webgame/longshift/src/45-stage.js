@@ -40,6 +40,15 @@ const Stage = {
       }
     }
   },
+  /* shoved in behind something, where nobody fits: out again, the short way */
+  unpin(s, o, dt) {
+    if (!o.hop) {
+      o.pin = this.blocked(s, o.x, o.z, .17) ? (o.pin || 0) + dt : 0; if (o.pin < .45) return; const C = this.CELL, [i, j] = this.cell(s, o.x, o.z); let b = null, bd = 9;
+      for (let q = Math.max(0, j - 7); q <= Math.min(s.nh - 1, j + 7); q++) for (let p = Math.max(0, i - 7); p <= Math.min(s.nw - 1, i + 7); p++) { if (s.g[q * s.nw + p]) continue; const x = -s.W / 2 + (p + .5) * C, z = -s.D / 2 + (q + .5) * C, d = hyp(x - o.x, z - o.z); if (d < bd) { bd = d; b = [x, z, 0]; } }
+      o.pin = 0; if (!b) return; o.hop = b;
+    }
+    const h = o.hop, dx = h[0] - o.x, dz = h[1] - o.z, d = hyp(dx, dz), m = Math.min(d, 2 * dt); if (d < .02 || (h[2] += dt) > 1.5) { o.hop = null; return; } o.x += dx / d * m; o.z += dz / d * m;
+  },
   cell(s, x, z) { return [clamp(Math.floor((x + s.W / 2) / this.CELL), 0, s.nw - 1), clamp(Math.floor((z + s.D / 2) / this.CELL), 0, s.nh - 1)]; },
   clear(s, x0, z0, x1, z1) { const d = hyp(x1 - x0, z1 - z0), n = Math.ceil(d / .18); for (let i = 1; i < n; i++) { const t = i / n, [a, b] = this.cell(s, lerp(x0, x1, t), lerp(z0, z1, t)); if (s.g[b * s.nw + a]) return false; } return true; },
   /* can a shot at chest height pass? low furniture does not stop it */

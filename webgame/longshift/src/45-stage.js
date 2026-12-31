@@ -9,9 +9,9 @@ const Stage = {
   },
   /* GPU upload is separate so rules can run without a canvas */
   mesh(id) { const s = this.get(id); if (!s.up && R3.gl) { s.up = 1; s.item = { mesh: R3.mesh(s.kit.o) }; s.back = s.kit.f.n ? { mesh: R3.mesh(s.kit.f), noShadow: 1 } : null; s.glass = s.kit.t.n ? { mesh: R3.mesh(s.kit.t) } : null; s.cones = s.kit.c.n ? { mesh: R3.mesh(s.kit.c), add: 1 } : null; s.kit.o = s.kit.t = s.kit.c = s.kit.f = null; } return s; },
-  leaf(L) { const k = L.style + (L.w || 1.1); if (!(k in this.leaves)) { const b = buildLeaf(L.style, L.w || 1.1, doorH(L)); this.leaves[k] = b && R3.gl ? R3.mesh(b) : null; } return this.leaves[k]; },
+  leaf(L) { const k = L.style + (L.w || 1.1); if (!(k in this.leaves)) { const b = buildLeaf(L.style, (L.w || 1.1) - .06, doorH(L)); this.leaves[k] = b && R3.gl ? R3.mesh(b) : null; } return this.leaves[k]; },
   /* a pair of doors: each half hangs from its own side */
-  half(L) { const k = L.style + (L.w || 1.1) + 'h'; if (!(k in this.leaves)) this.leaves[k] = [0, 1].map(i => R3.gl ? R3.mesh(buildLeaf(L.style, L.w || 1.1, doorH(L), i)) : null); return this.leaves[k]; },
+  half(L) { const k = L.style + (L.w || 1.1) + 'h'; if (!(k in this.leaves)) this.leaves[k] = [0, 1].map(i => R3.gl ? R3.mesh(buildLeaf(L.style, (L.w || 1.1) - .06, doorH(L), i)) : null); return this.leaves[k]; },
   ht(s, x, z) { return s.R.ht ? s.R.ht(x, z) : 0; },
   /* throw away the meshes of a finished scenario */
   drop(keep) { for (const k in this.cache) if (ROOMS[k].scn !== keep) { const s = this.cache[k]; if (s.up) for (const q of ['item', 'glass', 'cones']) if (s[q]) R3.freeMesh(s[q].mesh); delete this.cache[k]; } },
@@ -24,7 +24,7 @@ const Stage = {
   blocked(s, x, z, r) {
     if (Math.abs(x) > s.W / 2 - r || Math.abs(z) > s.D / 2 - r) return true;
     if (s.round && hyp(x - s.round[0], z - s.round[1]) < s.round[2] + r) return true;
-    for (const b of s.solids) { const dx = x - clamp(x, b[0], b[2]), dz = z - clamp(z, b[1], b[3]); if (dx * dx + dz * dz < r * r) return true; } return false;
+    for (const b of s.solids) { if (b[5]) { if (hyp(x - (b[0] + b[2]) / 2, z - (b[1] + b[3]) / 2) < b[5] + r) return true; continue; } const dx = x - clamp(x, b[0], b[2]), dz = z - clamp(z, b[1], b[3]); if (dx * dx + dz * dz < r * r) return true; } return false;
   },
   /* a step too high to take: used with rooms that have levels */
   ledge(s, x0, z0, x1, z1) { return s.R.ht && Math.abs(s.R.ht(x1, z1) - s.R.ht(x0, z0)) > .42; },
@@ -34,6 +34,7 @@ const Stage = {
       o.x = clamp(o.x, -s.W / 2 + r, s.W / 2 - r); o.z = clamp(o.z, -s.D / 2 + r, s.D / 2 - r);
       if (s.round) { const dx = o.x - s.round[0], dz = o.z - s.round[1], d = hyp(dx, dz) || .001, m = s.round[2] + r; if (d < m) { o.x = s.round[0] + dx / d * m; o.z = s.round[1] + dz / d * m; } }
       for (const list of [s.solids, extra || []]) for (const b of list) {
+        if (b[5]) { const X = (b[0] + b[2]) / 2, Z = (b[1] + b[3]) / 2, dx = o.x - X, dz = o.z - Z, d = hyp(dx, dz) || .001, m = b[5] + r; if (d < m) { o.x = X + dx / d * m; o.z = Z + dz / d * m; } continue; }
         const cx = clamp(o.x, b[0], b[2]), cz = clamp(o.z, b[1], b[3]); let dx = o.x - cx, dz = o.z - cz; const d2 = dx * dx + dz * dz; if (d2 >= r * r) continue;
         if (d2 > 1e-8) { const d = Math.sqrt(d2); o.x = cx + dx / d * r; o.z = cz + dz / d * r; }
         else { const e = [o.x - b[0], b[2] - o.x, o.z - b[1], b[3] - o.z], m = e.indexOf(Math.min(...e)); if (m === 0) o.x = b[0] - r; else if (m === 1) o.x = b[2] + r; else if (m === 2) o.z = b[1] - r; else o.z = b[3] + r; }
@@ -54,7 +55,7 @@ const Stage = {
   /* can a shot at chest height pass? low furniture does not stop it */
   sight(s, x0, z0, x1, z1) {
     if (s.leaf && (z0 < s.leaf) !== (z1 < s.leaf)) return false;
-    const d = hyp(x1 - x0, z1 - z0), n = Math.ceil(d / .15); for (let i = 1; i < n; i++) { const t = i / n, x = lerp(x0, x1, t), z = lerp(z0, z1, t); if (s.round && hyp(x - s.round[0], z - s.round[1]) < s.round[2] - .1) return false; for (const b of s.solids) if (b[4] > 1.35 && !(x1 > b[0] && x1 < b[2] && z1 > b[1] && z1 < b[3]) && x > b[0] && x < b[2] && z > b[1] && z < b[3]) return false; } return true;
+    const d = hyp(x1 - x0, z1 - z0), n = Math.ceil(d / .15); for (let i = 1; i < n; i++) { const t = i / n, x = lerp(x0, x1, t), z = lerp(z0, z1, t); if (s.round && hyp(x - s.round[0], z - s.round[1]) < s.round[2] - .1) return false; for (const b of s.solids) if (b[4] > 1.35 && !(x1 > b[0] && x1 < b[2] && z1 > b[1] && z1 < b[3]) && x > b[0] && x < b[2] && z > b[1] && z < b[3] && !(b[5] && hyp(x - (b[0] + b[2]) / 2, z - (b[1] + b[3]) / 2) > b[5])) return false; } return true;
   },
   /* breadth-first path; returns world points */
   path(s, x0, z0, x1, z1, av) {
@@ -74,9 +75,9 @@ Stage.flood = function (s, x, z) {
 };
 const _dirs = [[1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [1, -1], [-1, 1], [-1, -1]];
 const doorSide = (id, p) => { const [W, D] = ROOMS[id].size; return Math.abs(p[0]) >= W / 2 - .01 ? (p[0] < 0 ? 'W' : 'E') : (p[1] < 0 ? 'N' : 'S'); };
-/* every room gets a list of its doors: where they stand and which way is in */
+/* every room gets a list of its doors: where they stand and which way is in. k: what it is from this side of it. s0: how far out you stand to use it */
 const DOORS = {}; for (const id in ROOMS) DOORS[id] = [];
-for (const L of LINKS) for (const [e, f] of [['a', 'b'], ['b', 'a']]) { const p = L[e + 'p'], sd = doorSide(L[e], p), n = { N: [0, 1], S: [0, -1], W: [1, 0], E: [-1, 0] }[sd]; DOORS[L[e]].push({ L, x: p[0], z: p[1], n, side: sd, w: L.w || 1.1, to: L[f], back: L[f + 'p'], ix: p[0] + n[0] * .62, iz: p[1] + n[1] * .62 }); }
+for (const L of LINKS) for (const [e, f] of [['a', 'b'], ['b', 'a']]) { const p = L[e + 'p'], sd = doorSide(L[e], p), n = { N: [0, 1], S: [0, -1], W: [1, 0], E: [-1, 0] }[sd]; const k = endKind(L, e), s0 = k === 'hatch' ? 1.18 : .62; DOORS[L[e]].push({ L, k, s0, x: p[0], z: p[1], n, side: sd, w: L.w || 1.1, to: L[f], back: L[f + 'p'], ix: p[0] + n[0] * s0, iz: p[1] + n[1] * s0 }); }
 const doorOf = (room, L) => DOORS[room].find(d => d.L === L);
 const routeTo = (from, to, open) => { if (from === to) return null; const prev = { [from]: 1 }, q = [from]; while (q.length) { const c = q.shift(); for (const d of DOORS[c]) { if (prev[d.to] || !open(d.L)) continue; prev[d.to] = [c, d]; if (d.to === to) { let k = to; while (prev[k][0] !== from) k = prev[k][0]; return prev[k][1]; } q.push(d.to); } } return null; };
 

@@ -8,8 +8,8 @@ const senses = (f, a) => alive(a) && a.room === f.room && a.st !== 'cross' && !(
 const offSeat = (f, dt) => { if (f.sit && f.t < 1.5) { f.x += Math.sin(f.yaw) * .22 * dt; f.z += Math.cos(f.yaw) * .22 * dt; } };
 function wakeFoe(f) { f.wake = 0; f.sleep = 0; f.sit = f.st === 'seat' ? 1 : 0; f.st = f.st === 'slump' || f.st === 'seat' ? 'rise' : 'chase'; f.t = 0; sfx(f.ty === 'snuff' ? 'skit' : f.ty === 'loper' ? 'hiss' : 'moan', f, 1.5); }
 function stepFoe(f, dt) {
-  if (f.gone) return; const D = FOE[f.ty], S_ = Stage.get(f.room), C = f.ty === 'snuff', LP = f.ty === 'loper'; f.t += dt; f.cool = Math.max(0, f.cool - dt); f.hurtT = Math.max(0, f.hurtT - dt); f.soft = Math.max(0, (f.soft || 0) - dt); f.think -= dt; const ox = f.x, oz = f.z; f.kx *= Math.exp(-7 * dt); f.kz *= Math.exp(-7 * dt); f.x += f.kx * dt; f.z += f.kz * dt; let mv = 0;
-  if (f.up) return Drip.step(f, dt); if (D.boss) return Boss.step(f, dt);
+  if (f.gone) return; if (f.tr && f.tr.th) f.kx = f.kz = 0; const D = FOE[f.ty], S_ = Stage.get(f.room), C = f.ty === 'snuff', LP = f.ty === 'loper'; f.t += dt; f.cool = Math.max(0, f.cool - dt); f.hurtT = Math.max(0, f.hurtT - dt); f.soft = Math.max(0, (f.soft || 0) - dt); f.think -= dt; const ox = f.x, oz = f.z; f.kx *= Math.exp(-7 * dt); f.kz *= Math.exp(-7 * dt); f.x += f.kx * dt; f.z += f.kz * dt; let mv = 0;
+  if (f.up) return Drip.step(f, dt); if (f.tr && Pass.dead(f, dt)) return; if (D.boss) return Boss.step(f, dt);
   if (f.burn > 0) { f.burn -= dt; if (f.st !== 'dead') { f.hp -= 15 * dt; if (f.hp <= 0) killFoe(f, G.party[f.burnBy || 0], true); } }
   if (f.st === 'dead') return; if (f.st === 'down') { if (f.t > f.dur) { f.st = 'rise'; f.t = 0; f.rises++; f.hp = f.mhp * .6; f.pace *= 1.15; if (rnd() < .3) f.crawl = 1; sfx('moan', f, 1.6); } return; } if (f.st === 'rise') { offSeat(f, dt); if (f.t > (f.crawl ? .5 : 1.5)) { f.st = 'chase'; f.t = 0; } return; }
   /* somebody who turned, still at the wheel */
@@ -40,6 +40,7 @@ function stepFoe(f, dt) {
 }
 function moveFoe(f, mv, dt, S_, ox, oz, stride) {
   const D = FOE[f.ty]; if (mv) { f.x += Math.sin(f.yaw) * mv * dt; f.z += Math.cos(f.yaw) * mv * dt; } f.sp = damp(f.sp, mv, 8, dt); f.ph += f.sp * dt * TAU / stride;
+  if (f.tr && f.tr.th) return; /* in a doorway: there is only one way to go */
   /* wedged between the furniture: it breathes in, and it comes through */
   f.slim = Math.max(0, (f.slim || 0) - dt); if (mv > .3) { f.skT = (f.skT || 0) + dt; if (f.skT > .7) { if (f.skP && hyp(f.x - f.skP[0], f.z - f.skP[1]) < mv * .16) f.slim = 1.5; f.skP = [f.x, f.z]; f.skT = 0; } } else { f.skT = 0; f.skP = null; }
   if (!f.hop) Stage.resolve(S_, f, f.slim > 0 ? Math.min(.22, D.r) : D.r, Script.blocks(f.room)); if (!D.boss) Stage.unpin(S_, f, dt); for (const o of G.foes) if (o !== f && o.room === f.room && !o.up && !['dead', 'down'].includes(o.st) && !(o.crawl && f.crawl)) { const m = D.r + FOE[o.ty].r + .05, dx = f.x - o.x, dz = f.z - o.z, q = hyp(dx, dz); if (q < m && q > .001) { f.x += dx / q * (m - q) * (FOE[o.ty].boss ? .9 : D.boss ? .05 : .4); f.z += dz / q * (m - q) * (FOE[o.ty].boss ? .9 : D.boss ? .05 : .4); } }
@@ -51,9 +52,9 @@ function huntRoom(f) { let best = null, bl = 99; for (const a of G.party) { if (
 const routeLen = (a, b) => { let n = 0; while (a !== b && n < 12) { const d = routeTo(a, b, isOpen); if (!d) return 99; a = d.to; n++; } return n; };
 /* at a door: some turn the handle, most lean on it until it goes */
 function atDoor(f, dt, id) {
-  const L = LINKS.find(l => l.id === id), q = doorSt(L), d = doorOf(f.room, L); f.yaw = turnTo(f.yaw, Math.atan2(-d.n[0], -d.n[1]), 4 * dt); const held = G.party.some(a => a.st === 'hold' && a.holdId === id) || !!Post.bars(id); if (q.br || NOLEAF(L)) { f.dw -= dt; if (f.dw <= 0) { f.trail = null; crossDoor(f, d); } return; } f.dw -= dt; f.bk = (f.bk || 0) - dt;
+  const L = LINKS.find(l => l.id === id), q = doorSt(L), d = doorOf(f.room, L); f.yaw = turnTo(f.yaw, Math.atan2(-d.n[0], -d.n[1]), 4 * dt); const held = G.party.some(a => a.st === 'hold' && a.holdId === id) || !!Post.bars(id); if (ROOMS[d.to].calm && !G.flags.siege_all) { f.trail = null; f.st = 'idle'; f.t = 0; f.hunt = 0; return; } const go = () => { if (!Pass.met(f, L)) Pass.begin(f, d); }; if (q.br || NOLEAF(L)) { f.dw -= dt; if (f.dw <= 0) go(); return; } f.dw -= dt; f.bk = (f.bk || 0) - dt;
   if (f.bk <= 0) { f.bk = rr(.7, 1.3); f.st = 'bang'; f.t = 0; const dmg = held ? 2 : FOE[f.ty].boss ? 45 : 11; q.hp -= dmg; const o = doorOf(d.to, L); sfx('bang', { room: d.to, x: o.x, z: o.z }, .8); sfx('bang', f, .5); if (q.bd && q.hp < q.bd * 90) { q.bd = Math.max(0, Math.ceil(q.hp / 90) - 1); sfx('snap', { room: d.to, x: o.x, z: o.z }); } if (q.hp <= 0) { q.br = 1; q.bd = 0; for (const p of [d, o]) { const r = p === d ? f.room : d.to; sfx('smash', { room: r, x: p.x, z: p.z }); Fx.go('bits', r, p.x + p.n[0] * .2, 1.2, p.z + p.n[1] * .2, [.25, .16, .08], 16); } G.party.filter(a => a.st === 'hold' && a.holdId === id).forEach(a => hurtPerson(a, 8, 0, f)); Script.on('door', L); } else if (held && rnd() < .14) { f.trail = null; f.hunt = 0; f.st = 'chase'; return; } }
-  if (f.dw <= 0 && !held && !q.bd && isOpen(L)) { f.trail = null; f.st = 'chase'; crossDoor(f, d); }
+  if (f.dw <= 0 && !held && !q.bd && isOpen(L)) go();
 }
 function stepBang(f) { if (f.t > .5) { f.st = 'chase'; f.t = 0; } f.sp *= .8; }
 /* thirty seconds of being the thing you were running from */

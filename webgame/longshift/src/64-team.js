@@ -76,8 +76,9 @@ const Post = {
 const Npc = {
   send(n, room, x, z, yaw, then) { n.to = [room, x, z, yaw, then || 0]; n.stn = 0; n.st = 'free'; n.t = 0; },
   step(n, dt) {
+    if (n.tr) { if (!['free', 'cross'].includes(n.st)) Pass.end(n, 1); else { const mv = Pass.step(n, dt, (n.pace || 1.15) * 1.3, 1); n.sp = damp(n.sp, mv, 10, dt); n.ph += n.sp * dt * TAU / 1.42; n.y = n.tr && n.tr.y !== undefined ? n.tr.y : Stage.ht(Stage.get(n.room), n.x, n.z); if (!n.tr) n.path = null; return; } }
     if (!n.to || n.st === 'gone' || n.st === 'lean') return; const [room, x, z, yaw, then] = n.to; let tx = x, tz = z, d = null; if (n.room !== room) { d = routeTo(n.room, room, isOpen); if (!d) return; tx = d.ix; tz = d.iz; } const ox = n.x, oz = n.z, S_ = Stage.get(n.room), g = goTo(n, tx, tz, dt), v = n.pace || 1.15;
-    if (g.d < .34) { if (d) { n.dw = (n.dw || 0) + dt; n.sp = damp(n.sp, 0, 8, dt); if (n.dw > .5) { n.dw = 0; sfx(NOLEAF(d.L) ? 'step' : 'door', n, .6); const p = doorOf(d.to, d.L); sfx(NOLEAF(d.L) ? 'step' : 'door', { room: d.to, x: p.x, z: p.z }, .6); n.room = d.to; n.x = p.ix; n.z = p.iz; n.path = null; n.y = Stage.ht(Stage.get(d.to), n.x, n.z); } return; } n.to = null; n.sp = 0; n.x = x; n.z = z; n.yaw = yaw; if (then && Late[then]) Late[then](n.id); return; }
+    if (g.d < .34) { if (d) { n.sp = damp(n.sp, 0, 8, dt); if (!Pass.foe(d.L)) Pass.begin(n, d); return; } n.to = null; n.sp = 0; n.x = x; n.z = z; n.yaw = yaw; if (then && Late[then]) Late[then](n.id); return; }
     n.yaw = turnTo(n.yaw, Math.atan2(g.x, g.z), 6 * dt); n.x += Math.sin(n.yaw) * v * dt; n.z += Math.cos(n.yaw) * v * dt; n.sp = damp(n.sp, v, 8, dt); n.ph += n.sp * dt * TAU / 1.42; Stage.resolve(S_, n, .26, Script.blocks(n.room)); if (hyp(n.x - ox, n.z - oz) < v * dt * .2) { n.jam = (n.jam || 0) + dt; if (n.jam > 2.5) { n.jam = 0; n.x = tx; n.z = tz; } } else n.jam = 0; n.y = S_.R.ht ? damp(n.y, Stage.ht(S_, n.x, n.z), 18, dt) : 0;
   }
 };

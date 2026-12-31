@@ -53,9 +53,9 @@ Object.assign(ROOMS, {
     }
   },
   r_aud: {
-    scn: 'reel', dark: 'film', name: 'Auditorium', size: [16, 20], h: 8, ht: (x, z) => clamp((z + 5.5) * .085, 0, 1.2), refl: 0, amb: [V(.046, .046, .050), V(.022, .018, .016)], fog: [.014, .014, .016, .016], grade: { exp: 1.25, lo: [.96, 1, .98], hi: [1.04, 1, .92], sat: .75 },
+    scn: 'reel', dark: 'film', name: 'Auditorium', air: .010, size: [16, 20], h: 8, ht: (x, z) => clamp((z + 5.5) * .085, 0, 1.2), refl: 0, amb: [V(.066, .066, .072), V(.036, .030, .026)], fog: [.014, .014, .016, .016], grade: { exp: 1.3, lo: [.96, 1, .98], hi: [1.04, 1, .92], sat: .75 },
     key: { p: [.4, 6.6, 9.6], t: [0, 3.6, -9.6], c: LC.film(9), in: .955, out: .93, range: 26, on: 'film' },
-    lights: [{ x: 0, y: 3.8, z: -6.6, r: 17, c: LC.film(9), on: 'film', film: 1 }, { x: -7.6, y: 2.8, z: 2, r: 5, c: LC.bulb(1.6) }, { x: 7.6, y: 2.8, z: 2, r: 5, c: LC.bulb(1.1), fl: .7 }, { x: -7.6, y: 1.9, z: -4.5, r: 4.6, c: LC.bulb(1.1) }, { x: 0, y: 3.4, z: 9.2, r: 5, c: V(.3, .9, .5, 1.2) }, { x: 0, y: 6.2, z: 1, r: 18, c: LC.bulb(9), on: 'house' }, { x: 7.6, y: 1.9, z: -5, r: 4.2, c: V(.3, .9, .5, .9) }],
+    lights: [{ x: 0, y: 3.8, z: -6.6, r: 17, c: LC.film(9), on: 'film', film: 1 }, { x: -7.6, y: 2.8, z: 2, r: 5, c: LC.bulb(1.6) }, { x: 7.6, y: 2.8, z: 2, r: 5, c: LC.bulb(1.1), fl: .7 }, { x: -7.6, y: 1.9, z: -4.5, r: 4.6, c: LC.bulb(1.1) }, { x: 0, y: 3.4, z: 9.2, r: 5, c: V(.3, .9, .5, 1.2) }, { x: 0, y: 6.2, z: 1, r: 18, c: LC.bulb(9), on: 'house' }, { x: 7.6, y: 1.9, z: -5, r: 4.2, c: V(.3, .9, .5, .9) }, { x: 0, y: .75, z: -3.2, r: 4.6, c: LC.bulb(.62) }, { x: 0, y: 1.2, z: 3.0, r: 4.6, c: LC.bulb(.62) }],
     cams: [{ z: [-8, 4, 8, 10], p: [5.8, 5.6, 1.4], t: [-.6, 1.6, 8.4], f: 60, r: 5 }, { z: [-8, -4.4, 0, 4], p: [-1.2, 4.4, -7.0], t: [-4.4, 1.0, 2.0], f: 62, r: -4 }, { z: [0, -4.4, 8, 4], p: [7.3, 2.6, 6.4], t: [1.4, 1.5, -5.5], f: 62, r: 4 }, { z: [-8, -10, 8, -4.4], p: [6.8, 3.9, -3.4], t: [-2.6, .8, -7.6], f: 62, r: 4 }],
     build(k) {
       const o = k.o, H = this.ht, fl = S(0x3a201a, P.carpet, .95); k.shell({ ceil: S(0x2a2420, P.wall, .95), wall: RG.red, wains: { h: 2.0, st: RG.dado, rail: mats.brass }, crown: mats.wood });
@@ -65,6 +65,8 @@ Object.assign(ROOMS, {
       o.box(0, 0, -9.3, 13.6, .9, 1.4, S(0x2e2014, P.plank, .5), .03); k.solid(0, -9.3, 13.6, 1.4, 1); k.o.rect([-5, 1.7, -9.55], [10, 0, 0], [0, 5.2, 0], [0, 0, 1], S(0x6a6862, P.plain, .95)); for (const s of [-1, 1]) for (let i = 0; i < 9; i++) o.rod([s * (5.2 + i * .19), .9, -9.25 + (i % 2) * .16], [s * (5.2 + i * .19), 7.6, -9.25 + (i % 2) * .16], .13, .13, mats.velvet, 9); for (let i = 0; i < 26; i++) o.rod([-6.7 + i * .535, 6.9 + (i % 2) * .06, -9.1], [-6.7 + i * .535, 8, -9.1], .24, .24, mats.velvet, 8); o.box(0, 6.86, -9.0, 14, .1, .1, mats.brass, .02);
       /* seats: two blocks either side of a centre aisle and side aisles */
       const rows = [-4.6, -3.4, -2.2, -1.0, .2, 1.4, 2.6, 3.8, 5.0]; for (const z of rows) for (const s of [-1, 1]) if (!(z === .2 && s < 0)) k.seats(s * 3.85, z, 9, H(0, z)); k.seats(-4.7, .2, 6, H(0, .2)); k.body(-1.9, .55, .4, 'w_patronC', 1);
+      /* the little lamps that stop people falling down the aisles */
+      for (const z of rows) for (const s of [-1, 1]) for (const [x, q] of [[1.31, -1], [6.39, 1]]) if (!(z === .2 && s < 0 && x < 2)) { o.box(s * x, H(0, z) + .13, z + .06, .05, .07, .15, mats.dark, .012); o.box(s * (x + q * .03), H(0, z) + .145, z + .06, .012, .03, .10, LAMP(0xffa850, 5), .004); }
       for (const s of [-1, 1]) for (const z of [-7, -2, 3, 8]) { o.box(s * 7.8, 0, z, .35, 7.4, .5, S(0x6a4a34, P.wall, .8), .05); o.box(s * 7.74, 2.0, z, .5, .16, .62, mats.brass, .03); } k.sconce('W', 2, 2.7, 4); k.sconce('E', 2, 2.7, 3); k.sconce('W', -4.5, 1.8, 3); k.sign('exit', 'E', -5, 2.6, .7, .28, 1.6); k.sign('s_stage', 'W', -5.9, 1.5, .5, .14, .05);
       /* balcony lip with the projector port */
       o.box(0, 4.4, 9.5, 16, .5, 1.0, S(0x4a2f1c, P.wood, .5), .04); o.box(0, 5.7, 9.95, 1.2, .4, .1, mats.black, .01); o.box(.4, 5.78, 9.9, .22, .22, .06, LAMP(0xe8f0ff, 6), .01);
@@ -107,7 +109,7 @@ Object.assign(ROOMS, {
     }
   },
   r_stage: {
-    scn: 'reel', name: 'Behind the screen', size: [14, 6], h: 7, amb: [V(.020, .018, .016), V(.010, .008, .006)], fog: [.012, .010, .008, .030], grade: { exp: 1.3, ...GR },
+    scn: 'reel', name: 'Behind the screen', size: [14, 6], h: 7, amb: [V(.032, .029, .026), V(.017, .014, .011)], fog: [.012, .010, .008, .030], grade: { exp: 1.3, ...GR },
     key: { p: [-3.5, 4.6, .4], t: [-3.5, 0, 0], c: LC.bulb(5), in: .85, out: .5, range: 8 }, lights: [{ x: -3.5, y: 2.9, z: .4, r: 5.5, c: LC.bulb(1.3) }, { x: 4.6, y: 2.4, z: -.4, r: 5, c: LC.bulb(1.3), fl: .5 }, { x: .75, y: 2.2, z: -1.75, r: 4.4, c: LC.bulb(2.6), on: 'winch' }, { x: 0, y: 3.8, z: 2.6, r: 7, c: LC.film(1.6), on: 'film', fl: .3, film: 1 }],
     cams: [{ z: [-7, -3, 0, 3], p: [-.4, .45, 2.5], t: [-5.2, 1.5, -.6], f: 62, r: 4 }, { z: [0, -3, 7, 3], p: [.4, 4.8, 2.4], t: [4.4, .4, -.8], f: 60, r: -5 }],
     build(k) {
@@ -119,7 +121,7 @@ Object.assign(ROOMS, {
     }
   },
   r_boil: {
-    scn: 'reel', name: 'Cellar', size: [9, 8], h: 2.7, wet: .5, refl: 1, amb: [V(.022, .018, .014), V(.012, .008, .005)], ambOn: [V(.036, .032, .024), V(.018, .014, .010)], fog: [.012, .009, .006, .035], grade: { exp: 1.3, ...GR }, dark: 'power',
+    scn: 'reel', name: 'Cellar', size: [9, 8], h: 2.7, wet: .5, refl: 1, amb: [V(.033, .028, .022), V(.018, .013, .009)], ambOn: [V(.036, .032, .024), V(.018, .014, .010)], fog: [.012, .009, .006, .035], grade: { exp: 1.3, ...GR }, dark: 'power',
     key: { p: [1.2, 2.6, -.6], t: [1.2, 0, -.6], c: LC.bulb(4), in: .7, out: .25, range: 5, on: 'power' }, lights: [{ x: 2.2, y: .9, z: -2.6, r: 5, c: LC.fire(2.6), pulse: 2.2 }, { x: -1.6, y: 1.6, z: -3.6, r: 2.4, c: LC.red(1.6), off: 'power', pulse: 1.4 }, { x: -1.5, y: 2.25, z: -3.05, r: 3.4, c: LC.bulb(2.0), on: 'power' }, { x: 1.2, y: 2.2, z: -.6, r: 6, c: LC.bulb(1.6), on: 'power' }, { x: -3.4, y: 2.0, z: 2, r: 3, c: LC.bulb(.7) }],
     cams: [{ z: [-4.5, -4, 0, 4], p: [-4.1, 2.2, -2.2], t: [-.9, .6, 2.0], f: 66, r: -5 }, { z: [0, -4, 4.5, 4], p: [-.6, .6, 3.6], t: [2.6, 1.2, -1.8], f: 62, r: 4 }],
     build(k) {

@@ -40,7 +40,7 @@ function newPerson(id, ctl, i) {
 }
 const FOE = {
   walker: { hp: 95, r: .29, reach: 1.02, dmg: 12, fv: 4, n: 'walker' }, loper: { hp: 72, r: .34, reach: 2.6, dmg: 15, fv: 3, n: 'loper' }, wick: { hp: 125, r: .32, reach: 1.15, dmg: 15, fv: 1.5, n: 'wick' }, snuff: { hp: 20, r: .22, reach: 1.9, dmg: 5, fv: 2.5, n: 'snuff' },
-  usher: { hp: 950, r: .42, reach: 1.7, dmg: 28, fv: 5, n: 'the Usher', boss: 1, sc: 1.24 }, chandler: { hp: 1250, r: .52, reach: 2.1, dmg: 32, fv: 4, n: 'the Chandler', boss: 1, sc: 1.34 }, mother: { hp: 4600, one: .48, r: 1.7, reach: 5.6, dmg: 26, fv: 6, n: 'Mother Tallow', boss: 1 }
+  usher: { hp: 950, one: .62, r: .42, reach: 1.7, dmg: 28, fv: 5, n: 'the Usher', boss: 1, sc: 1.24 }, chandler: { hp: 1250, r: .52, reach: 2.1, dmg: 32, fv: 4, n: 'the Chandler', boss: 1, sc: 1.34 }, mother: { hp: 4600, one: .48, r: 1.7, reach: 5.6, dmg: 26, fv: 6, n: 'Mother Tallow', boss: 1 }
 };
 let foeId = 1;
 function newFoe(ty, room, x, z, o = {}) {
@@ -214,9 +214,9 @@ const mob = () => { const m = DIFF[G.diff].more, n = G.party.length; return Math
 const byD = v => Array.isArray(v) ? v[DIFF[G.diff].set] : v === undefined ? 1 : v;
 /* on your own there is nobody to do the other half of it. The fever gives you a little longer */
 const ALONE_ = [1, .74, .94, 1, 1];
-const HANDS_ = [1, .52, .64, 1, 1.06];
+const HANDS_ = [1, .52, .64, 1, 1.06], BLEED_ = [1, .5, .8, 1, 1];
 function hurtPerson(a, dmg, fv, from, o = {}) {
-  if (!alive(a) || (a.ifr > 0 && !o.force && !o.burn) || G.god) return false; const D = DIFF[G.diff]; if (a.st === 'hide') Act.set(a, 'free'); const cut = (a.ctl === 'ai' ? .7 : 1) * HANDS_[Math.min(4, G.party.length)]; a.fever = Math.min(100, a.fever + (a.hold > 0 ? fv * .3 : fv) * D.fev * (a.ctl === 'ai' ? .6 : 1)); a.show = 5; if (a.st === 'down') return true; const K_ = SCN[G.scn].dmg || 1; a.hp -= dmg * D.dmg * (K_.length ? K_[D.set] : K_) * cut; a.sc.taken += dmg; if (a === G.me) { G.hurt = 1; if (Opt.vib && navigator.vibrate) try { navigator.vibrate(40); } catch (e) { } } else if (a.ctl === 'net') Net.ev('h', a.i, dmg);
+  if (!alive(a) || (a.ifr > 0 && !o.force && !o.burn) || G.god) return false; const D = DIFF[G.diff]; if (a.st === 'hide') Act.set(a, 'free'); const solo = G.party.length < 2 ? SCN[G.scn].solo || 1 : 1, cut = (a.ctl === 'ai' ? .7 : 1) * HANDS_[Math.min(4, G.party.length)] * (solo < 1 ? .8 : 1); a.fever = Math.min(100, a.fever + (a.hold > 0 ? fv * .3 : fv) * D.fev * solo * (a.ctl === 'ai' ? .6 : 1)); a.show = 5; if (a.st === 'down') return true; const K_ = SCN[G.scn].dmg || 1; a.hp -= dmg * D.dmg * (K_.length ? K_[D.set] : K_) * cut; a.sc.taken += dmg; if (a === G.me) { G.hurt = 1; if (Opt.vib && navigator.vibrate) try { navigator.vibrate(40); } catch (e) { } } else if (a.ctl === 'net') Net.ev('h', a.i, dmg);
   if (!o.quiet) { sfx(a.c.fem ? 'hurtf' : 'hurtm', a); Fx.go('quake', a.room, clamp(dmg / 22, .3, 1)); } if (o.bleed && rnd() < o.bleed) { a.bleed = 24; tell(a, 'You are bleeding.', 2.4); } if (o.tox) { a.tox = 50; tell(a, 'Wax in the blood. You cannot tell how bad it is.', 3); }
   if (a.hp <= 0) { a.hp = 0; if (a.by) { const f = a.by; f.grab = null; f.st = 'chase'; f.t = 0; f.cool = 2.5; a.by = null; } if (a.tr) a.tr = null; Act.set(a, 'down'); a.sc.downs++; sfx('fall', a); if (a.ctl === 'ai') Talk.say(a, 'down', 1); else Talk.any('playerDown', a); Script.on('down', a); return true; }
   if (!o.quiet && a.st !== 'held' && a.st !== 'cross') { if (from) { const d = hyp(a.x - from.x, a.z - from.z) || 1; a.kx = (a.x - from.x) / d * 2.4; a.kz = (a.z - from.z) / d * 2.4; } Act.set(a, 'hurt', { dur: dmg > 25 ? .8 : .42 }); a.ifr = .8; if (a.ctl === 'ai') Talk.say(a, 'hurt'); } return true;
@@ -238,7 +238,7 @@ function stepPerson(a, I, dt) {
     const l = hyp(I.mx, I.mz), w = Bag.def(a), gun = w && (w.type === 'gun' || w.type === 'throw'); a.aim = I.aim && gun && !a.lean ? 1 : 0;
     if (a.aim) { const tg = I.tg !== undefined ? I.tg : aimAt(a); if (tg) a.yaw = turnTo(a.yaw, Math.atan2(tg.x - a.x, tg.z - a.z), 7 * dt); else if (l > .2) a.yaw = turnTo(a.yaw, Math.atan2(I.mx, I.mz), 4 * dt); const m = l > .2 && (tg || I.tank) ? .8 * hurtK : 0; mv = m; if (m) step(I.mx / l * m, I.mz / l * m); a.steady = clamp(a.steady + dt * (tg ? .95 : 0) * a.k.aim * (m ? .25 : 1) * (a.hp < a.mhp * .3 ? .7 : 1) * (a.fever > 75 ? .75 : 1), 0, 1); a.back = m ? Math.sign(Math.cos(angDiff(a.yaw, Math.atan2(I.mx, I.mz)))) || 1 : 1; }
     else { a.aimT = null; a.steady = 0; a.back = 1; if (l > .12) { a.yaw = turnTo(a.yaw, Math.atan2(I.mx, I.mz), (I.run ? 9 : 11) * dt); mv = (a.lean ? 1.05 * clamp(l, .4, 1) : I.run ? 3.2 : 1.5 * clamp(l, .4, 1)) * hurtK * (a.k.fast || 1) * (w && w.heavy ? .94 : 1) * (I.boost || 1); const f = clamp(1.2 - Math.abs(angDiff(a.yaw, Math.atan2(I.mx, I.mz))) * .55, .15, 1); step(Math.sin(a.yaw) * mv * f, Math.cos(a.yaw) * mv * f); mv *= f; } else if (I.back) { step(-Math.sin(a.yaw) * hurtK, -Math.cos(a.yaw) * hurtK); mv = 1; a.back = -1; } }
-    if (a.bleed && mv > .3) { a.hp = Math.max(0, a.hp - dt * 1.5); if (a.hp <= 0) hurtPerson(a, 1, 0, null, { force: 1, quiet: 1 }); if (rnd() < dt * 2.2) Fx.go('mark', a.room, a.x, a.z, rr(.05, .13)); }
+    if (a.bleed && mv > .3) { a.hp = Math.max(0, a.hp - dt * 1.5 * BLEED_[Math.min(4, G.party.length)]); if (a.hp <= 0) hurtPerson(a, 1, 0, null, { force: 1, quiet: 1 }); if (rnd() < dt * 2.2) Fx.go('mark', a.room, a.x, a.z, rr(.05, .13)); }
   } else switch (a.st) {
     case 'down': { const l = hyp(I.mx, I.mz); if (l > .2 && a.t > .6) { a.yaw = turnTo(a.yaw, Math.atan2(I.mx, I.mz), 3 * dt); mv = .55; step(Math.sin(a.yaw) * mv, Math.cos(a.yaw) * mv); } break; }
     case 'reload': if (a.t > a.dur) { Bag.reload(a); fin(); } break;

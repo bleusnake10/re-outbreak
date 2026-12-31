@@ -26,6 +26,7 @@ capture in that package was not used.
 | `p_<look>.mesh` | one finished person: where every point stands, which bones move it, how shadowed it is |
 | `skin_*`, `h_*`, `brow`, `eye` | colour pictures |
 | `c_*`, `n_*` | cloth: grey detail (dyed in the game) and surface relief |
+| `film0`, `film1` | what the Regent shows: every frame of *The Lantern Keeper*, a trailer, and the Health Board's reel |
 
 ## Making them again
 
@@ -37,3 +38,12 @@ ARA3D=/path/to/ara3d-data/assets/ python3 bake.py notex dov  # one person, shape
 ```
 
 Needs Python 3 with numpy and Pillow.
+
+The film is not footage from anywhere. It is staged inside the game, with its people, coats and renderer, and shot in grey:
+
+```
+node build.mjs                              # the film crew works inside a built game
+export NODE_PATH=$(npm root -g)             # needs Playwright with Chromium
+node tools/film.mjs shoot /tmp/film         # every frame of every shot; add a list such as wall,face to do some of them
+node tools/film.mjs pack /tmp/film          # assets/film0.webp, assets/film1.webp and src/47-reels.js
+```

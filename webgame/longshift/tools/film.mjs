@@ -1,0 +1,38 @@
+// node tools/film.mjs preview <out.png> [shot,shot]   a contact sheet of a few frames of each shot
+// node tools/film.mjs strip <out.png> shot            every frame of one shot, to check how it moves.  full <out.png> shot:frame: one frame, large
+// node tools/film.mjs shoot <folder> [shot,shot]      every frame of these shots, one picture file each shot (run several at once for speed)
+// node tools/film.mjs pack <folder>                   the finished sheets: assets/film0.webp (the feature), film1.webp (the trailer and the Board's reel), src/47-reels.js
+// Needs playwright, and a built dist/longshift.html to borrow the engine from.
+import { createRequire } from 'module'; import fs from 'fs'; const require = createRequire(import.meta.url); const { chromium } = require('playwright');
+const [mode, out, list] = process.argv.slice(2), here = p => new URL(p, import.meta.url), set = fs.readFileSync(here('./film-set.js'), 'utf8');
+const b = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] }), p = await b.newPage({ viewport: { width: 1360, height: 708 } });
+p.on('pageerror', e => console.log('ERR', e.message.slice(0, 400), (e.stack || '').split('\n').slice(1, 4).join(' | ').slice(0, 300))); p.on('console', m => { if (/shader:/.test(m.text())) console.log(m.text().slice(0, 600)); });
+await p.addInitScript(() => { window.__shot = 1; }); await p.goto('file://' + (process.env.LS || here('../dist/longshift.html').pathname)); await p.waitForFunction(() => window.__game && document.body.classList.contains('ready'), null, { timeout: 60000 });
+await p.evaluate(() => { const g = window.__game; g.Game.hold = 1; g.Game.auto = 2; g.Game.start({ scn: 'reel', diff: 'normal', seed: 5, party: [{ id: 'ines', ctl: 'me' }] }); g.Game.auto = 1; g.UI.show(null); }); await p.addScriptTag({ content: set });
+if (mode === 'preview') {
+  const names = list ? list.split(',') : await p.evaluate(() => Object.keys(FILMSHOTS)); await p.evaluate(n => { window.CONTACT_ = document.createElement('canvas'); CONTACT_.width = 340 * 3; CONTACT_.height = 177 * n; }, names.length);
+  for (const [i, n] of names.entries()) { const t = Date.now(); await p.evaluate(async ([n, i]) => { const N = FILMSHOTS[n].n, F = await filmShoot(n, [0, N >> 1, N - 1]); const g = CONTACT_.getContext('2d'); F.forEach((c, k) => g.drawImage(c, k * 340, i * 177)); g.fillStyle = '#ff0'; g.font = '12px sans-serif'; g.fillText(n, 4, i * 177 + 14); }, [n, i]); console.log(n, Date.now() - t, 'ms'); }
+  fs.writeFileSync(out, Buffer.from((await p.evaluate(() => CONTACT_.toDataURL('image/png'))).split(',')[1], 'base64'));
+}
+if (mode === 'shoot') for (const n of list ? list.split(',') : await p.evaluate(() => Object.keys(FILMSHOTS))) {
+  const t = Date.now(), url = await p.evaluate(async n => { const F = await filmShoot(n), c = document.createElement('canvas'); c.width = 340 * F.length; c.height = 177; const g = c.getContext('2d'); F.forEach((f, i) => g.drawImage(f, i * 340, 0)); return c.toDataURL('image/png'); }, n); fs.mkdirSync(out, { recursive: true }); fs.writeFileSync(`${out}/${n}.png`, Buffer.from(url.split(',')[1], 'base64')); console.log(n, Date.now() - t, 'ms');
+}
+if (mode === 'pack') {
+  const SHEETS = [['wall', 'face', 'window', 'lamp', 'door', 'two', 'boat', 'alone', 'dead'], ['card0', 'card1', 'card2', 'run', 'scream', 'trench', 'rows', 'hand', 'lens']], reels = {};
+  for (const [s, names] of SHEETS.entries()) {
+    const pics = names.map(n => n.startsWith('card') ? null : 'data:image/png;base64,' + fs.readFileSync(`${out}/${n}.png`).toString('base64'));
+    const r = await p.evaluate(async ([names, pics, s]) => {
+      const W = 340, H = 177, L = []; const card = lines => { const c = document.createElement('canvas'); c.width = W * 4; c.height = H * 4; const g = c.getContext('2d'), rg = mulberry(lines[0].length); g.fillStyle = '#161616'; g.fillRect(0, 0, c.width, c.height); for (let i = 0; i < 5000; i++) { g.fillStyle = `rgba(255,255,255,${.012 * rg()})`; g.fillRect(rg() * c.width, rg() * c.height, 3 + rg() * 60, 1 + rg() * 3); } const v = g.createRadialGradient(680, 354, 100, 680, 354, 760); v.addColorStop(0, 'rgba(90,90,90,.35)'); v.addColorStop(1, 'rgba(0,0,0,.4)'); g.fillStyle = v; g.fillRect(0, 0, c.width, c.height); g.strokeStyle = '#cfcfcf'; g.lineWidth = 6; g.strokeRect(60, 50, 1240, 608); g.lineWidth = 2; g.strokeRect(76, 66, 1208, 576); g.fillStyle = '#f2f2f2'; g.textAlign = 'center'; for (const [txt, size, y, it] of lines.slice(1)) { g.font = `${it ? 'italic ' : ''}700 ${size}px "Liberation Serif",Georgia,serif`; g.fillText(txt, 680, y); } return c; };
+      const CARDS = { card0: ['a', ['COMING SOON', 128, 330], ['to this theatre', 60, 450, 1]], card1: ['bb', ['He owed the marsh', 84, 300, 1], ['one more name.', 84, 420, 1]], card2: ['ccc', ['THE SALT ROAD', 132, 350], ['from Friday week', 58, 470, 1]] };
+      for (const [i, n] of names.entries()) { if (!pics[i]) { L.push([n, [card(CARDS[n])]]); continue; } const im = new Image(); im.src = pics[i]; await im.decode(); const F = []; for (let k = 0; k < im.width / W; k++) { const c = document.createElement('canvas'); c.width = W; c.height = H; c.getContext('2d').drawImage(im, -k * W, 0); F.push(c); } L.push([n, F]); }
+      const all = L.flatMap(l => l[1]), rows = Math.ceil(all.length / 6), o = document.createElement('canvas'); o.width = W * 6; o.height = H * rows; const g = o.getContext('2d', { willReadFrequently: true }); g.imageSmoothingQuality = 'high'; g.fillStyle = '#000'; g.fillRect(0, 0, o.width, o.height); all.forEach((c, i) => g.drawImage(c, i % 6 * W, Math.floor(i / 6) * H, W, H));
+      const lum = all.map((c, i) => { const d = g.getImageData(i % 6 * W, Math.floor(i / 6) * H, W, H).data; let t = 0; for (let k = 0; k < d.length; k += 4) t += (d[k] / 255) ** 2.2; return t / (d.length / 4); }); let at = 0; const R = {}; for (const [n, F] of L) { const q = FILMSHOTS[n] || { fps: 1 }; R[n] = [s, at, F.length, q.fps, q.pp || 0, lum.slice(at, at + F.length).map(v => Math.min(35, Math.round(Math.sqrt(v) * 35)).toString(36)).join('')]; at += F.length; }
+      const url = await new Promise(f => o.toBlob(b => { const r = new FileReader(); r.onload = () => f(r.result); r.readAsDataURL(b); }, 'image/webp', .62)); return { url, R, rows, n: all.length };
+    }, [names, pics, s]);
+    const buf = Buffer.from(r.url.split(',')[1], 'base64'); fs.writeFileSync(here(`../assets/film${s}.webp`), buf); Object.assign(reels, r.R); console.log(`film${s}.webp`, r.n, 'frames,', r.rows, 'rows,', (buf.length / 1024).toFixed(0), 'KB');
+  }
+  fs.writeFileSync(here('../src/47-reels.js'), `/* where every shot sits on its sheet of film: [sheet, first frame, frames, frames a second, played there and back, how bright each frame is]. Made by tools/film.mjs */\nconst REELS = {\n${Object.entries(reels).map(([k, v]) => `  ${k}: ${JSON.stringify(v).replace(/"/g, "'")}`).join(',\n')}\n};\n`);
+}
+if (mode === 'strip') { await p.evaluate(async n => { const F = await filmShoot(n), c = window.CONTACT_ = document.createElement('canvas'); c.width = 340 * 4; c.height = 177 * Math.ceil(F.length / 4); const g = c.getContext('2d'); F.forEach((f, i) => g.drawImage(f, i % 4 * 340, (i >> 2) * 177)); }, list); fs.writeFileSync(out, Buffer.from((await p.evaluate(() => CONTACT_.toDataURL('image/png'))).split(',')[1], 'base64')); }
+if (mode === 'full') { const [n, i] = list.split(':'); await p.evaluate(async ([n, i]) => { await filmShoot(n, [+i], 1360, 708).then(F => { window.CONTACT_ = F[0]; }); }, [n, i]); fs.writeFileSync(out, Buffer.from((await p.evaluate(() => CONTACT_.toDataURL('image/png'))).split(',')[1], 'base64')); }
+await b.close();

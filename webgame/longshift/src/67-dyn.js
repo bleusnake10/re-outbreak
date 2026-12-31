@@ -47,7 +47,7 @@ const FIG = {};
 /* people at the window: bodies with no brains, only there to be seen */
 function figure(k, look, x, z, yaw, dt, time, h = 1) { const f = FIG[k] || (FIG[k] = { foe: 1, id: k.length * 7 + k.charCodeAt(k.length - 1), ty: 'walker', look, st: 'bang', t: 0, sp: 0, ph: 0, rig: new Rig(1), y: 0 }); f.look = look; f.x = x; f.z = z; f.yaw = yaw; f.t = (time * 1.3 + f.id * .37) % 1.1; f.y = 0; poseFoe(f, dt, time); return f; }
 SCN.reel.draw = (r, sc, add, dt, time) => {
-  const F = G.flags, V = G.v;
+  const F = Intro.shot && Intro.shot.fl ? { ...G.flags, ...Intro.shot.fl } : G.flags, V = G.v; if (r === 'r_aud' || r === 'r_stage') Film.show(r, sc, F, V, time);
   if (r === 'r_lobby') {
     for (const k of ['op_l', 'op_d', 'op_r']) { const w = G.doors[k]; if (!w) continue; w.shake = damp(w.shake || 0, 0, 9, dt); const dx = w.shake * Math.sin(time * 70) * .012, d = k === 'op_d'; if (!w.br) { if (d) add(Stage.leaf({ style: 'glass', w: 3 }), M4.trs(-1.5 + dx, 0, 5.02 + w.shake * .02)); drawBoards(add, w.x, d ? .1 : .75, 4.90, w.w, d ? 2.4 : 2.1, w.bd, PI); } else { add(Dyn.shards(w.w), M4.trs(w.x, 0, 4.7)); add(Dyn.teeth(w.w, d ? 2.5 : 2.05), M4.trs(w.x, d ? 0 : .78, 5.03)); if (d) for (const s of [-1, 1]) add(Stage.leaf({ style: 'wood', w: 1.45 }), M4.trs(s * 1.45, 0, 5.05, 0, s < 0 ? -1.9 : PI + 1.9)); }
       if (!F.signdown) for (let i = 0; i < (d ? 3 : 2); i++) { const L = SCN.reel.crowd, f = figure(k + i, 'w_' + L[(i + (d ? 1 : k === 'op_l' ? 0 : 3)) % L.length], w.x + (i - (d ? 1 : .5)) * .82, 5.62 + (i % 2) * .22, PI + (i - 1) * .1, dt, time); if (People.on(f.look)) People.put(sc, f, f.look, { dead: 1 }); else sc.items.push({ mesh: charMesh(f.look), bones: f.rig.B, char: 1, dead: 1 }); } }

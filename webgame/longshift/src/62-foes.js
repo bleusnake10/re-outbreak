@@ -4,12 +4,14 @@ const UPRIGHT = f => !['dead', 'down', 'slump', 'seat'].includes(f.st);
 /* somebody on the ground is left alone after a few bites, for long enough to be got up again */
 const spare = a => a.st === 'down' && a.nibT > G.t, nibble = (f, a, fv, cool) => { if (spare(a)) { f.tg = null; f.think = .4; f.known = 0; return; } if (a.nibL > G.t - 1) return; if (a.t < 1.2 || !(a.nibL > G.t - 12)) a.nib = 0; a.nibL = G.t; f.cool = cool; a.nib = (a.nib || 0) + 1; if (a.nib >= 3) { a.nib = 0; a.nibT = G.t + [16, 13, 10, 8][DIFF[G.diff].more]; f.tg = null; f.think = .6; f.known = 0; } hurtPerson(a, 0, fv, null, { force: 1, quiet: 1 }); };
 const senses = (f, a) => alive(a) && a.room === f.room && a.st !== 'cross' && !(a.st === 'hide' && a.hideFrom !== f.id) && !a.unseen && !spare(a);
-function wakeFoe(f) { f.wake = 0; f.sleep = 0; f.st = f.st === 'slump' || f.st === 'seat' ? 'rise' : 'chase'; f.t = 0; sfx(f.ty === 'snuff' ? 'skit' : f.ty === 'loper' ? 'hiss' : 'moan', f, 1.5); }
+/* out of a seat you go forwards as well as up */
+const offSeat = (f, dt) => { if (f.sit && f.t < 1.5) { f.x += Math.sin(f.yaw) * .22 * dt; f.z += Math.cos(f.yaw) * .22 * dt; } };
+function wakeFoe(f) { f.wake = 0; f.sleep = 0; f.sit = f.st === 'seat' ? 1 : 0; f.st = f.st === 'slump' || f.st === 'seat' ? 'rise' : 'chase'; f.t = 0; sfx(f.ty === 'snuff' ? 'skit' : f.ty === 'loper' ? 'hiss' : 'moan', f, 1.5); }
 function stepFoe(f, dt) {
   if (f.gone) return; const D = FOE[f.ty], S_ = Stage.get(f.room), C = f.ty === 'snuff', LP = f.ty === 'loper'; f.t += dt; f.cool = Math.max(0, f.cool - dt); f.hurtT = Math.max(0, f.hurtT - dt); f.soft = Math.max(0, (f.soft || 0) - dt); f.think -= dt; const ox = f.x, oz = f.z; f.kx *= Math.exp(-7 * dt); f.kz *= Math.exp(-7 * dt); f.x += f.kx * dt; f.z += f.kz * dt; let mv = 0;
   if (f.up) return Drip.step(f, dt); if (D.boss) return Boss.step(f, dt);
   if (f.burn > 0) { f.burn -= dt; if (f.st !== 'dead') { f.hp -= 15 * dt; if (f.hp <= 0) killFoe(f, G.party[f.burnBy || 0], true); } }
-  if (f.st === 'dead') return; if (f.st === 'down') { if (f.t > f.dur) { f.st = 'rise'; f.t = 0; f.rises++; f.hp = f.mhp * .6; f.pace *= 1.15; if (rnd() < .3) f.crawl = 1; sfx('moan', f, 1.6); } return; } if (f.st === 'rise') { if (f.t > (f.crawl ? .5 : 1.5)) { f.st = 'chase'; f.t = 0; } return; }
+  if (f.st === 'dead') return; if (f.st === 'down') { if (f.t > f.dur) { f.st = 'rise'; f.t = 0; f.rises++; f.hp = f.mhp * .6; f.pace *= 1.15; if (rnd() < .3) f.crawl = 1; sfx('moan', f, 1.6); } return; } if (f.st === 'rise') { offSeat(f, dt); if (f.t > (f.crawl ? .5 : 1.5)) { f.st = 'chase'; f.t = 0; } return; }
   /* somebody who turned, still at the wheel */
   if (f.pc !== undefined) return stepTurned(f, dt);
   if (f.think <= 0) { f.think = .35; let b = null, bs = 1e9; for (const a of G.party) { if (!senses(f, a)) continue; const d = dist2(a, f) * (a.st === 'down' ? 2.6 : 1) + (a.by && a.by !== f ? 3 : 0) + (a.ctl === 'ai' ? .4 : 0); if (d < bs) { bs = d; b = a; } } f.tg = b; for (const n of G.npcs) if (n.prey && n.room === f.room && n.st !== 'gone' && dist2(n, f) < bs) f.tg = n; }

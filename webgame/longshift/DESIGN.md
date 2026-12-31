@@ -69,6 +69,15 @@ Patterns, not content. These are what the three nights here are built from.
 * **People.** They can be treated, sent to a post, or leaned on somebody's shoulder and walked out. When you talk to one the camera goes in close, with the night still going on behind you.
 * **What carries over.** Evidence and people saved on one night change what can be said on the last one.
 
+## The picture on the screen (`src/48-film.js`, `tools/film.mjs`)
+
+The film is a rule of the first night (while it runs, they sit still), so it has to be a film. *The Lantern Keeper*, its
+trailer and the Health Board's reel are fifteen short shots, staged in four small sets with the game's own people and
+filmed by its own renderer in grey: 222 frames on two sheets, about 575 KB. The projector cuts them together, adds
+weave, dust and scratches, and throws as much light into the hall as the shot has in it. What is up there is what the
+story says is up there: the can you threaded, the dots before a changeover, the white and then the brown when a loop
+burns through.
+
 ## The story
 
 Halloway, a river mill city, late November 1999, sleet. Tunnellers breached the sealed burial ground of a forgotten
@@ -109,6 +118,24 @@ let go of a post before the blow lands, and leave it to reach somebody nobody el
 | The boat | Two ropes, one engine that takes its time, and one decision about how long to wait. | The same |
 
 Interrupted work keeps most of its progress. The Chandler is wide: when he has just swung there is room to get past him.
+
+## Night three, puzzle by puzzle (High Water)
+
+| Step | What it takes | Alone |
+|---|---|---|
+| The lift gate | The guard locked it and kept his pass on him. Once you have it, he gets up. | The same |
+| The dark hall | The breaker was pulled and left on the level below, so that no fool could start anything. Fetching it means the cable gallery, in the dark. | The same |
+| Number one | One person on the governor wheel in the hall, one at the needle in the control room, and a brass tube between them. Within a hair of three hundred turns, then throw the switch at the top of the dial. Miss, and something downstairs turns over. | She holds her speed for a while: set the wheel, climb, look, go back. Ines can read it off the stripes on the shaft |
+| The crew safe | The number is whatever the broken level gauge upstairs stuck at. One reads it down the tube, one dials. | Read it, remember it, take the stairs |
+| Bulkhead three | A steel door that stays up while somebody leans on the bar. The red key is on the far side, round the neck of a man called Pollard. | Wedge the bar, for as long as the wedge lasts. A hatch on the far side is the other way out, for whoever has the winch handle |
+| Mother Tallow | She has settled over turbine two. The crane driver faces the wall, so somebody else has to stand where they can see her and shout near, middle or far. She leans at whoever is closest. | You know which side you were standing on when you left |
+| The telephone | One person turns the handle, one talks. Dr. Vane gives three reasons it cannot be helped. Three things found on three different nights answer them. | Crank, then talk fast; or wire a battery to it |
+| Two keys | Both stands, across the room from each other, turned to the same word within eight seconds. FULL drowns the low town. QUARTER needs the telephone call first. | Turn one and run |
+| The crest | FULL: get off before the wall goes. Somebody can stay on the siren instead. QUARTER: three motors that jam, each cranked free by hand with the lake climbing over the rail. | Fewer jams and a little longer |
+
+The switchboard gives everything back at once when number one comes into step: lights, shutter, crest door, crane, siren,
+telephone. It also wakes her. What you may say on the telephone depends on what you found and whom you got out on the
+first two nights, so the ending where nobody drowns is earned over the whole run.
 
 ## How it was balanced
 

@@ -54,7 +54,7 @@ const People = {
   need(ids) {
     if (!R3.gl) return Promise.resolve(); ids = [...new Set(ids.filter(k => this.on(k)).map(k => this.id(k)))]; for (const k in Mesh) if (/^(pb|ph|pg)_/.test(k) && !ids.includes(this.id(k.slice(3).split('|')[0]))) { R3.freeMesh(Mesh[k]); delete Mesh[k]; }
     /* the newest call decides what may be thrown away, and only once its own people are all here */
-    const tk = this.tk = (this.tk || 0) + 1; return this.p = Promise.all(ids.map(i => this.load(i))).then(() => { if (tk !== this.tk) return this.p; const use = new Set(['eye', 'brow']); for (const i of ids) for (const n of this.pics(this.data[i])) use.add(n); for (const k in this.tex) if (!use.has(k) && this.tex[k].t) { R3.gl.deleteTexture(this.tex[k].t); delete this.tex[k]; } });
+    const tk = this.tk = (this.tk || 0) + 1; return this.p = Promise.all(ids.map(i => this.load(i))).then(() => { if (tk !== this.tk) return this.p; const use = new Set(['eye', 'brow', ...Film.keep()]); for (const i of ids) for (const n of this.pics(this.data[i])) use.add(n); for (const k in this.tex) if (!use.has(k) && this.tex[k].t) { R3.gl.deleteTexture(this.tex[k].t); delete this.tex[k]; } });
   },
   pics: D => ['eye', 'brow', ...D.parts.flatMap(p => [p.x, p.n])].filter(Boolean),
   load(id) { return (this.wait[id] || (this.wait[id] = this.load_(id))).then(D => Promise.all(this.pics(D).map(n => this.image(n)))); },
@@ -69,9 +69,9 @@ const People = {
   },
   image(n) { return (this.tex[n] || (this.tex[n] = { p: this.image_(n) })).p; },
   async image_(n) {
-    await 0; const gl = R3.gl, E = this.tex[n], u = asset(n); if (!u) return; const B = new Blob([u], { type: 'image/webp' }), lim = [512, 1024, 2048, 4096][R3.level] || 2048; let im; try { im = await createImageBitmap(B, { premultiplyAlpha: 'none', colorSpaceConversion: 'none' }); } catch (e) { im = new Image(); im.src = URL.createObjectURL(B); await im.decode(); }
+    await 0; const gl = R3.gl, E = this.tex[n], u = asset(n); if (!u) return; const B = new Blob([u], { type: 'image/webp' }), reel = n.startsWith('film'), lim = ([512, 1024, 2048, 4096][R3.level] || 2048) * (reel ? 2 : 1); let im; try { im = await createImageBitmap(B, { premultiplyAlpha: 'none', colorSpaceConversion: 'none' }); } catch (e) { im = new Image(); im.src = URL.createObjectURL(B); await im.decode(); }
     if (im.width > lim) { const h = Math.round(im.height * lim / im.width); try { const b = await createImageBitmap(im, { resizeWidth: lim, resizeHeight: h, resizeQuality: 'high', premultiplyAlpha: 'none', colorSpaceConversion: 'none' }); im = b; } catch (e) { /* the full size does no harm */ } }
-    const t = gl.createTexture(); gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, t); gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, im); gl.generateMipmap(gl.TEXTURE_2D); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR); const a = gl.getExtension('EXT_texture_filter_anisotropic'); if (a) gl.texParameterf(gl.TEXTURE_2D, a.TEXTURE_MAX_ANISOTROPY_EXT, 8); if (im.close) im.close(); E.t = t;
+    const t = gl.createTexture(); gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, t); gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false); gl.texImage2D(gl.TEXTURE_2D, 0, reel ? gl.R8 : gl.RGBA, reel ? gl.RED : gl.RGBA, gl.UNSIGNED_BYTE, im); gl.generateMipmap(gl.TEXTURE_2D); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR); const a = gl.getExtension('EXT_texture_filter_anisotropic'); if (a) gl.texParameterf(gl.TEXTURE_2D, a.TEXTURE_MAX_ANISOTROPY_EXT, 8); if (im.close) im.close(); E.t = t;
   },
   tx(n) { return n && this.tex[n] && this.tex[n].t; },
 

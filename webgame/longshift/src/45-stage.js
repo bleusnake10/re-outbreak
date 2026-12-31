@@ -80,10 +80,10 @@ const routeTo = (from, to, open) => { if (from === to) return null; const prev =
 /* compose the renderer's scene for a room as seen from one of its cameras */
 function roomScene(id, camI, time, flags) {
   const s = Stage.mesh(id), R = s.R, c = R.cams[camI] || R.cams[0], on = l => !(l.on && !flags[l.on]) && !(l.off && flags[l.off]);
-  const film = .72 + .28 * Math.sin(Math.floor(time * 11) * 91.7) * Math.sin(Math.floor(time * 3.1) * 17.3);
+  const film = flags.film ? Film.light(time) : 1;
   const lights = R.lights.filter(on).map((l, i) => { let k = 1; if (l.film) k = film; else if (l.fl) { const n = Math.sin(time * 23 + i * 7) * Math.sin(time * 7.3 + i) * Math.sin(time * 1.7 + i * 3); k = n > .28 * (1.6 - l.fl) ? .25 : 1; } if (l.pulse) k *= .62 + .38 * Math.sin(time * 3.2 * l.pulse + i * 2) * Math.sin(time * 1.3 * l.pulse + i); return { x: l.x, y: l.y, z: l.z, r: l.r, h: l.h, c: l.c.map(v => v * k) }; });
   const still = R.lights.filter(on).map(l => ({ x: l.x, y: l.y, z: l.z, r: l.r, c: l.film ? l.c.map(v => v * .7) : l.c })), F = R.ht ? R.ht(0, 0) : 0;
-  const K = R.key, kd = [K.t[0] - K.p[0], K.t[1] - K.p[1], K.t[2] - K.p[2]], kl = Math.hypot(...kd), lit = R.ambOn && flags[R.dark], amb = lit ? R.ambOn : R.amb, kk = R.key.on === 'film' ? film : 1;
+  const K = R.key, kd = [K.t[0] - K.p[0], K.t[1] - K.p[1], K.t[2] - K.p[2]], kl = Math.hypot(...kd), lit = R.ambOn && flags[R.dark], amb = lit ? R.ambOn : R.amb, kk = R.key.on === 'film' ? .82 * Film.shut(time) : 1;
   const sc = { eye: c.p.slice(), target: c.t.slice(), roll: (c.r || 0) * PI / 180, fov: c.f * PI / 180, time, lights, spots: [{ on: on(K), p: K.p, d: kd.map(v => v / kl), c: K.c.map(v => v * kk), in: K.in, out: K.out, range: K.range }, null, null], ambT: amb[0].slice(), ambB: amb[1].slice(), fog: R.fog.slice(), wet: R.wet || 0, refl: R.refl, reflY: R.reflY || 0, caustic: 0, items: s.back ? [s.item, s.back] : [s.item], trans: [], grade: R.grade, still, rain: R.out ? 1 : 0, probe: R.probe || [0, F + Math.min(R.h * .5, 1.7), 0], box: [R.size[0] / 2, R.h / 2, R.size[1] / 2], pk: id + lights.length + on(K) + lit };
   if (R.air) sc.air = R.air; if (s.cones) sc.trans.push(s.cones); if (s.glass) sc.trans.push(s.glass); return sc;
 }

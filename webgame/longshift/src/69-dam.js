@@ -183,7 +183,7 @@ SCN.dam = {
     { r: 'd_crest', e: [-2.6, 2.9, -2.1], e2: [-3.3, 3.0, -2.4], t: [1.2, -13.5, -44], f: 44, d: 4.6, s: 'Below it is the low town.' },
     { r: 'd_ctrl', e: [-3.9, 1.72, .75], e2: [-4.2, 1.60, .95], t: [-5.38, 1.02, 2.1], f: 36, d: 6, s: 'Two keys. Turned together, they drown it.\nThe order says six o’clock.' },
     { r: 'd_turb', e: [-1.2, 1.0, 2.2], e2: [-.4, 1.1, 1.7], t: [4.8, 1.7, -2.6], f: 44, d: 6.5, s: 'The crew stopped answering at four.\nThe turbines stopped at ten past.' },
-    { r: 'd_gate', e: [3.7, 2.8, 2.6], e2: [3.0, 2.6, 2.2], t: [-.6, .9, -1.2], f: 54, d: 6.5, s: 'Nobody sent for you.\nYou came because it was the only light on.', party: 1 }
+    { r: 'd_gate', e: [2.55, 1.62, 3.2], e2: [2.1, 1.56, 2.9], t: [-.45, 1.1, -1.2], f: 52, d: 6.5, s: 'Nobody sent for you.\nYou came because it was the only light on.', party: 1 }
   ],
   scenes: {
     wake: [

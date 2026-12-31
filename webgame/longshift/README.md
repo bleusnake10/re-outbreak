@@ -49,6 +49,7 @@ export NODE_PATH=$(npm root -g)                      # the tests need Playwright
 node test/inputs.mjs                                 # keys, controller and touch, everywhere
 node test/startsave.mjs reel                         # start, save, load, leave
 node test/reach.mjs                                  # can everything be got at
+node test/endings.mjs                                # when a night is over, and whether it counts as getting out
 node test/play.mjs reel normal 1,2,3 ines,dov,ada    # the computer plays whole nights
 node test/coop.mjs reel gentle priya walt june 180   # real pages playing together
 ```
@@ -60,9 +61,10 @@ Files in `src/` are joined in name order into one script, so names at the top le
 | `00` to `20` | helpers, settings, geometry, the WebGL2 renderer |
 | `25` to `39` | painted textures, people, clothes, creatures, items, signs |
 | `40` to `46` | rooms, collision, clocks |
+| `47`, `48` | the film on the cinema screen: where each shot is on its sheet, and the projector |
 | `50` | all sound and music, made in the browser |
 | `60` to `65` | rules, movement, creatures, partners, two-person jobs, the script engine |
 | `66` to `69` | the three nights |
 | `70` to `80` | playing together, interface, panels, main loop |
 
-`tools/` makes the people in `assets/` from public-domain MakeHuman data; `assets/CREDITS.md` has the names, the licence and the steps. Fonts are Special Elite and Barlow Condensed, with their licences in `fonts/`.
+`tools/` makes the people in `assets/` from public-domain MakeHuman data, and shoots the film the cinema shows with the game's own people and sets (`film.mjs`, `film-set.js`). `assets/CREDITS.md` has the names, the licence and the steps. Fonts are Special Elite and Barlow Condensed, with their licences in `fonts/`.

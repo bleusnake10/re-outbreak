@@ -10,7 +10,7 @@ Object.assign(UI, {
     const m = $('pn-m'); if (m && w.m) { m.style.left = clamp(w.m.v, 0, 1) * 100 + '%'; const t = $('pn-mt'); if (t.textContent !== w.m.l) t.textContent = w.m.l; } const c = $('pn-c'); if (c) { const s = w.c || ''; if (c.textContent !== s) c.textContent = s; }
   },
   pnDraw(P, w) {
-    const box = $('panel'), kind = P.panel, ks = []; box.dataset.k = kind; const mk = (key, label, off, cls, i) => { const b = el('button', (cls || '') + (ks.length === this.pnS ? ' at' : ''), label); b.disabled = !!off; const n = ks.length; b.onclick = () => { this.pnS = n; this.pnGo(n); }; ks.push([key, off]); return b; };
+    const box = $('panel'), kind = P.panel, ks = []; box.dataset.k = kind; const mk = (key, label, off, cls, i) => { const b = el('button', (cls || '') + (ks.length === this.pnS ? ' at' : ''), label); b.disabled = !!off; const n = ks.length; tapped(b, () => { this.pnS = n; this.pnGo(n); }); ks.push([key, off]); return b; };
     const head = [el('h3', '', w.t)]; if (w.b) head.push(el('p', 'pb', w.b)); if (w.m) { const g = el('div', 'gauge'), n = el('i'); n.id = 'pn-m'; for (const [a, b, c] of w.m.z || []) { const z = el('u', c || ''); z.style.left = a * 100 + '%'; z.style.width = (b - a) * 100 + '%'; g.append(z); } g.append(n); const l = el('span', 'gl', w.m.l); l.id = 'pn-mt'; head.push(g, l); } { const c = el('strong', 'pc'); c.id = 'pn-c'; head.push(c); }
     if (kind === 'pad') {
       const L = P.len || 3, d = el('div', 'kv', this.kv.padEnd(L, '–').split('').join(' ')), g = el('div', 'kg'); for (const n of ['1', '2', '3', '4', '5', '6', '7', '8', '9', 'Clear', '0', 'Leave']) g.append(mk(n, n, 0, n.length > 1 ? 'txt' : '')); const x = el('div', 'po'); for (const [k, l, off] of w.o || []) x.append(mk(k, l, off)); box.replaceChildren(...head, d, g, x);
@@ -22,7 +22,7 @@ Object.assign(UI, {
   pnGo(n) { const e = this.pnK && this.pnK[n]; if (!e) return; const [k, off] = e; if (off) return Snd.play('locked', .4); if (k === 'leave' || k === 'Leave') return Do('let'); if (k === 'Clear') { this.kv = ''; Snd.play('keypad'); return; } if (/^\d$/.test(k) && this.pnW && $('panel').dataset.k === 'pad') return this.dig(k); Snd.play('ui'); Do('pn', k); },
   dig(d) { const P = this.pnDef(); if (!P) return; Snd.play('keypad'); this.kv += d; if (this.kv.length >= (P.len || 3)) { const v = this.kv; this.kv = ''; Do('pn', v); } },
   pnKeys() {
-    const P = this.pnDef(); if (!P || !this.pnK) return; if (In.take('spc') || In.take('bag')) return Do('let'); const pad = P.panel === 'pad', n = this.pnK.length, mv = d => { let k = this.pnS; for (let i = 0; i < n; i++) { k = (k + d + n) % n; if (!this.pnK[k][1]) break; } this.pnS = k; Snd.play('ui', .6); }; for (let i = 0; i < 10; i++) if (In.take('n' + i)) pad ? this.dig(String(i)) : this.pnGo((i + 9) % 10); if (In.take('bk')) { this.kv = ''; Snd.play('keypad'); }
+    const P = this.pnDef(); if (!P || !this.pnK) return; if (In.take('spc') || In.take('bag') || In.take('back')) return Do('let'); const pad = P.panel === 'pad', n = this.pnK.length, mv = d => { let k = this.pnS; for (let i = 0; i < n; i++) { k = (k + d + n) % n; if (!this.pnK[k][1]) break; } this.pnS = k; Snd.play('ui', .6); }; for (let i = 0; i < 10; i++) if (In.take('n' + i)) pad ? this.dig(String(i)) : this.pnGo((i + 9) % 10); if (In.take('bk')) { this.kv = ''; Snd.play('keypad'); }
     const col = pad ? 3 : 1; if (In.take('left')) mv(-1); if (In.take('right')) mv(1); if (In.take('up')) mv(-col); if (In.take('down')) mv(col); if (In.take('act')) this.pnGo(this.pnS); In.take('atk');
   }
 });

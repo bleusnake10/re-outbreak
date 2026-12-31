@@ -177,7 +177,7 @@ Late.lundMot = () => { const n = npc('lund'); if (!n || G.flags.open3) return; n
 function walkOff(p) { const F = G.flags, n = Lean.of(p); if (n) { p.lean = 0; n.st = 'gone'; F.lundOn = 1; mark('lundoff'); } Script.leave(p); }
 SCN.dam = {
   n: 'High Water', time: '05:10', place: 'Harrow Dam', start: 'd_gate', at: [[1.6, -1.2, 2.6], [-.9, .6, 2.9], [2.4, .2, -2.4], [-.6, -1.4, 1.2]], exit: 'd_crest', d: 'At six the city opens the sluices. Somebody has to be there to turn the keys.',
-  crowd: ['guard', 'fitter', 'soldier', 'fitter', 'evacB', 'guard'], fev: [1, 1.1, 1, 1], dmg: [1, 1.12, 1, 1.05], noBoss: [], noSpawn: ['d_gate', 'd_crest', 'd_turb', 'd_drain'], noRoam: ['d_crest', 'd_drain', 'd_turb'],
+  crowd: ['guard', 'fitter', 'soldier', 'fitter', 'evacB', 'guard'], fev: [1, 1.1, 1, 1], dmg: [1, 1.12, 1, .94], noBoss: [], noSpawn: ['d_gate', 'd_crest', 'd_turb', 'd_drain'], noRoam: ['d_crest', 'd_drain', 'd_turb'],
   intro: [
     { r: 'd_crest', e: [-9.4, 3.8, 2.3], e2: [-8.4, 3.5, 2.4], t: [6, .8, -1.6], f: 50, d: 4.6, s: 'Harrow Dam holds back nine miles of black water.' },
     { r: 'd_crest', e: [-2.6, 2.9, -2.1], e2: [-3.3, 3.0, -2.4], t: [1.2, -13.5, -44], f: 44, d: 4.6, s: 'Below it is the low town.' },

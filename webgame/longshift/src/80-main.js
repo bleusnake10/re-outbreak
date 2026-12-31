@@ -109,7 +109,7 @@ const Game = {
   },
   /* body, two hands and whatever is in them */
   person(sc, a, far) {
-    const n = sc.items.length, o = { bones: a.rig.B, char: 1, dead: a.fever >= 100 ? 1 : 0 }; sc.items.push({ mesh: charMesh(a.id, far), ...o }); if (LOOKS[a.id].sep) sc.items.push({ mesh: handMesh(a.id, 1, a.qL, far), ...o }, { mesh: handMesh(a.id, -1, a.qR, far), ...o }); if (a.hold) sc.items.push({ mesh: itemMesh(a.hold, 1), m: a.rig.W[J.hR] }); a.its = sc.items.slice(n);
+    const n = sc.items.length, o = { bones: a.rig.B, char: 1, dead: a.fever >= 100 ? 1 : 0 }; sc.items.push({ mesh: charMesh(a.id, far), ...o }); if (LOOKS[a.id].sep) sc.items.push({ mesh: handMesh(a.id, 1, a.qL, far), ...o }, { mesh: handMesh(a.id, -1, a.qR, far), ...o }); if (a.inH) sc.items.push({ mesh: itemMesh(a.inH, 1), m: a.rig.W[J.hR] }); a.its = sc.items.slice(n);
   },
   world(sc, dt, time) {
     const r = G.view, R = ROOMS[r], F = G.flags, S_ = Stage.get(r), add = (m, M, o) => { if (m) sc.items.push(Object.assign({ mesh: m, m: M }, o)); }, an = UI.cur && G.mode === 'play' && !Net.on ? 0 : dt;

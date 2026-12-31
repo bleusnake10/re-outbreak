@@ -1,0 +1,3 @@
+// Runs the rules without a browser: loads src/*.js up to a given file into a VM with stub DOM.
+const fs = require('fs'), vm = require('vm'), path = require('path'), src = path.join(__dirname, '..', 'src');
+module.exports = (upto = '99', extra = '') => { const fsn = fs.readdirSync(src).filter(f => f.endsWith('.js') && f < upto + 'z').sort(), code = fsn.map(f => fs.readFileSync(path.join(src, f), 'utf8')).join('\n') + '\n' + extra; const ctx = { console, performance, setTimeout, clearTimeout, URLSearchParams, location: { search: '' }, navigator: {}, structuredClone, TextEncoder, TextDecoder, btoa, atob }; ctx.window = ctx; vm.createContext(ctx); vm.runInContext(code, ctx, { filename: 'game.js' }); return ctx; };

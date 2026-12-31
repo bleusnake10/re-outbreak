@@ -14,6 +14,8 @@ const Dyn = {
     b.box(0, 1.55, 4.76, 1.9, .82, .03, w, .01); b.box(0, .45, 4.80, 1.0, 1.95, .04, S(0x1a1412, P.smooth, .5, { e: .1 }), .01); b.box(0, .5, 4.83, .86, 1.8, .02, S(0xffd9a0, P.smooth, .6, { e: 1.1 }), .01); b.box(0, .30, 5.05, 1.2, .06, .5, mats.steel, .01); for (const s of [-1, 1]) { b.rod([s * .52, .6, 4.92], [s * .52, 2.2, 4.92], .02, .02, mats.brass, 8); b.box(s * .95, .72, 4.81, .22, .14, .03, S(0xff2a14, P.smooth, .3, { e: 4 }), .01); b.box(s * .95, .92, 4.81, .22, .10, .03, S(0xff8a20, P.smooth, .3, { e: 1.4 }), .01); } b.box(0, 2.46, 4.78, 1.4, .24, .03, S(0x14110e, P.smooth, .4), .006); b.rect([-.6, 2.49, 4.80], [1.2, 0, 0], [0, .18, 0], [0, 0, 1], S(0xffffff, P.atlas, .5, { e: 1.4 }), AT.exit); return b;
   })
 };
+/* the sky goes wherever the camera goes */
+const skyDome = () => mesh('sky', () => { const b = new MB(), N = 28, K = [-1.2, -.6, -.30, -.14, -.05, .02, .08, .15, .25, .40, .62, .90, 1.25, 1.5707], c = S(0xffffff, P.sky, 1), at = b.n; for (const e of K) for (let i = 0; i <= N; i++) { const a = i * TAU / N, p = [Math.cos(e) * Math.sin(a), Math.sin(e), Math.cos(e) * Math.cos(a)]; b.vert(p.map(v => v * 112), p.map(v => -v), c, i / N, e); } for (let j = 0; j < K.length - 1; j++) for (let i = 0; i < N; i++) { const q = at + j * (N + 1) + i; b.quad(q, q + 1, q + N + 2, q + N + 1); } return b; });
 Object.assign(Dyn, {
   /* the main board: slate, porcelain and brass, six ways */
   slate: () => mesh('d_slate', () => {

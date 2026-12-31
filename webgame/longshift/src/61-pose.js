@@ -44,6 +44,10 @@ function posePerson(a, dt, time) {
       case 'rail': r.r(J.aL, -.66, -.22).r(J.fL, -.30).r(J.aR, -.66, .22).r(J.fR, -.30).r(J.spine, .36 + .02 * s).r(J.neck, .22, .12 * s).r(J.tL, -.16).r(J.sL, .1).r(J.tR, .14).root(0, -.02, .04); break;
       case 'gauge': r.r(J.aR, -1.18, .10).r(J.fR, -.86 + .05 * s).r(J.aL, -.42, -.2).r(J.fL, -.95).r(J.spine, .10).r(J.neck, -.02, .06 * s); break;
       case 'lift': r.root(0, -.36, 0, .10).r(J.tL, -1.28, 0, .16).r(J.tR, -1.22, 0, -.16).r(J.sL, 1.55).r(J.sR, 1.50).r(J.spine, .44 + q * 2).r(J.aL, -.86, -.10).r(J.aR, -.86, .10).r(J.fL, -.12).r(J.fR, -.12).r(J.neck, -.26); break;
+      case 'crank': r.r(J.aR, -.92 + q, .06).r(J.fR, -.46).r(J.aL, -.62, -.14).r(J.fL, -.62).r(J.spine, .30 + .05 * Math.cos(time * CRKV)).r(J.chest, .04, .08 * Math.sin(time * CRKV)).r(J.neck, .10, .04 * s).r(J.tL, -.26).r(J.sL, .26).r(J.tR, .14).r(J.sR, .10).root(0, -.03, .03); break;
+      case 'low': kneel(r); r.r(J.spine, .34).r(J.chest, .06, .10).r(J.neck, .14, -.06 + .05 * s).r(J.aR, -.98 + q, .05).r(J.fR, -.62).r(J.aL, -.42, -.10).r(J.fL, -.95); break;
+      case 'key': r.r(J.aR, -.86 + q, .10).r(J.fR, -.62).r(J.aL, -.10, 0, .08).r(J.fL, -.34).r(J.spine, .22).r(J.chest, .04, .12).r(J.neck, .20, -.06 + .06 * s).r(J.tL, -.12).r(J.sL, .14).r(J.tR, .10).r(J.sR, .06); break;
+      case 'phone': r.r(J.aR, -1.02, .30, -.42).r(J.fR, -2.05).r(J.aL, -.60, -.70).r(J.fL, -1.30).r(J.spine, .16).r(J.chest, .02, -.04).r(J.neck, .16, -.10 + .05 * s, .05).r(J.tL, -.10).r(J.tR, .06); break;
       case 'talk': r.r(J.aL, -.16, -.1).r(J.fL, -.52 + .04 * s).r(J.aR, -.10, .1).r(J.fR, -.36).r(J.neck, .06, .05 * s).r(J.tR, .05); break;
       default: r.r(J.aR, -.86 + s * .05, .12).r(J.fR, -.76).r(J.aL, -.74, -.14).r(J.fL, -.86 - s * .04).r(J.spine, .16).r(J.neck, .22, .05 * s).r(J.tR, .06);
     } break; }
@@ -55,7 +59,18 @@ function posePerson(a, dt, time) {
   }
   if (a.lean && ['free', 'cross'].includes(a.st)) r.r(J.aL, .16, .2, .78).r(J.fL, -.62, .5).r(J.spine, .10, 0, .07).r(J.neck, 0, 0, -.06);
   if (a.look && a.st === 'free' && !a.aim) { const y = clamp(angDiff(a.yaw, Math.atan2(a.look.x - a.x, a.look.z - a.z)), -1.1, 1.1); r.r(J.neck, 0, y * .4).r(J.head, 0, y * .35); }
-  a.rig.solve(k, dt, a.x, a.y, a.z, a.yaw); if (a.rig.s !== 1 && a.st === 'man' && a.pose !== 'talk') a.rig.level(a.x, a.y, a.z); grips(a, dt); if (a.rig.HB || People.on(a.id)) People.face(a, dt, time, 0);
+  a.rig.solve(k, dt, a.x, a.y, a.z, a.yaw); if (a.rig.s !== 1 && a.st === 'man' && a.pose !== 'talk') a.rig.level(a.x, a.y, a.z); if (a.st === 'man' && (HANDY[a.pose] || (Post.def(a.stn) || {}).tap)) handsOn(a, time); grips(a, dt); if (a.rig.HB || People.on(a.id)) People.face(a, dt, time, 0);
+}
+/* how fast a handle goes round: the arm and the handle both read this. And how a receiver sits against a face */
+const CRKV = 5.6, HANDY = { crank: 1, phone: 1 }, axes_ = (X, Y, p) => { const n = v => { const l = Math.hypot(...v); return v.map(q => q / l); }; X = n(X); const k = X[0] * Y[0] + X[1] * Y[1] + X[2] * Y[2]; Y = n(Y.map((v, i) => v - X[i] * k)); return new Float32Array([...X, 0, ...Y, 0, X[1] * Y[2] - X[2] * Y[1], X[2] * Y[0] - X[0] * Y[2], X[0] * Y[1] - X[1] * Y[0], 0, ...p, 1]); };
+const HSET_ = axes_([.20, -.80, .56], [-1, -.22, .10], [-.092, .042, .056]);
+function handsOn(a, time) {
+  const W = a.rig.W, s = Math.sin(a.yaw), c = Math.cos(a.yaw), P = Post.def(a.stn) || {}, at = v => [a.x + v[0] * c + v[2] * s, a.y + v[1], a.z - v[0] * s + v[2] * c], on = (arm, q, k = .066, M) => { const H = new Float32Array(M || W[arm + 2]); for (let i = 0; i < 3; i++) H[12 + i] = q[i] + H[4 + i] * k; a.rig.reach(H, 1, arm); };
+  /* a palm laid against something: x_ is the way the back of the hand looks, y_ the way back up the arm */
+  const lay = (arm, q, x_, y_) => { const k = arm === 5 ? 1 : -1, y = axes_(y_, x_, q), H = new Float32Array(16); for (let i = 0; i < 3; i++) { H[i] = y[4 + i] * k; H[4 + i] = y[i]; H[12 + i] = q[i] + y[4 + i] * .024 + y[i] * .066; } H[8] = H[1] * H[6] - H[2] * H[5]; H[9] = H[2] * H[4] - H[0] * H[6]; H[10] = H[0] * H[5] - H[1] * H[4]; H[15] = 1; a.rig.reach(H, 1, arm); };
+  if (a.pose === 'phone') { const M = M4.mul(W[J.head], HSET_); on(8, M4.pt(M, 0, .032, 0)); const e = W[J.fR]; return lay(5, [e[12] + c * .01 + s * .01, e[13] - .045, e[14] - s * .01 + c * .01], [0, -1, 0], [c * .86 - s * .25, -.28, -s * .86 - c * .25]); }
+  const T = typeof P.tap === 'function' ? P.tap(G.flags, G.v) : P.tap; if (T) { const q = T[3] ? 0 : Math.max(0, Math.sin(time * 3.4 + a.i)) * .04; on(8, at([T[0], T[1], T[2] - q]), T[3] ? .066 : .135); if (P.lay) lay(5, at(P.lay), [0, 1, 0], [-s * .8 + c * .25, .42, -c * .8 - s * .25]); return; }
+  if (a.pose !== 'crank') return; const C = P.crk || [-.14, .84, .42, 0, .10], A = time * CRKV, R = C[4]; on(C[0] > .12 ? 5 : 8, at([C[0] + (C[3] ? 0 : Math.sin(A) * R), C[1] + Math.cos(A) * R, C[2] + (C[3] ? Math.sin(A) * R : 0)]));
 }
 /* what each hand is doing, and the left one brought to whatever takes two */
 const EMPTY = new Set(['down', 'gone', 'help', 'held', 'work', 'cross', 'hold', 'hide', 'sit', 'slumped', 'out', 'man', 'lean']), PALM = new Set(['help', 'held', 'hold', 'shove', 'work', 'down', 'duck']), _open = { open: 1 };
@@ -72,7 +87,7 @@ function poseFoe(f, dt, time) {
   if (f.ty === 'snuff') { const wind = f.st === 'wind' ? 1 : 0, leap = f.st === 'strike' && f.t < .42 ? Math.sin(f.t / .42 * PI) * .6 : 0, flip = f.st === 'stagger' || f.st === 'dead' || f.st === 'down' ? 1 : 0; f.fl = damp(f.fl || 0, flip, 12, dt); return f.rig.solve(f.x, f.y + leap, f.z, f.yaw, f.st === 'dead' ? 0 : f.ph + (wind ? time * 30 : 0) + time * .6, f.st === 'dead' ? 0 : smooth(0, .6, f.sp) + wind * .4 + .06, f.fl, leap * .5 + wind * .25, 1.15); }
   if (f.ty === 'mother') return;
   const r = f.rig.clear(), id = f.id, B = FOE[f.ty].boss, amp = smooth(0, .5, f.sp), s = Math.sin(time * 1.1 + id), lop = (id % 3 - 1) * .16; let k = 8;
-  const lie = () => { const u = f.fall || 1; r.root(0, u > 0 ? -.83 : -.82, 0, u > 0 ? -PI / 2 : PI / 2).r(J.aL, u > 0 ? .1 : -.1, 0, .75).r(J.aR, -.1, 0, -.95).r(J.fL, -.35 * u).r(J.fR, -.6 * u).r(J.tL, -.12, 0, .16).r(J.tR, .05, 0, -.10).r(J.sR, .3).r(J.neck, 0, .5); };
+  const lie = () => { const u = f.fall || 1; if (u === 2) return r.root(0, -.80, 0, 0, 0, 1.50).r(J.tL, -1.15, 0, .05).r(J.tR, -.72, 0, .10).r(J.sL, 1.35).r(J.sR, 1.05).r(J.spine, .28).r(J.chest, .22, .12).r(J.neck, .30, .1, -.12).r(J.aL, -.95, 0, -.10).r(J.aR, -.55, 0, -.20).r(J.fL, -1.25).r(J.fR, -.95).r(J.hL, .3).r(J.hR, .3); r.root(0, u > 0 ? -.83 : -.82, 0, u > 0 ? -PI / 2 : PI / 2).r(J.aL, u > 0 ? .1 : -.1, 0, .75).r(J.aR, -.1, 0, -.95).r(J.fL, -.35 * u).r(J.fR, -.6 * u).r(J.tL, -.12, 0, .16).r(J.tR, .05, 0, -.10).r(J.sR, .3).r(J.neck, 0, .5); };
   if (f.ty === 'loper' && f.st !== 'dead' && f.st !== 'down') { /* on all fours, folded wrong */
     const run = smooth(1.2, 3, f.sp), p = f.ph, S1 = Math.sin(p) * amp, C1 = Math.cos(p) * amp, leap = f.st === 'strike' && f.t < .5 ? Math.sin(f.t / .5 * PI) : 0, w = f.st === 'wind' ? 1 : 0, sg = f.st === 'stagger' ? Math.sin(clamp(f.t / f.dur, 0, 1) * PI) : 0; k = 16;
     r.root(0, -.42 - .10 * w + leap * .55 + Math.abs(S1) * .05 * run - sg * .15, 0, 1.12 - leap * .35 + w * .1 - sg * .5, 0, sg * .5).r(J.spine, .12 + .12 * S1 * run).r(J.chest, .1).r(J.neck, -.75).r(J.head, -.5 + .1 * s, 0, .3 * Math.sin(time * 2.3 + id));

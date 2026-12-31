@@ -56,6 +56,7 @@ h1,h2,h3{font-family:var(--type);font-weight:400;line-height:1.05;text-wrap:bala
 #timer{position:fixed;right:22px;top:16px;text-align:right;z-index:2;text-shadow:0 1px 4px #000,0 0 14px #000}
 #timer span{display:block;font-size:15px;color:#c8bc9c}
 #timer b{font:400 42px/1 var(--type);font-variant-numeric:tabular-nums;color:#f3e8c8}
+#timer em{display:block;font-style:normal;font-size:15px;line-height:1.35;color:#c8bc9c;font-variant-numeric:tabular-nums}
 #timer.red b{color:#ff6248}
 #stamp{position:fixed;left:50%;top:21%;transform:translate(-50%,0) rotate(-5deg);font:400 clamp(19px,2.7vw,30px)/1 var(--type);color:#e2543c;border:3px solid currentColor;padding:12px 18px 6px;z-index:3;text-shadow:0 0 12px #000a}
 #stamp.go{animation:stamp 3.6s both}

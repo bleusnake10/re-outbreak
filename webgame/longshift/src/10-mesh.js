@@ -1,7 +1,7 @@
 /* ---------- mesh builder ----------
    vertex: pos3 nrm3 col3+emissive mat4(pattern, rough, metal, alpha) bone3(bone0, bone1, weight) uv2
    Style: {c:hex, e:emissive, p:pattern, r:roughness, m:metal, a:alpha}                                        */
-const P = { plain: 0, tile: 1, plank: 2, concrete: 3, metal: 4, cloth: 5, crust: 6, skin: 7, wood: 8, smooth: 9, water: 10, terrazzo: 11, slab: 12, sea: 14, deck: 15, wall: 16, atlas: 20, cone: 21, glass: 22, soft: 23, skin2: 24, wax: 25, brick: 26, carpet: 27, film: 28, hair: 29, tool: 30 };
+const P = { plain: 0, tile: 1, plank: 2, concrete: 3, metal: 4, cloth: 5, crust: 6, skin: 7, wood: 8, smooth: 9, water: 10, terrazzo: 11, slab: 12, sea: 14, deck: 15, wall: 16, falls: 17, sky: 18, atlas: 20, cone: 21, glass: 22, soft: 23, skin2: 24, wax: 25, brick: 26, carpet: 27, film: 28, hair: 29, tool: 30 };
 const S = (c, p = 0, r = .7, o) => Object.assign({ c, p, r, e: 0, m: 0, a: 1 }, o);
 const VS = 19;
 class MB {

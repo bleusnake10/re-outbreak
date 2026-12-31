@@ -8,7 +8,7 @@ const Stage = {
     this.nav(S_); return S_;
   },
   /* GPU upload is separate so rules can run without a canvas */
-  mesh(id) { const s = this.get(id); if (!s.up && R3.gl) { s.up = 1; s.item = { mesh: R3.mesh(s.kit.o) }; s.glass = s.kit.t.n ? { mesh: R3.mesh(s.kit.t) } : null; s.cones = s.kit.c.n ? { mesh: R3.mesh(s.kit.c), add: 1 } : null; s.kit.o = s.kit.t = s.kit.c = null; } return s; },
+  mesh(id) { const s = this.get(id); if (!s.up && R3.gl) { s.up = 1; s.item = { mesh: R3.mesh(s.kit.o) }; s.back = s.kit.f.n ? { mesh: R3.mesh(s.kit.f), noShadow: 1 } : null; s.glass = s.kit.t.n ? { mesh: R3.mesh(s.kit.t) } : null; s.cones = s.kit.c.n ? { mesh: R3.mesh(s.kit.c), add: 1 } : null; s.kit.o = s.kit.t = s.kit.c = s.kit.f = null; } return s; },
   leaf(L) { const k = L.style + (L.w || 1.1); if (!(k in this.leaves)) { const b = buildLeaf(L.style, L.w || 1.1, doorH(L)); this.leaves[k] = b && R3.gl ? R3.mesh(b) : null; } return this.leaves[k]; },
   /* a pair of doors: each half hangs from its own side */
   half(L) { const k = L.style + (L.w || 1.1) + 'h'; if (!(k in this.leaves)) this.leaves[k] = [0, 1].map(i => R3.gl ? R3.mesh(buildLeaf(L.style, L.w || 1.1, doorH(L), i)) : null); return this.leaves[k]; },
@@ -75,6 +75,6 @@ function roomScene(id, camI, time, flags) {
   const lights = R.lights.filter(on).map((l, i) => { let k = 1; if (l.film) k = film; else if (l.fl) { const n = Math.sin(time * 23 + i * 7) * Math.sin(time * 7.3 + i) * Math.sin(time * 1.7 + i * 3); k = n > .28 * (1.6 - l.fl) ? .25 : 1; } if (l.pulse) k *= .62 + .38 * Math.sin(time * 3.2 * l.pulse + i * 2) * Math.sin(time * 1.3 * l.pulse + i); return { x: l.x, y: l.y, z: l.z, r: l.r, h: l.h, c: l.c.map(v => v * k) }; });
   const still = R.lights.filter(on).map(l => ({ x: l.x, y: l.y, z: l.z, r: l.r, c: l.film ? l.c.map(v => v * .7) : l.c })), F = R.ht ? R.ht(0, 0) : 0;
   const K = R.key, kd = [K.t[0] - K.p[0], K.t[1] - K.p[1], K.t[2] - K.p[2]], kl = Math.hypot(...kd), lit = R.ambOn && flags[R.dark], amb = lit ? R.ambOn : R.amb, kk = R.key.on === 'film' ? film : 1;
-  const sc = { eye: c.p.slice(), target: c.t.slice(), roll: (c.r || 0) * PI / 180, fov: c.f * PI / 180, time, lights, spots: [{ on: on(K), p: K.p, d: kd.map(v => v / kl), c: K.c.map(v => v * kk), in: K.in, out: K.out, range: K.range }, null, null], ambT: amb[0].slice(), ambB: amb[1].slice(), fog: R.fog.slice(), wet: R.wet || 0, refl: R.refl, reflY: R.reflY || 0, caustic: 0, items: [s.item], trans: [], grade: R.grade, still, rain: R.out ? 1 : 0, probe: R.probe || [0, F + Math.min(R.h * .5, 1.7), 0], box: [R.size[0] / 2, R.h / 2, R.size[1] / 2], pk: id + lights.length + on(K) + lit };
-  if (s.cones) sc.trans.push(s.cones); if (s.glass) sc.trans.push(s.glass); return sc;
+  const sc = { eye: c.p.slice(), target: c.t.slice(), roll: (c.r || 0) * PI / 180, fov: c.f * PI / 180, time, lights, spots: [{ on: on(K), p: K.p, d: kd.map(v => v / kl), c: K.c.map(v => v * kk), in: K.in, out: K.out, range: K.range }, null, null], ambT: amb[0].slice(), ambB: amb[1].slice(), fog: R.fog.slice(), wet: R.wet || 0, refl: R.refl, reflY: R.reflY || 0, caustic: 0, items: s.back ? [s.item, s.back] : [s.item], trans: [], grade: R.grade, still, rain: R.out ? 1 : 0, probe: R.probe || [0, F + Math.min(R.h * .5, 1.7), 0], box: [R.size[0] / 2, R.h / 2, R.size[1] / 2], pk: id + lights.length + on(K) + lit };
+  if (R.air) sc.air = R.air; if (s.cones) sc.trans.push(s.cones); if (s.glass) sc.trans.push(s.glass); return sc;
 }

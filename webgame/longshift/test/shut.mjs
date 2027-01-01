@@ -34,4 +34,4 @@ const R = await p.evaluate(() => {
     c.order = 'follow'; me.room = 'd_turb'; me.x = 0; me.z = 3.5; g.step(60 * 14); T('and the partner does not stay behind to stare at it', { partner: c.room, order: c.order }, c.room === 'd_turb' || c.order === 'scout'); }
   Game.intent = int0; return out;
 });
-console.log(R.join('\n')); console.log(R.some(l => l.startsWith('FAIL')) ? 'SOMETHING FAILED' : 'ALL PASSED'); await b.close();
+console.log(R.join('\n')); console.log(R.some(l => l.startsWith('FAIL')) ? 'SOMETHING FAILED' : 'ALL PASSED'); await b.close(); process.exitCode = R.some(l => l.startsWith('FAIL')) ? 1 : 0;

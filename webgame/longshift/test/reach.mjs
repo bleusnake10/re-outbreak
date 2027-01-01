@@ -2,7 +2,7 @@
 import { createRequire } from 'module'; const require = createRequire(import.meta.url); const { chromium } = require('playwright');
 const b = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] }); const p = await b.newPage({ viewport: { width: 320, height: 180 } }); p.setDefaultNavigationTimeout(180000); p.on('pageerror', e => console.log('ERR', e.message, (e.stack || '').split('\n')[1]));
 await p.addInitScript(() => { window.__shot = 1; }); await p.goto('file://' + (process.env.LS || new URL('../dist/longshift.html', import.meta.url).pathname)); await p.waitForFunction(() => window.__game && document.body.classList.contains('ready'), null, { timeout: 60000 });
-console.log(await p.evaluate(() => {
+const R_ = await p.evaluate(() => {
   const g = __game, { Game, Stage, ROOMS, DOORS, SCN, Script } = g, out = []; Game.hold = 1; Game.auto = 2;
   for (const scn of Object.keys(SCN)) for (const diff of ['gentle', 'normal', 'hard', 'grim']) for (const seed of [1, 2, 3, 4, 5, 6]) {
     Game.start({ scn, diff, seed, party: [{ id: 'walt', ctl: 'me' }] }); const G = g.G, S = SCN[scn];
@@ -15,5 +15,12 @@ console.log(await p.evaluate(() => {
     for (const id in S.mine || {}) { const [r, x, z] = S.mine[id].at, n = near(r, x, z); if (n > 1.0) say(`${r} mine ${id} nearest ${n.toFixed(2)}`); }
     for (const id in S.posts || {}) { const P = S.posts[id]; if (!P.room || P.x === undefined) continue; const n = near(P.room, P.x, P.z); if (P.free ? n > 1.4 : n > (P.r || 1.05) - .12) say(`${P.room} post ${id} r${P.r || 1.05} nearest ${n.toFixed(2)}`); if (!P.free && Stage.blocked(Stage.get(P.room), P.x, P.z, .2)) say(`${P.room} post ${id}: the person stands inside something at ${P.x},${P.z}`); }
     const FL = [{}, { power: 1, bus: 1, steam: 1, fire: 1, wheel: 1, float: 1, engine: 1, ready: 1, power3: 1, awake: 1, motherdead: 1, in_keyred: 1, in_keyblue: 1 }, { power3: 1, open3: 1 }]; for (const fl of FL) { G.v.clock = { t: 50 }; for (const r in ROOMS) if (ROOMS[r].scn === scn) { S.objs({ ...G.me, room: r, inv: [], own: { k: 'x' } }, (x, z, R, l) => { const n = near(r, x, z); if (n > R - .12) say(`${r} action "${l}" r${R} nearest ${n.toFixed(2)}`); }, { ...fl }, r); } }
-  } return out.join('\n') || 'all reachable'; }));
-await b.close();
+  }
+  /* somebody pressed against the side of a drop: the way out stays on their own level, and never goes up over the edge */
+  let spots = 0; for (const r in ROOMS) { if (!ROOMS[r].ht) continue; Game.start({ scn: ROOMS[r].scn, diff: 'normal', seed: 3, party: [{ id: 'walt', ctl: 'me' }] }); const s = Stage.get(r); Stage.over(s, Script.blocks(r)); const sg = s.dy || s.g, C = Stage.CELL, d = DOORS[r][0], F = Stage.flood(s, d.ix, d.iz), H = (x, z) => Stage.ht(s, x, z), bad = [];
+    for (let c = 0; c < F.length; c++) { if (!sg[c]) continue; const x = -s.W / 2 + (c % s.nw + .5) * C, z = -s.D / 2 + ((c / s.nw | 0) + .5) * C, h0 = H(x, z), e = [[1, 0], [-1, 0], [0, 1], [0, -1]].find(([i, j]) => Math.abs(H(x + i * .25, z + j * .25) - h0) > .5 && Math.abs(H(x + i * .1, z + j * .1) - h0) < .2); if (!e) continue; const X = x + e[0] * .1, Z = z + e[1] * .1; if (Stage.blocked(s, X, Z, .2)) continue; const n = Stage.near(s, X, Z), P = n >= 0 && F[n] >= 0 && Stage.path(s, X, Z, d.ix, d.iz); if (!P) continue; spots++; let h = H(X, Z), q = [X, Z], over = 0;
+      for (const k of P.slice(1)) { const L = Math.max(1, Math.ceil(Math.hypot(k[0] - q[0], k[1] - q[1]) / .06)); for (let i = 1; i <= L; i++) { const v = H(q[0] + (k[0] - q[0]) * i / L, q[1] + (k[1] - q[1]) * i / L); if (Math.abs(v - h) > .4) over = 1; h = v; } q = k; } if (over) bad.push(X.toFixed(1) + ',' + Z.toFixed(1)); }
+    if (bad.length) out.push(`${r} ${bad.length} spots at a drop whose way out goes over the edge: ${bad.slice(0, 6).join(' ')}`); }
+  if (spots < 50) out.push(`only ${spots} spots at a drop were tried`);
+  return out.join('\n') || `all reachable, and the way out from ${spots} spots at a drop keeps to its own level`; });
+console.log(R_); process.exitCode = R_.startsWith('all reachable') ? 0 : 1; await b.close();

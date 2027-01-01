@@ -37,7 +37,7 @@ const Pack = {
       const turn = (g, k) => { f.yaw = turnTo(f.yaw, Math.atan2(g.x, g.z), k * dt); }, sharp = g => clamp(1.25 - Math.abs(angDiff(f.yaw, Math.atan2(g.x, g.z))) * .75, .25, 1);
       if (f.lure) { f.lure[2] -= dt; const g = goTo(f, f.lure[0], f.lure[1], dt); if (g.d > .55) { turn(g, 8); mv = (g.d > 2.5 ? 3.8 : 1.5) * sharp(g); } else f.atk = 1; if (f.lure[2] <= 0) { f.lure = null; f.hT = -99; } }
       else if (known && T) {
-        f.lost = 0; f.trail = null; const g = goTo(f, f.hx, f.hz, dt), clear = Stage.sight(S_, f.x, f.z, f.hx, f.hz), free = f.cool <= 0 && !this.busy(f);
+        f.lost = 0; f.trail = null; const g = goTo(f, f.hx, f.hz, dt), clear = Stage.sight(S_, f.x, f.z, f.hx, f.hz), free = f.cool <= 0 && !this.busy(f) && myTurn(f, T);
         if (T.st === 'down') { if (hd < .85) { if (f.cool <= 0) { nibble(f, T, 4, 1.5); sfx('bite', f, .6); } } else { turn(g, 7); mv = 2.4 * sharp(g); } }
         else if (free && clear && hd < 3.3) { f.st = 'wind'; f.t = 0; sfx('growl', f, 1.3); }
         else if (!free && hd < 5) { /* round and round, just out of reach */ const o = f.orbit || (f.orbit = f.id % 2 ? 1 : -1), a = Math.atan2(f.x - f.hx, f.z - f.hz) + o * .75, R = 2.9 + (f.id % 3) * .35, q = goTo(f, f.hx + Math.sin(a) * R, f.hz + Math.cos(a) * R, dt); turn(q, 7); mv = (hd < 1.7 ? 3.3 : 2.35) * sharp(q); if (f.skT > .6 && f.sp < .5) f.orbit = -o; }

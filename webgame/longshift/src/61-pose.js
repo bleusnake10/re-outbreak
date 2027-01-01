@@ -118,7 +118,7 @@ function poseTorn(f, r, time) {
   }
   /* the long arms hang forward of him, and swing late */
   r.r(L, -.42 - .10 * a + .30 * Math.sin(f.ph - .5) * amp + .03 * br, 0, .34 + .03 * s).r(R, -.42 - .10 * a - .30 * Math.sin(f.ph - .5) * amp - .03 * br, 0, -.34 + .03 * s).r(J.fL, -.66 - .14 * S).r(J.fR, -.66 + .14 * S).r(J.hL, .22 + .06 * br).r(J.hR, .22 - .06 * br);
-  if (f.lull > 0 && f.sp < .2) r.r(J.spine, .18).r(J.neck, .62).r(J.head, .28).r(L, -.45, -.62, -.42).r(R, -.45, .62, .42).r(J.fL, -1.0).r(J.fR, -1.0);
+  if (f.ll && f.sp < .2) r.r(J.spine, .18).r(J.neck, .62).r(J.head, .28).r(L, -.45, -.62, -.42).r(R, -.45, .62, .42).r(J.fL, -1.0).r(J.fR, -1.0);
   if (f.st === 'bang') { k = 17; const q = Math.sin(time * 6.5 + id); r.r(L, -1.35 - .6 * q).r(R, -1.35 + .6 * q).r(J.spine, .15 * Math.abs(q)).r(J.chest, 0, .22 * q); }
   if (f.st === 'grab') { k = 14; r.r(L, -.95, -.25).r(R, -.95, .25).r(J.neck, .2 + .1 * Math.sin(time * 9)); }
   if (f.st === 'stagger') { /* he folds round the thing in his chest */ k = 15; const e = smooth(0, .22, t) * smooth(f.dur, f.dur - .55, t), q = .04 * Math.sin(time * 13) * e; r.root(0, -.30 * e, 0, .08 * e).r(J.spine, .46 * e + q).r(J.chest, .24 * e).r(J.neck, .42 * e).r(L, -.35 * e, -.60 * e, -.55 * e).r(J.fL, -1.05 * e).r(R, -.55 * e, 0, .10 * e).r(J.fR, .25 * e).r(J.tL, -1.05 * e).r(J.sL, 1.15 * e).r(J.tR, -.05 * e).r(J.sR, 1.30 * e).r(J.ftL, -.15 * e).r(J.ftR, .45 * e); }
@@ -154,7 +154,7 @@ function poseFoe(f, dt, time) {
   else {
     walkPose(r, f.ph, amp * (B ? .8 : .72), 0, 1.6); if (!B) r.r(J.tL, -.05).r(J.sR, .14 * amp + .05).root(0, -.03, 0, 0, 0, .05 * Math.sin(f.ph) * amp);
     if (f.ty === 'usher') { /* upright, polite, light held out */ const sw = f.swp || 0; r.r(J.spine, .02).r(J.aR, -1.42, .15 + sw * .5, 0).r(J.fR, -.12).r(J.aL, -.15 + .1 * Math.sin(f.ph) * amp, 0, .18).r(J.fL, -.9, 0, -.2).r(J.neck, .05, sw * .7, .10 + .08 * Math.sin(time * .7)).r(J.head, 0, 0, .1 * Math.sin(time * 5.1) * (Math.sin(time * .8) > .8 ? 1 : 0)); }
-    else if (f.ty === 'chandler') r.r(J.aL, .2 * Math.sin(f.ph) * amp - .2, 0, .32).r(J.aR, -.62 - .12 * Math.sin(f.ph) * amp, .15, -.22).r(J.fL, -.5).r(J.fR, -.75).r(J.spine, .16).r(J.neck, .12 + .04 * s);
+    else if (f.ty === 'chandler') r.r(J.aL, .2 * Math.sin(f.ph) * amp - .2, 0, .32).r(J.aR, -.62 - .12 * Math.sin(f.ph) * amp, .15, -.22).r(J.fL, -.5).r(J.fR, -.75).r(J.spine, .16).r(J.neck, .12 + .04 * s), f.ll && f.sp < .2 && r.r(J.aL, -.50, -.42, -.30).r(J.fL, -.85).r(J.hL, -.15).r(J.aR, .10 + .04 * Math.sin(time * 1.7), .62, .20).r(J.fR, -.34 + .10 * Math.sin(time * 1.7)).r(J.hR, .30).r(J.spine, .10).r(J.neck, .40).r(J.head, .22, -.18);
     else if (f.ty === 'wick') r.r(J.aL, -.5 - .2 * s, 0, .35).r(J.aR, -.45 + .2 * s, 0, -.4).r(J.fL, -.9).r(J.fR, -.8).r(J.hL, .6).r(J.hR, .6).r(J.spine, .1 + .04 * Math.sin(time * 7 + id), 0, .05 * Math.sin(time * 5)).r(J.neck, -.25, .2 * s, .12);
     else { const up = f.st === 'chase' || f.st === 'bang' || f.st === 'cross' ? .55 + .35 * Math.sin(id * 1.7) : .05; r.r(J.aL, -up * 1.5 + .06 * s, -.1, .12).r(J.aR, -up * (id % 2 ? .4 : 1.35) - .05 * s, .1, -.12).r(J.fL, -.35).r(J.fR, -.5).r(J.hL, .5).r(J.hR, .55).r(J.spine, .20 + .04 * s, 0, lop).r(J.chest, .08, .1 * s).r(J.neck, .10, .15 * s, -lop * 1.5 + .22 * Math.sin(id)); }
     if (f.st === 'bang') { k = 16; const q = Math.sin(time * 5 + id); r.r(J.aL, -1.2 - .5 * q).r(J.aR, -1.1 + .5 * q).r(J.fL, -.5).r(J.fR, -.5).r(J.spine, .15 + .12 * Math.abs(q)); }

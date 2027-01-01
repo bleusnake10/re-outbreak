@@ -29,6 +29,8 @@ const Cam = {
     const s = this.span(q, x, z); if (!s || y < s[0] + .22 || y > s[1]) return false; const m = .17;
     for (const L of [q.big, this.more]) for (const b of L) { if (y > b[4] + .12) continue; if (b[5] ? hyp(x - (b[0] + b[2]) / 2, z - (b[1] + b[3]) / 2) < b[5] + m : x > b[0] - m && x < b[2] + m && z > b[1] - m && z < b[3] + m) return false; } return true;
   },
+  /* is this inside of something, and not only close to it */
+  sunk(q, x, y, z) { const m = .03; return [q.big, q.thin, this.more].some(L => L.some(b => y < b[4] + .1 && (b[5] ? hyp(x - (b[0] + b[2]) / 2, z - (b[1] + b[3]) / 2) < b[5] + m : x > b[0] - m && x < b[2] + m && z > b[1] - m && z < b[3] + m))); },
   more: [],
   /* metres it may go from P along D, wanting L. If it starts inside of something it gets out of that first */
   cast(q, P, D, L) {
@@ -86,6 +88,8 @@ const Cam = {
     /* between two things it would sooner come in behind you than come up close. When something does get in the way it goes in quickly and comes out slowly, and either way it travels: for the tenth of a second that takes it may be inside of something, where there is nothing to be seen of it */
     const O = clamp(this.sd * this.out, -rm[-1], rm[1]), B = [-F[0], -F[1], -F[2]]; let o = O, L = 0, bs = -9, bi = 0; for (const i of [1, .7, .4, .1]) { const x = O * i, A = [P[0] + R[0] * x, P[1], P[2] + R[2] * x], l = this.clear(q, A, B, this.cast(q, A, B, this.back)), s = l / this.back - (1 - i) * .36 + (i === this.sl ? .07 : 0); if (s > bs) { bs = s; L = l; o = x; bi = i; } if (i === 1 && l > this.back * .97) break; } this.sl = bi;
     const ease = (a, b, t) => damp(a, b, b < a ? 17 : t, dt); this.sh = sn ? o : Math.sign(o) * ease(Math.sign(o) === Math.sign(this.sh) ? Math.abs(this.sh) : 0, Math.abs(o), 7); this.arm = sn ? L : ease(this.arm, L, per && p.aim ? 9 : 4.5);
+    /* on its way through the edge of something it does not dawdle */
+    if (!sn && this.sunk(q, P[0] + R[0] * this.sh + B[0] * this.arm, P[1] + B[1] * this.arm, P[2] + R[2] * this.sh + B[2] * this.arm)) { this.arm = damp(this.arm, L, 12, dt); this.sh = damp(this.sh, o, 12, dt); }
     const e = [P[0] + R[0] * this.sh + B[0] * this.arm, P[1] + B[1] * this.arm, P[2] + R[2] * this.sh + B[2] * this.arm], w = this.way(q, e[0], e[2]);
     /* but never of the walls, the floor or the ceiling */
     { const X = q.W + .11, Z = q.D + .11, in_ = (v, a, b) => v < a && v > a - .24 ? a : v > b && v < b + .24 ? b : v; if (!w) { e[0] = in_(e[0], -X, X); e[2] = in_(e[2], -Z, Z); } const h = this.span(q, e[0], e[2]), y = h ? clamp(e[1], h[0] + .1, h[1] + .1) - e[1] : 0; this.ly = sn ? y : damp(this.ly, y, y ? 22 : 6, dt); e[1] += this.ly; }

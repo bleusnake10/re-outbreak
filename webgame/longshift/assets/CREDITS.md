@@ -14,9 +14,13 @@ Nothing asks for a credit. These are the people who made it possible:
 
 CC0 1.0: https://creativecommons.org/publicdomain/zero/1.0/
 
-**Not from there:** the wax, wounds, stubble, beards, hats, glasses, badges, straps, aprons, lettering, masks and every
-creature are this game's own work (`src/28-human.js`, `src/29-wear.js`, `src/33-beasts.js`), as are all movements. The motion
-capture in that package was not used.
+**Not from there:** the wax, wounds, stubble, beards, hats, glasses, badges, straps, aprons, lettering and masks are this
+game's own work (`src/28-human.js`, `src/29-wear.js`), and so are all movements. The motion capture in that package was not used.
+
+**The big ones** stand on the same base bodies, reshaped and stretched. The long coats, what is under them, the clawed second
+form, the wax and the candles were modelled for this game (`src/33-beasts.js`, `src/33-giant.js`). Only the trousers of one
+outfit were kept. **The dog** is this game's own sculpture from the first line to the last (`tools/hound.py`,
+`src/33-hound.js`): nobody else's model went into it.
 
 ## The files
 
@@ -26,6 +30,7 @@ capture in that package was not used.
 | `p_<look>.mesh` | one finished person: where every point stands, which bones move it, how shadowed it is |
 | `skin_*`, `h_*`, `brow`, `eye` | colour pictures |
 | `c_*`, `n_*` | cloth: grey detail (dyed in the game) and surface relief |
+| `d_lurcher.mesh` | the dog, as `tools/hound.py` makes it |
 | `film0`, `film1` | what the Regent shows: every frame of *The Lantern Keeper*, a trailer, and the Health Board's reel |
 
 ## Making them again
@@ -37,7 +42,11 @@ ARA3D=/path/to/ara3d-data/assets/ python3 bake.py            # everybody, pictur
 ARA3D=/path/to/ara3d-data/assets/ python3 bake.py notex dov  # one person, shapes only
 ```
 
-Needs Python 3 with numpy and Pillow.
+Needs Python 3 with numpy and Pillow. The dog is made on its own, and needs scipy, scikit-image, numba and fast-simplification too:
+
+```
+python3 tools/hound.py                       # assets/d_lurcher.mesh
+```
 
 The film is not footage from anywhere. It is staged inside the game, with its people, coats and renderer, and shot in grey:
 

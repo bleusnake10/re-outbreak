@@ -25,7 +25,7 @@ let G = null; const Mesh = {};
 const mesh = (k, f) => Mesh[k] || (Mesh[k] = R3.gl ? R3.mesh((() => { const r = f(); if (!(r instanceof MB)) throw new Error('mesh ' + k); return r; })()) : {});
 const itemMesh = (k, held) => mesh((held ? 'h_' : 'w_') + k, () => { const b = new MB(); (held ? IM : PM)[k](b); return b; });
 const alive = a => a.st !== 'gone' && a.st !== 'out', able = a => alive(a) && a.st !== 'down', here = o => o.room === G.view;
-const near = v => 1 / (1 + v * v * .02), QUIET = { collar: .5, growl: .3, snarl: .3, yelp: .25, scrab: .6, bang: .3, shot: .35, coach: .4, roar: .4, slam: .35, glass: .4, moan: .22, shutter: .3, horn: 1, knockd: .5, slide: .3, alarm: .7, trolley: .45, cry: .45 };
+const near = v => 1 / (1 + v * v * .02), QUIET = { collar: .5, growl: .3, snarl: .3, yelp: .25, scrab: .6, bang: .3, shot: .35, coach: .4, roar: .4, slam: .35, glass: .4, moan: .22, shutter: .3, horn: 1, knockd: .5, slide: .3, alarm: .7, trolley: .45, cry: .45, stir: .6, settle: .5, pickl: .45, ring: .55 };
 /* where a sound is across the picture; what comes through a wall comes from its door */
 const earPan = (x, z) => { const s = R3sc; if (!s || !s.eye || !s.target) return 0; const fx = s.target[0] - s.eye[0], fz_ = s.target[2] - s.eye[2], dx = x - s.eye[0], dz = z - s.eye[2]; return clamp((dz * fx - dx * fz_) / ((hyp(fx, fz_) || 1) * (hyp(dx, dz) || 1)) * .95, -.8, .8); };
 const hearAt = (k, room, x, z, v) => { if (!Snd.ac) return; if (!room) return Snd.play(k, v); if (room === G.view) return Snd.play(k, v * (G.me ? near(hyp(x - G.me.x, z - G.me.z)) : 1), 0, earPan(x, z)); if (QUIET[k] && DOORS[G.view]) { const d = DOORS[G.view].find(d => d.to === room); if (d) Snd.play(k, v * QUIET[k], 1, earPan(d.x, d.z)); } };
@@ -100,7 +100,7 @@ const holder = (p, k) => [p, ...G.party].find(a => able(a) && a.room === p.room 
 const spend = (p, k) => { const a = holder(p, k); if (!a) return null; Bag.take(a, Bag.find(a, k)); return a; };
 
 /* ---------- particles and marks ---------- */
-const FXN = ['spray', 'mist', 'flash', 'mark', 'bits', 'splash', 'quake', 'scraps'];
+const FXN = ['spray', 'mist', 'flash', 'mark', 'bits', 'splash', 'quake', 'scraps', 'flick'];
 const Fx = {
   p: [], marks: [], rags: [], shake: 0,
   go(k, ...a) { Net.ev('f', FXN.indexOf(k), ...a.map(v => typeof v === 'number' ? +v.toFixed(2) : v)); this[k](...a); },

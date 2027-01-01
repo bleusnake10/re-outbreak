@@ -66,7 +66,7 @@ const ALIAS = {
 
 const HATS = { walt: 1, tully: 1, usher: 1, evacA: 1, fitter: 1, guard: 1, evacB: 2, soldier: 2, soldierB: 2, wick: 2 };   /* 2: nothing shows from under it */
 /* nobody in a crowd wears quite what the next one does: turn of hue, brightness, hair. A uniform only fades */
-const DYES = [[0, 1, 1], [2.1, .92, .60], [4.2, 1.08, 1.5], [1.0, .78, 1.2], [5.3, 1.16, .75], [3.3, .88, 1.9], [0, .70, .5]], dyeOf = f => { const k = f.look || ''; if (f.ty !== 'walker' || !k.startsWith('w_')) return null; const i = (f.id * 5 + (f.id >> 3)) % 7, q = DYES[i]; return /patron|evac|volunteer/.test(k) ? q : [k === 'w_robe' && i % 2 ? 3.1 : 0, .78 + .055 * i, q[2]]; };
+const DYES = [[0, 1, 1], [2.1, .92, .60], [4.2, 1.08, 1.5], [1.0, .78, 1.2], [5.3, 1.16, .75], [3.3, .88, 1.9], [0, .70, .5]], dyeOf = f => { const k = f.look || ''; if (f.ty !== 'walker' || !k.startsWith('w_')) return null; const n = f.dn || f.id /* one who has got up keeps the coat they were lying in */, i = (n * 5 + (n >> 3)) % 7, q = DYES[i]; return /patron|evac|volunteer/.test(k) ? q : [k === 'w_robe' && i % 2 ? 3.1 : 0, .78 + .055 * i, q[2]]; };
 const bodyWide = k => (People.on(k) && DRESS[People.id(k)] || {}).w || 0;
 const bodyScale = (k, d = 1) => { const c = People.on(k) && DRESS[People.id(k)]; return c && c.s || d; };
 const People = {

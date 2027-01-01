@@ -15,7 +15,7 @@ function npcTurns(n) { if (!n || n.st === 'gone') return; n.st = 'gone'; const f
 
 const Script = {
   /* moving colliders, rebuilt when something changes */
-  blocks(room) { const b = SCN[G.scn].blocks; return b ? b(room, G.flags) || _none : _none; },
+  blocks(room) { const b = SCN[G.scn].blocks; return Dread.walls(room, b ? b(room, G.flags) || _none : _none); },
   /* are they leaning on this door from the other side? */
   pushing(id, room) { const q = G.doors[id]; if (q && q.op) return !q.br && !!G.flags.siege; return G.foes.some(f => f.trail && f.trail.id === id && f.room !== room && hyp(f.x - f.trail.x, f.z - f.trail.z) < 1.1 && !['dead', 'down'].includes(f.st)); },
   opens: room => Object.keys(G.doors).filter(k => G.doors[k].op && G.doors[k].room === room).map(k => ({ id: k, ...G.doors[k] })),
@@ -49,7 +49,7 @@ const Script = {
   /* keeps the empty rooms from staying empty */
   direct(dt) {
     const D = DF(), S = SCN[G.scn], V = G.v; V.dir = (V.dir === undefined ? 40 : V.dir) - dt; if (V.dir > 0) return; V.dir = rr(38, 66) / Math.max(.6, D.pop) * [2, 1.7, 1.35, 1.15, 1][Math.min(4, G.party.filter(alive).length)] * clamp(1 + (G.kills - 16) * [.05, .035, .02, .01][D.set], 1, 2.6); if (V.quiet > 0 || (S.calm && S.calm())) return; const live = G.foes.filter(f => f.st !== 'dead'); const m = mob(); if (live.length > 11 + m * 3) return;
-    const H = humans(), occ = new Set(H.map(a => a.room)), cand = Object.keys(ROOMS).filter(r => ROOMS[r].scn === G.scn && !occ.has(r) && !ROOMS[r].calm && !(S.noSpawn || []).includes(r) && !(G.party.length < 2 && r === S.lone) && live.filter(f => f.room === r).length < 2 + m && H.some(h => routeLen(r, h.room) < 3)); if (!cand.length) return; const r = pick(cand), ty = pick(S.mix(D.set)), [x, z] = spot(r); newFoe(ty, r, x, z, ty === 'lurcher' && rnd() < .5 ? { st: 'slump', sleep: 1 } : { hunt: rnd() < .35 + m * .1 ? 1 : 0 });
+    const H = humans(), occ = new Set(H.map(a => a.room)), cand = Object.keys(ROOMS).filter(r => ROOMS[r].scn === G.scn && !occ.has(r) && !ROOMS[r].calm && !(S.noSpawn || []).includes(r) && !(G.party.length < 2 && r === S.lone) && live.filter(f => f.room === r).length < 2 + m && H.some(h => routeLen(r, h.room) < 3)); if (!cand.length) return; const r = pick(cand), ty = pick(S.mix(D.set)), [x, z] = spot(r); if (ty === 'walker' && Dread.stands(cand)) return; const o = ty === 'lurcher' && rnd() < .5 ? { st: 'slump', sleep: 1 } : { hunt: rnd() < .35 + m * .1 ? 1 : 0 }; if (ty === 'walker' && V.nxl) { o.look = V.nxl; V.nxl = 0; } newFoe(ty, r, x, z, o);
   },
   /* what comes over the wall: now and then something on four legs, and never more than a pair of dogs at a time */
   beast(room, p) { return rnd() >= p ? 'walker' : DF().set && rnd() < .45 || G.foes.filter(f => f.ty === 'lurcher' && f.room === room && f.st !== 'dead').length > 1 ? (DF().set ? 'loper' : 'walker') : 'lurcher'; },
@@ -66,7 +66,7 @@ const Script = {
     const up = G.party.some(a => able(a)), self = left.some(a => a.inv.some(i => i && ITEMS[i.k].hp) || grit(a)); V.fail = !up && !self ? (V.fail || 0) + dt : 0; if (V.fail > 7) Game.finish(G.party.some(a => a.saved), 'down');
   },
   step(dt) {
-    const S = SCN[G.scn], V = G.v; for (const n of G.npcs) n.t += dt; Post.tick(dt); this.direct(dt); if (G.flags.siege) this.siege(dt); if (S.step) S.step(dt, G.flags, V); if (V.clock) { const o = V.clock.t; V.clock.t -= dt; for (const m of [60, 30, 10]) if (o > m && V.clock.t <= m) Script.on('clock', m); if (o > 0 && V.clock.t <= 0) S.zero && S.zero(); } this.over(dt);
+    const S = SCN[G.scn], V = G.v; for (const n of G.npcs) n.t += dt; Post.tick(dt); this.direct(dt); Dread.step(dt); if (G.flags.siege) this.siege(dt); if (S.step) S.step(dt, G.flags, V); if (V.clock) { const o = V.clock.t; V.clock.t -= dt; for (const m of [60, 30, 10]) if (o > m && V.clock.t <= m) Script.on('clock', m); if (o > 0 && V.clock.t <= 0) S.zero && S.zero(); } this.over(dt);
   },
   /* out through the last door */
   leave(a) { if (a.st === 'out') return; a.saved = 1; Act.set(a, 'out'); a.tr = null; tellAll(`${a.c.short} is out.`, 2.5); sfx('step', a); if (a === G.me) UI.away(); }

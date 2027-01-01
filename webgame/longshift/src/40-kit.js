@@ -15,7 +15,7 @@ const NOLEAF_ = s => ({ stair: 1, down: 1, ladder: 1, arch: 1, shutter: 1, gate:
 const doorH = L => ({ shutter: 2.6, double: 2.4, glass: 2.5, gate: 3, ladder: 2.2 })[L.style] || 2.12;
 /* the builder handed to each room: solid mesh, transparent mesh, colliders */
 class RoomKit {
-  constructor(id, R) { this.id = id; this.R = R; this.o = new MB(); this.t = new MB(); this.c = new MB(); this.f = new MB(); /* f: what is outside, which throws no shadow in here. w: what is fixed to each wall, which goes when the camera is behind it */ this.w = { N: new MB(), S: new MB(), W: new MB(), E: new MB() }; this.solids = []; this.shots = []; this.fr = {}; R.dead = []; }
+  constructor(id, R) { this.id = id; this.R = R; this.o = new MB(); this.t = new MB(); this.c = new MB(); this.f = new MB(); /* f: what is outside, which throws no shadow in here. w: what is fixed to each wall, which goes when the camera is behind it */ this.w = { N: new MB(), S: new MB(), W: new MB(), E: new MB() }; this.solids = []; this.shots = []; this.fr = {}; R.dead = []; R.live = []; }
   solid(x, z, w, d, h = 2) { this.solids.push([x - w / 2, z - d / 2, x + w / 2, z + d / 2, h]); return this; }
   /* a round one: posts, drums, housings. You slide past it instead of catching on a corner that is not there */
   post(x, z, r, h = 2) { this.solids.push([x - r, z - r, x + r, z + r, h, r]); return this; }

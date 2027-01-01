@@ -111,22 +111,26 @@ def pwarp(xs, ys, x):   # smooth monotone curve through points
     i = np.clip(np.searchsorted(xs, x) - 1, 0, len(h) - 1); t = (x - xs[i]) / h[i]; y = (1 + 2 * t) * (1 - t) ** 2 * ys[i] + t * (1 - t) ** 2 * h[i] * m[i] + t * t * (3 - 2 * t) * ys[i + 1] + t * t * (t - 1) * h[i] * m[i + 1]
     return np.where(x < xs[0], ys[0] + (x - xs[0]) * d[0], np.where(x > xs[-1], ys[-1] + (x - xs[-1]) * d[-1], y))
 class Stand:
-    """re-stand a body (decimetres, its own proportions) on the game's skeleton, in metres"""
-    def __init__(s, V, sole=0., hand=1.):
+    """re-stand a body (decimetres, its own proportions) on the game's skeleton, in metres.
+       big = (how much further out the shoulders sit, width and depth of the trunk, thickness of the arms, size of the hands): for the giants"""
+    def __init__(s, V, sole=0., hand=1., big=None):
+        s.big = big; w, kx, kz, ka, kh = big or (0., 1., 1., 1., 1.); hand *= kh; A5, A6, A7 = (q + [w, 0, 0] for q in (globals()['A5'], globals()['A6'], globals()['A7']))
         lo = V[:NB, 1].min(); s.lo = lo; J = lambda n: (jt(V, n) - [0, lo, 0]) / 10; s.J = J
         sh, el, wr, kn = J('upperarm01.L'), J('lowerarm01.L'), J('wrist.L'), J('finger3-1.L'); hip, knee, ank = J('upperleg01.L'), J('lowerleg01.L'), J('foot.L'); nk = J('neck01'); s.f = f = 1.425 / sh[1]
         top = (V[:NB, 1].max() - lo) / 10
         s.yx = [0, ank[1] * f, knee[1] * f, hip[1] * f, (hip[1] * f + 1.425) / 2, 1.425, nk[1] * f, top * f]; s.yy = [0, .085, .5, .91, (.91 + 1.425) / 2, 1.425, nk[1] * f, top * f]
         s.zx = [hip[1] * f, 1.25, nk[1] * f]; s.zy = [REST[11][2] - hip[2] * f, REST[2][2] - J('spine01')[2] * f * 0 - .010, -.006 - nk[2] * f]
-        def leg(a, b, ra, rb):  # bone a->b to ra->rb, with its thickness kept
-            R = rot2(b - a, rb - ra); k = np.linalg.norm(rb - ra) / (np.linalg.norm(b - a) * f); d = nz(rb - ra); L = np.eye(3) + (k - 1) * np.outer(d, d); M = L @ R * f; return T(M, ra - M @ a)
+        def leg(a, b, ra, rb, th=1.):  # bone a->b to ra->rb, with its thickness kept
+            R = rot2(b - a, rb - ra); k = np.linalg.norm(rb - ra) / (np.linalg.norm(b - a) * f); d = nz(rb - ra); L = np.eye(3) * th + (k - th) * np.outer(d, d); M = L @ R * f; return T(M, ra - M @ a)
         X = {11: leg(hip, knee, REST[11], REST[12]), 12: leg(knee, ank, REST[12], REST[13]), 13: T(np.eye(3) * f, REST[13] - ank * f)}; X[13][1, 3] = 0.; X[13][:3, :3] = np.diag([f, .085 / ank[1], f]) if abs(.085 / ank[1] / f - 1) < .25 else X[13][:3, :3]
-        X[5] = leg(sh, el, A5, A6); W_ = A7 - LO * WRIST; X[6] = leg(el, wr, A6, W_); X[24] = X[6]
+        X[5] = leg(sh, el, A5, A6, ka); W_ = A7 - LO * WRIST; X[6] = leg(el, wr, A6, W_, ka); X[24] = X[6]
         k = (WRIST + KNUCK) / np.linalg.norm(kn - wr) * hand; ac = J('finger2-1.L') - J('finger5-1.L'); R = frame(LO, AC) @ frame(kn - wr, ac).T * k; X[7] = T(R, W_ - R @ wr); s.hs = k
         for a, b in ((14, 11), (15, 12), (16, 13), (8, 5), (9, 6), (10, 7), (25, 24)): X[a] = FLIP @ X[b] @ FLIP
         s.X = X; e = s.torso(np.array([J('eye.L')]))[0]; jw = s.torso(np.array([J('jaw')]))[0]; s.eye, s.jaw = e, jw
     def torso(s, p):
-        q = p * s.f; y = pwarp(s.yx, s.yy, q[:, 1]); z = q[:, 2] + np.interp(q[:, 1], s.zx, s.zy); return np.stack([q[:, 0], y, z], 1)
+        q = p * s.f; y = pwarp(s.yx, s.yy, q[:, 1]); z = q[:, 2] + np.interp(q[:, 1], s.zx, s.zy); x = q[:, 0]
+        if s.big: k = np.interp(y, [.85, 1.1, 1.25, 1.42, 1.50, 1.56], [.3, .5, 1, 1, .5, 0]); x = x * (1 + (s.big[1] - 1) * k); z = (z + .01) * (1 + (s.big[2] - 1) * k) - .01
+        return np.stack([x, y, z], 1)
     def __call__(s, P, W):
         p = (P - [0, s.lo, 0]) / 10; t = s.torso(p); out = np.zeros_like(p); arm = list(s.X); w0 = 1 - W[:, arm].sum(1) - .5 * W[:, [17, 18]].sum(1); out += t * w0[:, None]
         for j in arm: out += app(s.X[j], p) * (W[:, j] + (.5 * W[:, {5: 17, 8: 18}[j]] if j in (5, 8) else 0))[:, None]

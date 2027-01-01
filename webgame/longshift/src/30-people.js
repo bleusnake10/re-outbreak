@@ -4,17 +4,19 @@ const PAR = [-1, 0, 1, 2, 3, 2, 5, 6, 2, 8, 9, 0, 11, 12, 0, 14, 15];
 const REST = [[0, .94, 0], [0, 1.06, 0], [0, 1.25, 0], [0, 1.49, -.012], [0, 1.575, .002], [.185, 1.425, 0], [.222, 1.155, -.008], [.24, .91, .012], [-.185, 1.425, 0], [-.222, 1.155, -.008], [-.24, .91, .012], [.092, .91, 0], [.1, .5, .01], [.104, .085, -.012], [-.092, .91, 0], [-.1, .5, .01], [-.104, .085, -.012]];
 const NJ = 17;
 class Rig {
-  constructor(scale = 1, w = 1) { this.cur = new Float32Array(NJ * 3 + 6); this.tgt = new Float32Array(NJ * 3 + 6); this.W = Array.from({ length: NJ }, () => new Float32Array(16)); this.B = new Float32Array(20 * 16); this.s = scale; this.first = true; }
+  /* w: how much further out than anybody else's the shoulders are */
+  constructor(scale = 1, w = 0) { this.w = w; this.cur = new Float32Array(NJ * 3 + 6); this.tgt = new Float32Array(NJ * 3 + 6); this.W = Array.from({ length: NJ }, () => new Float32Array(16)); this.B = new Float32Array(20 * 16); this.s = scale; this.first = true; }
   clear() { this.tgt.fill(0); return this; }
   r(j, x = 0, y = 0, z = 0) { const t = this.tgt; t[j * 3] += x; t[j * 3 + 1] += y; t[j * 3 + 2] += z; return this; }
   root(x = 0, y = 0, z = 0, rx = 0, ry = 0, rz = 0) { const t = this.tgt, o = NJ * 3; t[o] += x; t[o + 1] += y; t[o + 2] += z; t[o + 3] += rx; t[o + 4] += ry; t[o + 5] += rz; return this; }
   solve(k, dt, x, y, z, yaw) {
+    this.dt = dt; this.fl = y;
     const c = this.cur, t = this.tgt; if (this.first) { c.set(t); this.first = false; } else { const f = 1 - Math.exp(-k * dt); for (let i = 0; i < c.length; i++) c[i] += (t[i] - c[i]) * f; }
     const o = NJ * 3, base = M4.trs(x, y, z, 0, yaw, 0, this.s), rt = M4.trs(c[o], REST[0][1] + c[o + 1], c[o + 2], c[o + 3], c[o + 4], c[o + 5]); const T = _t1;
     for (let j = 0; j < NJ; j++) {
       const p = PAR[j], R = REST[j];
       if (p < 0) { M4.trs(0, 0, 0, c[0], c[1], c[2], 1, T); M4.mul(M4.mul(base, rt), T, this.W[j]); }
-      else { const q = REST[p]; M4.trs(R[0] - q[0], R[1] - q[1], R[2] - q[2], c[j * 3], c[j * 3 + 1], c[j * 3 + 2], 1, T); M4.mul(this.W[p], T, this.W[j]); }
+      else { const q = REST[p]; M4.trs(R[0] - q[0] + (j === 5 ? this.w : j === 8 ? -this.w : 0), R[1] - q[1], R[2] - q[2], c[j * 3], c[j * 3 + 1], c[j * 3 + 2], 1, T); M4.mul(this.W[p], T, this.W[j]); }
       const w = this.W[j], b = this.B, i = j * 16; for (let e = 0; e < 12; e++) b[i + e] = w[e];
       for (let e = 0; e < 4; e++) b[i + 12 + e] = w[12 + e] - (w[e] * R[0] + w[4 + e] * R[1] + w[8 + e] * R[2]);
     }

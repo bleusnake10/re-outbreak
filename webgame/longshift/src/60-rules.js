@@ -46,14 +46,14 @@ function newPerson(id, ctl, i) {
 }
 const FOE = {
   walker: { hp: 95, r: .29, reach: 1.02, dmg: 12, fv: 4, n: 'walker' }, loper: { hp: 72, r: .34, reach: 2.6, dmg: 15, fv: 3, n: 'loper' }, wick: { hp: 125, r: .32, reach: 1.15, dmg: 15, fv: 1.5, n: 'wick' }, lurcher: { hp: 56, r: .30, reach: 3.3, dmg: 10, fv: 2, n: 'lurcher', run: 4.2, hy: .62 },
-  usher: { hp: 950, one: .62, r: .42, reach: 1.7, dmg: 28, fv: 5, n: 'the Usher', boss: 1, sc: 1.24 }, chandler: { hp: 1250, r: .52, reach: 2.1, dmg: 32, fv: 4, n: 'the Chandler', boss: 1, sc: 1.34 }, mother: { hp: 4600, one: .48, r: 1.7, reach: 5.6, dmg: 26, fv: 6, n: 'Mother Tallow', boss: 1 }
+  usher: { hp: 950, one: .62, r: .42, reach: 1.7, dmg: 28, fv: 5, n: 'the Usher', boss: 1, sc: 1.32 }, chandler: { hp: 1250, r: .52, reach: 2.1, dmg: 32, fv: 4, n: 'the Chandler', boss: 1, sc: 1.40 }, mother: { hp: 4600, one: .48, r: 1.7, reach: 5.6, dmg: 26, fv: 6, n: 'Mother Tallow', boss: 1 }
 };
 let foeId = 1;
 function newFoe(ty, room, x, z, o = {}) {
   const d = FOE[ty], D = DF(), f = Object.assign({ foe: 1, ty, id: foeId++, room, x, y: 0, z, yaw: rnd() * TAU, hp: d.hp * (d.boss ? D.boss * (.55 + .45 * G.party.length / 3) * (G.party.length < 2 ? d.one || 1 : 1) : D.foe * rr(.8, 1.2)), st: 'idle', t: 0, ph: rnd() * 9, sp: 0, v: 0, pace: rr(.55, 1.0) * (D.more > 1 ? 1.12 : 1), rises: 0, think: rnd(), cool: 0, hurtT: 0, kx: 0, kz: 0, poise: 0, moan: rr(1, 8), alert: 0, crawl: 0, burn: 0 }, o);
   f.mhp = o.mhp || f.hp; if (ty === 'walker' && !f.look) f.look = 'w_' + pick(SCN[G.scn].crowd); f.rig = foeRig(f); G.foes.push(f); return f;
 }
-function foeRig(f) { return f.ty === 'lurcher' ? new HoundRig(.96 + (f.id * 37 % 7) * .013) : new Rig(FOE[f.ty].sc || bodyScale(f.look || f.ty) * (.98 + (f.id * 37 % 7) * .007)); }
+function foeRig(f) { return f.ty === 'lurcher' ? new HoundRig(.96 + (f.id * 37 % 7) * .013) : new Rig(FOE[f.ty].sc || bodyScale(f.look || f.ty) * (.98 + (f.id * 37 % 7) * .007), bodyWide(f.ty === 'usher' ? 'usherB' : f.ty === 'chandler' ? 'chand' : f.look || f.ty)); }
 const drop = (room, x, z, k, n = 1, o) => { const it = Object.assign({ room, x, y: 0, z, k, n, ry: rnd() * TAU, id: 'i' + (foeId++), t: 0 }, o); const s = Stage.get(room); if (!it.y) it.y = Stage.ht(s, x, z); G.items.push(it); return it; };
 /* named callbacks on game time: these survive a save */
 const Late = {}, after = (t, f, ...a) => G.later.push({ f, a, t: G.t + t });
@@ -100,9 +100,9 @@ const holder = (p, k) => [p, ...G.party].find(a => able(a) && a.room === p.room 
 const spend = (p, k) => { const a = holder(p, k); if (!a) return null; Bag.take(a, Bag.find(a, k)); return a; };
 
 /* ---------- particles and marks ---------- */
-const FXN = ['spray', 'mist', 'flash', 'mark', 'bits', 'splash', 'quake'];
+const FXN = ['spray', 'mist', 'flash', 'mark', 'bits', 'splash', 'quake', 'scraps'];
 const Fx = {
-  p: [], marks: [], shake: 0,
+  p: [], marks: [], rags: [], shake: 0,
   go(k, ...a) { Net.ev('f', FXN.indexOf(k), ...a.map(v => typeof v === 'number' ? +v.toFixed(2) : v)); this[k](...a); },
   /* how much light falls on a place: for spray and splinters, too small to be lit properly */
   lum(x, y, z, c) {
@@ -120,6 +120,9 @@ const Fx = {
   flash(room, x, y, z, s = 1) { if (room !== G.view) return; this.add({ x, y, z, s: .16 * s, gs: 1, c: [6, 4, 2], a: 1, k: 3, l: .07, room }); this.mist(room, x, y, z, [.35, .33, .3], 3, .07); G.flashT = .07; G.flashP = [x, y, z]; },
   splash(room, x, y, z, c, n) { if (room !== G.view) return; c = this.lum(x, y, z, c); for (let i = 0; i < n; i++) { const a = rnd() * TAU, s = rr(.5, 2.4); this.kin(this.add({ x, y, z, vx: Math.cos(a) * s, vy: rr(.5, 2.8), vz: Math.sin(a) * s, g: 8, s: rr(.004, .013), c, a: .9, k: 6, l: rr(.4, .9), room }), 2); } },
   mark(room, x, z, r, w = 0) { this.marks.push({ x, z, r, room, w, c: rnd(), t: 0 }); if (this.marks.length > 70) this.marks.shift(); },
+  /* a coat, all over the room. The pieces stay where they land. k: whose */
+  scraps(room, x, y, z, k) { const R = Math.random, h = ROOMS[room].ht; for (let i = 0; i < 22; i++) { const a = R() * TAU, v = 1.1 + R() * 3.4; this.rags.push({ room, k, n: i % 5, x: x + Math.cos(a) * .3, y: y + .7 + R() * 1.4, z: z + Math.sin(a) * .3, vx: Math.cos(a) * v, vy: .6 + R() * 3, vz: Math.sin(a) * v, a: R() * TAU, b: R() * TAU, c: R() * TAU, w: (R() - .5) * 13, u: (R() - .5) * 11, s: .6 + R() * .8, h: h ? 1 : 0, l: 0 }); } while (this.rags.length > 66) this.rags.shift(); this.bits(room, x, y + 1.3, z, k ? [.34, .32, .22] : [.5, .34, .12], 14); },
+  rag(g, dt) { if (g.l > 1) return; if (!g.l) { g.vy -= 7.5 * dt; const f = Math.exp(-1.5 * dt), S = Stage.get(g.room), W = S.W / 2 - .12, D = S.D / 2 - .12; g.vx *= f; g.vz *= f; g.vy = Math.max(-2.6, g.vy); g.x = clamp(g.x + g.vx * dt, -W, W); g.z = clamp(g.z + g.vz * dt, -D, D); g.y += g.vy * dt; g.a += g.w * dt; g.b += g.u * dt; const fl = (g.h ? Stage.ht(S, g.x, g.z) : 0) + .012 + g.n * .002; if (g.y < fl) { g.y = fl; g.l = .01; g.a = angDiff(0, g.a); g.b = angDiff(0, g.b); g.a1 = Math.abs(g.a) > PI / 2 ? Math.sign(g.a) * PI : 0; } } else { g.l = Math.min(1.01, g.l + dt * 3); g.a = damp(g.a, g.a1, 9, dt); g.b = damp(g.b, 0, 9, dt); } },
   quake(room, s) { if (room === G.view) this.shake = Math.max(this.shake, s); },
   step(dt) { for (let i = this.p.length - 1; i >= 0; i--) { const p = this.p[i]; p.t += dt; if (p.t > p.l) { this.p.splice(i, 1); continue; } p.vy -= p.g * dt; const f = Math.exp(-p.dr * dt); p.vx *= f; p.vz *= f; p.vy *= f; p.x += p.vx * dt; p.y += p.vy * dt; p.z += p.vz * dt; p.s += p.gs * dt; if (p.g && p.y < p.fl) { if (p.fl < 0 && p.k === 6) { this.p.splice(i, 1); continue; } p.y = p.fl; p.vx *= .3; p.vz *= .3; p.vy = 0; } } for (const m of this.marks) m.t += dt; this.shake *= Math.exp(-7 * dt); },
   /* what has been spilt lies on the floor as part of it: lit by the room, wet and then drying, and following the floor where it slopes */
@@ -161,7 +164,7 @@ const Act = {
       const sure = a.sure || a.crit > 0, hitC = sure ? 1 : clamp(1.12 - d * .055 * (1.15 - s), .25, 1);
       if (rnd() < hitC && d < D.range + 3 && Stage.sight(S_, a.x, a.z, tg.x, tg.z)) {
         /* the head is a small thing to hit with an unsteady hand, and worth the wait */
-        let k = by ? I.pt || 0 : undefined, crit = sure || (s > .94 && !D.heavy), m = crit ? 1.9 : 1; if (by) { if (k === 1 && !sure && !D.heavy && rnd() > clamp(.42 + .72 * s - d * .015, .2, 1)) k = 0; crit = sure || k === 1 && s > .8 && !D.heavy; m = crit ? 1.9 : k === 1 ? 1.35 : k === 3 ? 1.7 : (s > .94 && !D.heavy ? 1.25 : 1) * (k === 2 ? .8 : 1); }
+        let k = by ? I.pt || 0 : tg.torn && s > .7 && rnd() < .5 ? 3 : undefined, crit = sure || (s > .94 && !D.heavy), m = crit ? 1.9 : k ? 1.7 : 1; if (by) { if (k === 1 && !sure && !D.heavy && rnd() > clamp(.42 + .72 * s - d * .015, .2, 1)) k = 0; crit = sure || k === 1 && s > .8 && !D.heavy; m = crit ? 1.9 : k === 1 ? 1.35 : k === 3 ? 1.7 : (s > .94 && !D.heavy ? 1.25 : 1) * (k === 2 ? .8 : 1); }
         at = Hit.at(tg, k || (crit ? 1 : 0)); hurtFoe(tg, D.dmg * (.72 + .5 * s) * m * (D.heavy ? clamp(1.5 - d * .13, .45, 1.2) : 1), a, { crit, heavy: D.heavy, gun: 1, part: k, at, legs: k === 2 && rnd() < (D.heavy ? .8 : .34) });
       }
       if (D.heavy) for (const o of G.foes) if (o !== tg && o.room === a.room && dist2(a, o) < 3 && Math.abs(angDiff(hv, Math.atan2(o.x - a.x, o.z - a.z))) < .45) hurtFoe(o, D.dmg * .55, a, { heavy: 1, gun: 1 });

@@ -90,6 +90,40 @@ function grips(a, dt) {
   a.inH = k; a.qR = h ? h.q : PALM.has(a.st) ? _open : null; a.qL = q && u > .5 ? q.q : PALM.has(a.st) ? _open : null; a.mz = k && MZ[k] ? M4.pt(W, ...MZ[k]) : null;
 }
 const _claw = { claw: 1 }, _lamp = { w: .019 }, _pole = { w: .0155 };
+/* too tall for the doors of this town: they fold at the knee and the neck to come through one */
+function stoop(f, dt) {
+  const r = f.rig, top = r.s * (f.torn ? 1.72 : 1.80); let k = 0; for (const d of DOORS[f.room] || []) { if (d.k === 'up' || d.k === 'hatch') continue; const n = clamp((top - doorH(d.L) + .10) / .55, 0, 1); if (n) k = Math.max(k, n * smooth(1.45, .45, hyp(f.x - d.x, f.z - d.z))); }
+  k = f.sto = damp(f.sto || 0, f.st === 'dead' || f.st === 'down' ? 0 : k, 7, dt); if (k > .01) r.root(0, -.13 * k, 0, .05 * k).r(J.spine, .44 * k).r(J.chest, .24 * k).r(J.neck, -.34 * k).r(J.head, .05 * k).r(J.tL, -.52 * k).r(J.tR, -.52 * k).r(J.sL, .80 * k).r(J.sR, .80 * k).r(J.ftL, -.30 * k).r(J.ftR, -.30 * k);
+}
+/* out of the coat: bent, long in the arm, and never quite still */
+function poseTorn(f, r, time) {
+  const id = f.id, t = f.t, amp = smooth(0, .6, f.sp), S = Math.sin(f.ph) * amp, br = Math.sin(time * 2.1 + id), s = Math.sin(time * .8 + id); let k = 10;
+  if (f.st === 'tear') { /* both hands in, and then both hands out */
+    const c = smooth(0, .5, t) * (1 - smooth(1.14, 1.26, t)), o = smooth(1.15, 1.34, t) * (1 - smooth(2.1, 2.75, t)), e = smooth(2.2, 2.8, t), q = Math.sin(time * 41) * .035 * c, w = Math.sin(time * 27) * .02 * o; k = 20;
+    r.root(0, -.12 * c - .05 * o - .06 * e, 0, .05 * c - .03 * o).r(J.spine, .56 * c - .22 * o + .24 * e + q, q).r(J.chest, .30 * c - .24 * o + .14 * e + w, -q * 2).r(J.neck, .40 * c - .30 * o - .32 * e, w * 2).r(J.head, .15 * c - .42 * o, 0, q * 2).r(J.aL, -.85 * c - .30 * o - .3 * e, -.5 * c, -.30 * c + 1.20 * o + .34 * e).r(J.aR, -.85 * c - .30 * o - .3 * e, .5 * c, .30 * c - 1.20 * o - .34 * e).r(J.fL, -1.75 * c - .42 * o - .6 * e).r(J.fR, -1.75 * c - .42 * o - .6 * e).r(J.hL, .5 * c - .3 * o).r(J.hR, .5 * c - .3 * o).r(J.tL, -.38 * c - .22 * o - .12 * e, 0, .10).r(J.tR, -.30 * c - .10 * o - .12 * e, 0, -.10).r(J.sL, .60 * c + .34 * o + .2 * e).r(J.sR, .55 * c + .30 * o + .2 * e).r(J.ftL, -.2 * c - .1 * o).r(J.ftR, -.2 * c - .1 * o); return k;
+  }
+  walkPose(r, f.ph, amp * .95, .18, 2.0); r.root(0, -.065 - .02 * amp, 0, .06 + .05 * amp).r(J.spine, .25 + .025 * br, 0, .05 * S).r(J.chest, .15 + .02 * br, .09 * S).r(J.neck, -.34 - .05 * amp, .22 * s * (1 - amp * .7), .06 * s).r(J.head, -.10).r(J.tL, -.14, 0, .05).r(J.tR, -.14, 0, -.05).r(J.sL, .22).r(J.sR, .22).r(J.ftL, -.08).r(J.ftR, -.08)
+  const a = f.st === 'chase' || f.st === 'cross' ? 1 : 0, L = J.aL, R = J.aR;
+  if (f.st === 'wind') { k = 13; const u = smooth(0, .3, t);
+    if (f.atk === 2) r.root(0, -.30 * u, 0, .20 * u).r(J.spine, .42 * u).r(J.neck, -.42 * u).r(L, .85 * u, 0, .42).r(R, .85 * u, 0, -.42).r(J.fL, -.55).r(J.fR, -.55).r(J.tL, -.95 * u).r(J.tR, -.30 * u).r(J.sL, 1.15 * u).r(J.sR, 1.05 * u).r(J.ftL, -.3 * u).r(J.ftR, .1 * u);
+    else if (f.atk === 1) r.r(R, -2.0, -.75, -.35).r(J.fR, -.85).r(J.hR, -.5).r(L, -.75, 0, .45).r(J.fL, -.8).r(J.spine, -.20).r(J.chest, -.08, -.72).r(J.neck, 0, .55).r(J.tR, .22).r(J.tL, -.18);
+    else if (f.atk === 3) r.r(L, -2.0, .75, .35).r(J.fL, -.85).r(J.hL, -.5).r(R, -.75, 0, -.45).r(J.fR, -.8).r(J.spine, -.20).r(J.chest, -.08, .72).r(J.neck, 0, -.55).r(J.tL, .22).r(J.tR, -.18);
+    else r.r(L, -2.75, -.1, .18).r(R, -2.75, .1, -.18).r(J.fL, -.45).r(J.fR, -.45).r(J.spine, -.52).r(J.chest, -.20).r(J.neck, .30); return k; }
+  if (f.st === 'strike') {
+    if (f.atk === 2) { k = 22; const e = t < .52 ? 1 : 0, u = t < .52 ? 0 : 1 - smooth(.95, 1.42, t), h = t < .52 ? Math.sin(t / .52 * PI) : 0; r.root(0, .12 * h - .36 * u, 0, .48 * e + .22 * u).r(J.spine, .06 * e + .40 * u).r(J.neck, -.62 * e - .30 * u).r(L, -2.05 * e - .85 * u - .3 * (1 - e - u), -.12 * e, .15 * e + .25).r(R, -2.05 * e - 1.05 * u - .3 * (1 - e - u), .12 * e, -.15 * e - .25).r(J.fL, -.20 - .15 * u).r(J.fR, -.20 - .1 * u).r(J.hL, -.3 * e - .6 * u).r(J.hR, -.3 * e - .6 * u).r(J.tL, .42 * e - 1.25 * u).r(J.tR, -.55 * e - .25 * u).r(J.sL, .55 * e + 1.35 * u).r(J.sR, .85 * e + 1.25 * u).r(J.ftL, .4 * e - .2 * u).r(J.ftR, .3 * e + .35 * u); return k; }
+    k = 26; const e = t < .46 ? 1 : 1 - smooth(.46, .95, t);
+    if (f.atk === 1) r.r(R, -1.15 * e - .3, 1.05 * e, -.12 * e).r(J.fR, -.22 * e - .2).r(J.hR, .35 * e).r(L, .25 * e - .35, 0, .45).r(J.fL, -.7).r(J.spine, .30 * e).r(J.chest, .10 * e, .82 * e).r(J.neck, -.12 * e, -.55 * e).r(J.tR, -.45 * e).r(J.sR, .30 * e).r(J.tL, .22 * e);
+    else if (f.atk === 3) r.r(L, -1.15 * e - .3, -1.05 * e, .12 * e).r(J.fL, -.22 * e - .2).r(J.hL, .35 * e).r(R, .25 * e - .35, 0, -.45).r(J.fR, -.7).r(J.spine, .30 * e).r(J.chest, .10 * e, -.82 * e).r(J.neck, -.12 * e, .55 * e).r(J.tL, -.45 * e).r(J.sL, .30 * e).r(J.tR, .22 * e);
+    else r.root(0, -.16 * e, 0, .10 * e).r(L, -1.25 * e - .2, -.15 * e, .1).r(R, -1.25 * e - .2, .15 * e, -.1).r(J.fL, -.15).r(J.fR, -.15).r(J.spine, .78 * e).r(J.chest, .25 * e).r(J.neck, -.5 * e).r(J.tL, -.55 * e).r(J.sL, .75 * e).r(J.tR, -.25 * e).r(J.sR, .55 * e).r(J.ftL, -.2 * e).r(J.ftR, -.2 * e); return k;
+  }
+  /* the long arms hang forward of him, and swing late */
+  r.r(L, -.42 - .10 * a + .30 * Math.sin(f.ph - .5) * amp + .03 * br, 0, .34 + .03 * s).r(R, -.42 - .10 * a - .30 * Math.sin(f.ph - .5) * amp - .03 * br, 0, -.34 + .03 * s).r(J.fL, -.66 - .14 * S).r(J.fR, -.66 + .14 * S).r(J.hL, .22 + .06 * br).r(J.hR, .22 - .06 * br);
+  if (f.lull > 0 && f.sp < .2) r.r(J.spine, .18).r(J.neck, .62).r(J.head, .28).r(L, -.45, -.62, -.42).r(R, -.45, .62, .42).r(J.fL, -1.0).r(J.fR, -1.0);
+  if (f.st === 'bang') { k = 17; const q = Math.sin(time * 6.5 + id); r.r(L, -1.35 - .6 * q).r(R, -1.35 + .6 * q).r(J.spine, .15 * Math.abs(q)).r(J.chest, 0, .22 * q); }
+  if (f.st === 'grab') { k = 14; r.r(L, -.95, -.25).r(R, -.95, .25).r(J.neck, .2 + .1 * Math.sin(time * 9)); }
+  if (f.st === 'stagger') { /* he folds round the thing in his chest */ k = 15; const e = smooth(0, .22, t) * smooth(f.dur, f.dur - .55, t), q = .04 * Math.sin(time * 13) * e; r.root(0, -.30 * e, 0, .08 * e).r(J.spine, .46 * e + q).r(J.chest, .24 * e).r(J.neck, .42 * e).r(L, -.35 * e, -.60 * e, -.55 * e).r(J.fL, -1.05 * e).r(R, -.55 * e, 0, .10 * e).r(J.fR, .25 * e).r(J.tL, -1.05 * e).r(J.sL, 1.15 * e).r(J.tR, -.05 * e).r(J.sR, 1.30 * e).r(J.ftL, -.15 * e).r(J.ftR, .45 * e); }
+  return k;
+}
 function poseFoe(f, dt, time) {
   if (f.ty === 'mother') return; if (f.ty === 'lurcher') return poseHound(f, dt, time);
   if (f.st === 'seat') f.sit = 1; else if (f.st !== 'rise') f.sit = 0;
@@ -104,9 +138,11 @@ function poseFoe(f, dt, time) {
   else if (f.st === 'rise' && f.sit) { /* up out of a seat: weight forward, hands on the arms of it, and then the knees remember */ k = 14; const t = clamp(f.t / 1.5, 0, 1), up = smooth(.32, .98, t), fw = Math.sin(clamp(t / .92, 0, 1) * PI), q = lerp(-1.5, 0, up); r.root(0, lerp(-.40, 0, up), 0, .10 * fw, 0, .05 * fw).r(J.tL, q - .10 * fw, 0, .06).r(J.tR, q - .10 * fw, 0, -.06).r(J.sL, lerp(1.4, .06, up)).r(J.sR, lerp(1.4, .10, up)).r(J.spine, .42 * fw).r(J.chest, .30 * fw).r(J.neck, .15 - .55 * fw, 0, (id % 4 - 1.5) * .12).r(J.aL, .42 * fw - .1, 0, .16).r(J.aR, .36 * fw - .1, 0, -.16).r(J.fL, -.75 * fw - .15).r(J.fR, -.70 * fw - .15); }
   else if (f.st === 'seat') { k = 20; r.root(0, -.40, 0, 0).r(J.tL, -1.5, 0, .06).r(J.tR, -1.5, 0, -.06).r(J.sL, 1.4).r(J.sR, 1.4).r(J.spine, -.05).r(J.neck, .12 + (id % 3) * .12, (id % 5 - 2) * .12, (id % 4 - 1.5) * .1).r(J.aL, -.3, 0, .12).r(J.aR, -.3, 0, -.12).r(J.fL, -.7).r(J.fR, -.7); }
   else if (f.st === 'slump') { r.root(0, -.80, 0, -.08).r(J.tL, -1.5, 0, .22).r(J.tR, -1.42, 0, -.2).r(J.sL, .15).r(J.sR, .4).r(J.spine, .3).r(J.chest, .25).r(J.neck, .5, .2, .2).r(J.aL, .1, 0, .25).r(J.aR, .1, 0, -.25); }
+  else if (B && f.st === 'rise') { /* not all at once: an elbow, a knee, and then a very long way up */ k = 9; const t = f.t / 2.3, a = smooth(0, .34, t), b = smooth(.28, .62, t), c = smooth(.60, 1, t), o = f.torn ? smooth(.40, .50, t) * (1 - smooth(.74, .98, t)) : 0; r.root(0, lerp(lerp(-.83, -.66, a), lerp(-.42, 0, c), b), 0, lerp(lerp(-PI / 2, -.55, a), lerp(.35, 0, c), b)).r(J.spine, lerp(.35, .22, c) - .35 * o).r(J.neck, lerp(.3, -.2, b) - .35 * o).r(J.aL, lerp(lerp(.5, .9, a), -.3, b), 0, .4 + .9 * o).r(J.aR, lerp(lerp(.3, .5, a), -.9 * (1 - c) - .3 * c, b), 0, -.4 - .9 * o).r(J.fL, -.6).r(J.fR, -.5).r(J.tL, lerp(lerp(-.2, -1.0, a), -1.35 * (1 - c), b)).r(J.sL, lerp(lerp(.2, 1.5, a), 1.45 * (1 - c) + .2 * c, b)).r(J.tR, lerp(lerp(0, -.3, a), -.2 * (1 - c), b)).r(J.sR, lerp(lerp(.2, .5, a), 1.6 * (1 - c) + .2 * c, b)).r(J.ftR, .45 * b * (1 - c)); }
   else if (f.st === 'rise') { k = 5; const t = f.t / 1.5; r.root(0, lerp(-.6, 0, smooth(.2, 1, t)), 0, lerp(.9, 0, smooth(.3, 1, t))).r(J.tL, lerp(-1.4, 0, t)).r(J.sL, lerp(1.6, 0, t)).r(J.sR, lerp(1.4, 0, t)).r(J.aL, -.8).r(J.aR, -.5).r(J.neck, -.4); }
   else if (f.crawl) { /* pulling itself along by the hands */
     const q = Math.sin(f.ph * 1.4) * (amp * .8 + .2); k = 10; r.root(0, -.80, 0, 1.45).r(J.spine, -.2).r(J.chest, -.15, q * .25).r(J.neck, -.6, .2 * s).r(J.head, -.3).r(J.aL, -2.5 - q * .5, 0, .2).r(J.aR, -2.5 + q * .5, 0, -.2).r(J.fL, -.6 + q * .5).r(J.fR, -.6 - q * .5).r(J.tL, .1, 0, .12).r(J.tR, .0, 0, -.2).r(J.sL, .1).r(J.sR, .3); if (f.st === 'grab') r.r(J.aL, -.3).r(J.aR, -.3); if (f.st === 'stagger') r.r(J.chest, -.3, .4).r(J.neck, .5); }
+  else if (f.torn || f.st === 'tear') k = poseTorn(f, r, time);
   else {
     walkPose(r, f.ph, amp * (B ? .8 : .72), 0, 1.6); if (!B) r.r(J.tL, -.05).r(J.sR, .14 * amp + .05).root(0, -.03, 0, 0, 0, .05 * Math.sin(f.ph) * amp);
     if (f.ty === 'usher') { /* upright, polite, light held out */ const sw = f.swp || 0; r.r(J.spine, .02).r(J.aR, -1.42, .15 + sw * .5, 0).r(J.fR, -.12).r(J.aL, -.15 + .1 * Math.sin(f.ph) * amp, 0, .18).r(J.fL, -.9, 0, -.2).r(J.neck, .05, sw * .7, .10 + .08 * Math.sin(time * .7)).r(J.head, 0, 0, .1 * Math.sin(time * 5.1) * (Math.sin(time * .8) > .8 ? 1 : 0)); }
@@ -119,5 +155,5 @@ function poseFoe(f, dt, time) {
     if (f.st === 'grab') { k = 14; const e = Math.sin(time * 9 + id) * .1; r.r(J.aL, -.8, -.35).r(J.aR, f.ty === 'usher' ? 0 : -.6, .35).r(J.fL, -.5).r(J.fR, -.5).r(J.spine, .28 + e).r(J.neck, .25 - e * 2, .3); }
     if (f.st === 'stagger' || f.st === 'flee0') { k = 15; const e = f.dur > 3 ? smooth(0, .3, f.t) * smooth(f.dur, f.dur - .4, f.t) : Math.sin(clamp(f.t / f.dur, 0, 1) * PI); if (B) r.r(J.spine, .75 * e, .1 * Math.sin(time * 6)).root(0, -.24 * e).r(J.sL, .5 * e).r(J.sR, .5 * e).r(J.tL, -.35 * e).r(J.tR, -.4 * e).r(J.aL, -.3 * e, 0, .3 * e).r(J.aR, .4 * e).r(J.neck, .3 * e); else r.r(J.spine, -.62 * e, .3 * e).r(J.neck, -.35 * e).r(J.aL, .5 * e, 0, .55 * e).r(J.aR, .4 * e, 0, -.6 * e).r(J.tR, .3 * e).r(J.sL, .4 * e).root(0, -.08 * e); }
   }
-  f.rig.solve(k, dt, f.x, f.y, f.z, f.yaw); People.face(f, dt, time, 1);
+  if (B) stoop(f, dt); f.rig.solve(k, dt, f.x, f.y, f.z, f.yaw); People.face(f, dt, time, 1);
 }

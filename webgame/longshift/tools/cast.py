@@ -2,6 +2,9 @@
    o = overall build (0..1); t = finer shaping, by the name of the shape and how much of it.  '*' in a name means both sides."""
 def yr(y): return .5 + (y - 25) / 130.
 CAU, AFR, ASI = (0, 0, 1), (1, 0, 0), (0, 1, 0)
+GIANT = {'eyebrows/eyebrows-trans-forward': 1.3, 'eyebrows/eyebrows-trans-down': .7, 'eyebrows/eyebrows-angle-down': .5, 'eyes/*-eye-push1-in': 1.3, 'eyes/*-eye-height2-decr': .25, 'eyes/*-eye-bag-incr': 1, 'cheek/*-cheek-volume-decr': 1.3, 'cheek/*-cheek-bones-incr': 1.1, 'cheek/*-cheek-inner-decr': .8, 'chin/chin-bones-incr': .8,
+    'mouth/mouth-scale-horiz-incr': .45, 'mouth/mouth-upperlip-volume-decr': 1.2, 'mouth/mouth-lowerlip-volume-decr': .9, 'mouth/mouth-angles-down': .6, 'mouth/mouth-laugh-lines-in': 1, 'forehead/forehead-temple-decr': .6, 'neck/neck-scale-horiz-incr': 1.0, 'neck/neck-scale-depth-incr': .8, 'neck/neck-back-scale-depth-incr': .6, 'ears/*-ear-scale-decr': .7,
+    'torso/torso-vshape-incr': 1.0, 'torso/torso-scale-horiz-incr': .9, 'torso/torso-muscle-dorsi-incr': 1, 'torso/torso-muscle-pectoral-incr': 1, 'armslegs/*-upperarm-shoulder-muscle-incr': 1, 'armslegs/*-upperarm-muscle-incr': .8, 'armslegs/*-lowerarm-muscle-incr': 1, 'armslegs/*-hand-scale-incr': 1.1, 'armslegs/*-hand-fingers-length-incr': .9, 'armslegs/*-foot-scale-incr': .8}
 CAST = {
  # ---- the eight ----
  'ines': dict(o=dict(g=0, age=yr(43), muscle=.46, weight=.55, height=.42, cup=.48, firm=.4, race=(.12, 0, .88)), skin='middleage_caucasian_female', t={
@@ -42,8 +45,9 @@ CAST = {
  'f3': dict(o=dict(g=0, age=yr(44), muscle=.45, weight=.50, height=.42, cup=.45, firm=.4, race=ASI), skin='middleage_asian_female', t={'head/head-oval': .4}),
  # ---- and what comes after ----
  'loper': dict(o=dict(g=1, age=yr(45), muscle=.78, weight=.02, height=.80), skin='middleage_caucasian_male', t={'head/head-scale-vert-incr': .5, 'head/head-back-scale-depth-incr': .6, 'cheek/*-cheek-volume-decr': 1.6, 'cheek/*-cheek-inner-decr': 1, 'eyes/*-eye-push1-in': 1.4, 'nose/nose-scale-depth-decr': 1.6, 'nose/nose-compression-compress': 1, 'neck/neck-scale-vert-incr': .9, 'neck/neck-scale-horiz-decr': .6, 'torso/torso-scale-depth-decr': .4, 'armslegs/*-hand-scale-incr': .8, 'armslegs/*-hand-fingers-length-incr': 1.6, 'armslegs/*-foot-scale-incr': .5, 'ears/*-ear-scale-decr': 1.2}),
- 'usherB': dict(o=dict(g=1, age=yr(42), muscle=.70, weight=.52, height=.85, prop=.7), skin='middleage_caucasian_male', t={'head/head-rectangular': .5, 'torso/torso-vshape-incr': .3, 'neck/neck-scale-vert-incr': .3}),
- 'chand': dict(o=dict(g=1, age=yr(48), muscle=.95, weight=.98, height=.70), skin='middleage_caucasian_male', t={'head/head-square': .8, 'neck/neck-scale-horiz-incr': 1, 'neck/neck-double-incr': 1, 'torso/torso-scale-horiz-incr': .4, 'armslegs/*-hand-scale-incr': .5, 'armslegs/*-lowerarm-muscle-incr': .8}),
+ # the giants: one frame, a face each.  o is as large as the numbers go; the game makes them larger
+ 'usherB': dict(o=dict(g=1, age=yr(50), muscle=1.0, weight=.60, height=1.0, prop=.55), skin='middleage_caucasian_male', t={**GIANT, 'head/head-rectangular': .7, 'head/head-scale-vert-incr': .5, 'nose/nose-hump-incr': .5, 'nose/nose-scale-vert-incr': .2, 'chin/chin-width-incr': .6, 'chin/chin-prominent-incr': .5}),
+ 'chand': dict(o=dict(g=1, age=yr(54), muscle=1.0, weight=.80, height=1.0, prop=.45), skin='middleage_caucasian_male', t={**GIANT, 'head/head-square': .9, 'neck/neck-double-incr': .4, 'nose/nose-width2-incr': .8, 'nose/nose-scale-depth-decr': .5, 'nose/nose-volume-incr': .5, 'chin/chin-width-incr': 1.0, 'chin/chin-height-decr': .2, 'chin/chin-prognathism-incr': .5, 'torso/torso-scale-depth-incr': .5}),
  'wick': dict(o=dict(g=1, age=yr(45), muscle=.55, weight=.24, height=.55), skin='middleage_caucasian_male', t={'cheek/*-cheek-volume-decr': 1.4, 'eyes/*-eye-push1-in': .8, 'nose/nose-scale-depth-decr': .8, 'ears/*-ear-scale-decr': .8}),
 }
 def shapes(c):
@@ -79,7 +83,7 @@ LOOKS = {
  'soldier': dict(who='m4', t={'head/head-oval': .6, 'nose/nose-scale-vert-incr': .3}, wear=[('male_casualsuit05',)], shoes='shoes01', hair='short02', brow='004'),
  'patronD': dict(who='f3', wear=[('male_casualsuit01',)], shoes='shoes01', hair='toigo_curled_under_bob', brow='002', lash=2),
  'loper': dict(who='loper', wear=[('male_casualsuit06',)], shoes='', hair='', brow='001'),
- 'usherB': dict(who='usherB', wear=[('toigo_male_double-breasted_suit',)], shoes='shoes03', hair='', brow='001'),
- 'chand': dict(who='chand', wear=[('male_worksuit01',)], shoes='shoes02', hair='', brow='004'),
+ 'usherB': dict(who='usherB', wear=[('male_casualsuit02', 1)], shoes='shoes01', socks=1, hair='', brow='', bare=1.0, big=(.050, 1.16, 1.14, 1.14, 1.16)),
+ 'chand': dict(who='chand', wear=[('male_casualsuit02', 1)], shoes='shoes02', socks=1, hair='', brow='', bare=1.0, big=(.060, 1.22, 1.24, 1.22, 1.2)),
  'wick': dict(who='wick', wear=[('male_casualsuit01',)], shoes='shoes01', hair='', brow='001'),
 }

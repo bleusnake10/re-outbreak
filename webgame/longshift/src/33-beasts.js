@@ -11,20 +11,6 @@ const taper = (b, p, h, r, sd, d = [0, 1, 0], lit = 1) => {
 };
 /* where the flames are, for the air to draw them: bone, place, size */
 const TIPS = {};
-WEAR.usherB = (b0 => (f, b) => {   /* the torch has an angled head, the way ushers' torches did, and the wax has closed over the fist */
-  b0(f, b); b.b = _one(10); b.push(M4.inv(BIND_()[10])); const x = -.207, y = .848, br = S(0x7a5c2c, P.smooth, .34, { m: .85 }), bk = S(0x15140f, P.smooth, .4), rg = mulberry(8);
-  b.rod([x, y, -.088], [x, y, .060], .019, .019, bk, 16); for (let i = 0; i < 7; i++) b.rod([x, y, -.084 + i * .008], [x, y, -.080 + i * .008], .0205, .0205, bk, 16); b.rod([x, y, -.094], [x, y, -.087], .021, .021, br, 16); b.rod([x, y, .052], [x, y, .064], .0215, .0215, br, 16);
-  b.rod([x, y + .026, .084], [x, y - .030, .084], .0225, .0245, bk, 20); b.rod([x, y - .028, .084], [x, y - .046, .084], .030, .032, br, 22); b.rod([x, y - .0455, .084], [x, y - .047, .084], .0285, .0285, S(0xfff0c8, P.smooth, .1, { e: 7 }), 22); b.ball(x, y + .030, .084, .022, br, 14, 8, .5);
-  for (let i = 0; i < 16; i++) { const a = rg() * TAU, z = -.05 + rg() * .085, R = .034 + rg() * .010, r = .013 + rg() * .012; b.ball(x + Math.cos(a) * R * .8, y + .012 + Math.sin(a) * R, z, r, WX(rg() < .5 ? 0xa8987a : 0x94835f), 10, 8, 1.3 + rg() * .8, 1.1); } for (let i = 0; i < 9; i++) { const z = -.045 + i * .011, l = .03 + rg() * .055; b.rod([x + .012 * (i % 3 - 1), y - .020, z], [x + .012 * (i % 3 - 1), y - .020 - l, z + .004], .0075, .0022, WX(), 8); b.ball(x + .012 * (i % 3 - 1), y - .022 - l, z + .004, .0042, WX(), 8, 6, 1.6); }
-  b.pop();
-})(WEAR.usherB);
-WEAR.chand = (f, b) => {
-  const T = TIPS.chand = [], rg = mulberry(31), lit = () => rg() < .72; f.apron(b, { top: 1.30, waist: 1.03, hem: .46, wt: .15, ww: .31, wh: .34, off: .016, shade: .72, st: S(0x4a3420, P.smooth, .46), tie: S(0x2a1c10, P.smooth, .5) });
-  /* rooted in the shoulders, thickest across the back of the neck */
-  for (let i = 0, k = 0; i < 90 && k < 40; i++) { const s = rg() < .5 ? 1 : -1, x = s * (.035 + rg() * .175), z = -.135 + rg() * .17, h = f.out([x * .55, 1.30, -.02], [x, 1.50, z], i => f.kd[i] < 2 && !_HEAD.has(f.mb(i)) && f.mb(i) !== 6 && f.mb(i) !== 9 && f.mb(i) !== 7 && f.mb(i) !== 10, .16); if (!h || h.n[1] < .25 || Math.hypot(h.p[0], h.p[2] + .01) < .072) continue; k++; const L = lit(), bn = Math.abs(h.p[0]) > .17 ? (s > 0 ? 17 : 18) : 2; b.b = _one(bn); const H = .065 + rg() * .125 * (h.p[2] < -.02 ? 1.15 : .7), r = .010 + rg() * .012, q = taper(b, h.p.map((v, e) => v - h.n[e] * .004), H, r, i, [h.n[0] * .30 + (rg() - .5) * .16, 1, h.n[2] * .28 + (rg() - .5) * .16], L); if (L) T.push([bn, ...q, .75 + r * 14]); }
-  /* and a ring of stubs about the crown */
-  const C = f.crown(), D = f.D; for (let i = 0; i < 11; i++) { const a = i / 11 * TAU + rg() * .3, y = D.top - .022 - .010 * Math.cos(a), R = C(a, y) * .80; b.b = _one(4); const L = lit(), q = taper(b, [Math.sin(a) * R, y - .006, Math.cos(a) * R + C.cz], .035 + rg() * .060, .0085 + rg() * .003, i, [Math.sin(a) * .22, 1, Math.cos(a) * .22], L); if (L) T.push([4, ...q, .72]); }
-};
 /* the one that runs on its hands: tallow has come up through the backbone and set in the wind */
 WEAR.loper = (f, b) => {
   const rg = mulberry(19), ok = i => f.kd[i] < 2 && !_ARMS.has(f.mb(i)), spike = (p, h, r, d, sd) => { const n = nz_(d), m = 5, st = WX([0xb3a583, 0x9c8d6a, 0xc0b291][sd % 3], .24), bx = (rg() - .5) * .3, by = .25 + rg() * .25; let q = p; for (let i = 0; i < m; i++) { const t = (i + 1) / m, w = u => r * Math.pow(1 - u, .75) * (1 + .25 * Math.sin(u * 9 + sd)) + .0007, e = p.map((v, k) => v + n[k] * h * t + [bx, by, 0][k] * h * t * t); b.rod(q, e, w(i / m), w(t), st, 10); q = e; } };

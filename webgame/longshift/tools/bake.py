@@ -62,20 +62,22 @@ def build(id):
     L = LOOKS[id]; c = CAST[L['who']]; V = body(c['o'], {**c['t'], **L.get('t', {})}); parts = []; dele = np.zeros(len(P0), bool); sole = 0
     if L.get('shoes'):
         P, p = fit(V, f"proxies/shoes_{L['shoes']}.pack"); sole = (V[:NB, 1].min() - P[:, 1].min()) / 10; dele[p['dele']] = True
-    st = Stand(V, sole); a = st.J('foot.L')[1]; k = .085 / (a + sole)
+    st = Stand(V, sole, big=L.get('big')); a = st.J('foot.L')[1]; k = .085 / (a + sole)
     for j in (13, 16): st.X[j][1, 1] = k; st.X[j][1, 3] = .085 - k * a
     for o, *f in L['wear']: dele[proxy(f'proxies/outfit_{o}.pack')['dele']] = True
+    if 'bare' in L: dele[:NB][st(V, W26)[:NB, 1] > L['bare']] = False
     Q = st(V, W26); was = dele.copy()                                         # skin that shows in an open collar, pulled in a little so that it never comes through
     for o, *f in L['wear']:
         if o in OPEN: w_, y0 = OPEN[o]; dele[:NB][(np.abs(Q[:NB, 0]) < w_) & (Q[:NB, 1] > y0) & (Q[:NB, 1] < 1.52) & (Q[:NB, 2] > .02)] = False
-    kp = was & ~dele; Q[kp] -= normals(Q, tris(FV[BODYF]))[kp] * .004
+    kp = was & ~dele if 'bare' not in L else (np.arange(len(Q)) < NB) & ~dele & (Q[:, 1] > .7) & (Q[:, 1] < L['bare'] + .10); Q[kp] -= normals(Q, tris(FV[BODYF]))[kp] * .004
     vis = BODYF & ~dele[FV].any(1); top = np.isin(FJ, list(ARM)).any(1); topR = np.isin(FJ, list(ARMR)).any(1); hipish = np.isin(FJ[:, 0], (0, 1))
     uvh = np.zeros((len(UV), 2)); F, U = FV.copy(), FU.copy(); uvs = []; faces = []; n0 = 0
     def add(m, ch, mirror=False):
         nonlocal n0
-        if m.any(): uvs.append(chart(ch, UV, mirror)); faces.append((F[m], U[m] + n0)); n0 += len(UV)
+        if m.any(): uvs.append(chart(ch, UV, mirror, 'bare' in L)); faces.append((F[m], U[m] + n0)); n0 += len(UV)
     chest = vis & (FISL == 0) & ~top & ~topR & ~hipish & np.isin(FJ[:, 0], (2, 3, 4, 17, 18, 19)) & ((1 - UV[FU][:, :, 1].min(1)) * 2048 < 500); add(vis & (FISL == 1), 'face'); add(vis & (FISL == 6), 'mouth'); add(chest, 'chest')
     lg = vis & (FISL == 0) & np.isin(FJ[:, 0], (11, 12, 13)); add(lg, 'leg'); add(vis & (FISL == 0) & np.isin(FJ[:, 0], (14, 15, 16)), 'leg', True)
+    if 'bare' in L: add(vis & (FISL == 0) & ~top & ~topR & ~chest & ~lg & ~np.isin(FJ[:, 0], (14, 15, 16)), 'chest')
     stub = beard_mask(V); head = Part('skin', Q, np.concatenate([f[0] for f in faces]), np.concatenate([f[1] for f in faces]), np.concatenate(uvs), W26, 'skin_' + c['skin']); head.v = (stub[head.src] * 255).astype(np.uint8); parts.append(head)
     m = vis & top & (SIDE > 0); uvs, faces, n0 = [], [], 0; add(m & (FISL == 3), 'hand'); add(m & (FISL == 0), 'arm'); w = W26.copy(); arm = Part('arm', Q, np.concatenate([f[0] for f in faces]), np.concatenate([f[1] for f in faces]), np.concatenate(uvs), w, 'skin_' + c['skin'])
     W1 = fine()[arm.src]; fb = np.zeros((len(arm.src), 1 + len(FING)), np.float32)
@@ -91,7 +93,7 @@ def build(id):
         for v in g: sock[v] = (P[np.unique(p['F'][v]), 1].max() - V[:NB, 1].min()) / 10 > .15
         pan = np.zeros(len(p['uv'])); pan[np.unique(p['U'][sock])] = 1; pt, p = prox(st, V, f"proxies/shoes_{L['shoes']}.pack", 'shoe', 'c_' + L['shoes'], 'n_' + L['shoes'], (lambda p, P: ~sock) if not L.get('socks') else None, pan=pan); parts.append(pt)
     if L.get('hair'): pt, p = prox(st, V, f"proxies/hair_{L['hair']}.pack", 'hair', 'h_' + L['hair']); parts.append(pt)
-    parts += [eyeball(st, V), fuzz(st, V, L.get('brow', '001'), L.get('lash', 1)), teeth(st, V)]
+    parts += [eyeball(st, V)] + ([fuzz(st, V, L.get('brow', '001'), L.get('lash', 1))] if L.get('brow', '001') else []) + [teeth(st, V)]
     P, p = fit(V, 'proxies/tongue_tongue01.pack'); W = np.zeros((len(P), NJ)); W[:, 19] = 1; F_, U_ = fixwind(P, p['F'].copy(), p['U'].copy()); parts.append(Part('tongue', st(P, np.eye(NJ)[np.full(len(P), 4)]), F_, U_, p['uv'], W))
     ao(parts); H = Q[:NB]; hd = H[W26[:NB, 4] > .5]
     jw = W26[:NB, 19] > .78; e = st.eye; at = lambda y, s=1: hd[np.abs(hd[:, 1] - y) < .012]; band = at(e[1] + .055)

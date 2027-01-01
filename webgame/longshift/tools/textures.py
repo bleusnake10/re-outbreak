@@ -21,10 +21,11 @@ def pieces(F, n):      # groups of faces that share corners
 SW, SH = 2048, 1024
 CH = {'face': ((1305, 365, 2043, 1751), (4, 4), (1386, 738), 1), 'hand': ((1160, 1638, 1571, 2033), (1398, 4), (411, 395), 0), 'leg': ((860, 1180, 1306, 1676), (1398, 404), (340, 378), 0), 'mouth': ((1544, 1761, 1900, 2032), (1744, 404), (222, 169), 0),
       'chest': ((432, 46, 1127, 506), (4, 747), (416, 273), 0), 'arm': ((984, 216, 1548, 546), (428, 747), (468, 273), 0)}
-def chart(n, u, mirror=False):     # texture place (0..1, v up) of a point of the original map
+def chart(n, u, mirror=False, keep=False):     # texture place (0..1, v up) of a point of the original map
     b, p, s, t = CH[n]; x = u[:, 0] * 2048; y = (1 - u[:, 1]) * 2048
     if mirror: x = 1559 - x
     fx, fy = (x - b[0]) / (b[2] - b[0]), (y - b[1]) / (b[3] - b[1])
+    if keep: fx, fy = fx.clip(.01, .99), fy.clip(.01, .99)      # beyond the picture: whatever is at its edge
     if t: fx, fy = fy, fx
     return np.stack([(p[0] + fx * s[0]) / SW, 1 - (p[1] + fy * s[1]) / SH], 1)
 def skin_sheet(n):

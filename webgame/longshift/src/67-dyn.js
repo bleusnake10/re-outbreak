@@ -35,7 +35,7 @@ Object.assign(Dyn, {
 function drawBoards(add, x, y, z, w, h, n, th = 0) { const M = M4.trs(x, y, z, 0, th, 0), R_ = [[.36, .05], [.62, -.07], [.16, .03], [.82, .06], [.48, -.12]]; for (let i = 0; i < n * 2 - (n > 2 ? 1 : 0); i++) { const [v, r] = R_[i % 5], m = M4.mul(M, M4.trs(0, h * v, .02 + i * .006, 0, 0, r)); const s = new Float32Array(m); for (const k of [0, 1, 2]) s[k] = m[k] * (w + .3); add(Dyn.board(), s); } }
 const FIG = {};
 /* people at the window: bodies with no brains, only there to be seen */
-function figure(k, look, x, z, yaw, dt, time, h = 1) { const f = FIG[k] || (FIG[k] = { foe: 1, id: k.length * 7 + k.charCodeAt(k.length - 1), ty: 'walker', look, st: 'bang', t: 0, sp: 0, ph: 0, rig: new Rig(1), y: 0 }); f.look = look; f.x = x; f.z = z; f.yaw = yaw; f.t = (time * 1.3 + f.id * .37) % 1.1; f.y = 0; poseFoe(f, dt, time); return f; }
+function figure(k, look, x, z, yaw, dt, time, h = 1) { const f = FIG[k] || (FIG[k] = { foe: 1, id: k.length * 7 + k.charCodeAt(k.length - 1), ty: 'walker', look, st: 'bang', t: 0, sp: 0, ph: 0, rig: new Rig(1), y: 0 }); f.look = look; f.x = x; f.z = z; f.yaw = yaw; f.t = (time * 1.3 + f.id * .37) % 1.1; f.y = 0; f.rig.w = bodyWide(look); poseFoe(f, dt, time); return f; }
 SCN.reel.draw = (r, sc, add, dt, time) => {
   const F = Intro.shot && Intro.shot.fl ? { ...G.flags, ...Intro.shot.fl } : G.flags, V = G.v; if (r === 'r_aud' || r === 'r_stage') Film.show(r, sc, F, V, time);
   if (r === 'r_lobby') {

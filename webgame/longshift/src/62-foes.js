@@ -67,9 +67,9 @@ const TORN = { usher: { v: 1.95, wind: .62, reach: 1.95, r: 1.85, arc: 1.25, coo
 const TORN_SAY = { usher: ['He is taking off his coat. He is doing it from the inside.', 'Somewhere something tears, slowly, the way a sail does.'], chandler: ['The coat comes off him in one piece. It was holding a great deal of him in.', 'Somewhere something heavy and wet drops to the floor, and something else straightens up.'] };
 const Boss = {
   /* he stops, and shakes, and then the coat goes. Anybody too close is thrown clear */
-  tear(f) { if (f.torn || f.st === 'tear') return; if (f.grab) release(f); f.due = 0; f.lull = 0; f.trail = null; f.scald = 0; f.st = 'tear'; f.t = 0; f.dur = 2.8; sfx('groan', f, 1.4); },
+  tear(f) { if (f.torn || f.st === 'tear') return; if (f.grab) release(f); f.due = 0; f.lull = 0; f.trail = null; f.scald = 0; f.st = 'tear'; f.t = 0; f.dur = 2.8; Talk.last = G.t; sfx('groan', f, 1.4); },
   burst(f) {
-    f.torn = 1; f.lampT = 0; f.poise = 0; f.soft = 0; f.due = 0; f.hp = Math.max(f.hp, f.mhp * .42); sfx('rip', f, 1.3); sfx('roar', f, 1.4); if (f.ty === 'usher') sfx('glass', f, .7); Fx.go('quake', f.room, 1.1); Fx.go('scraps', f.room, f.x, f.y, f.z, f.ty === 'usher' ? 0 : 1); Fx.go('splash', f.room, f.x, f.y + 1.7, f.z, [.24, .02, .012], 26); for (const a of G.party) if (a.room === f.room && able(a) && dist2(a, f) < 1.9) hurtPerson(a, 6, 0, f); const t = TORN_SAY[f.ty]; if (t) for (const a of humans()) tell(a, a.room === f.room ? t[0] : t[1], 4.5);
+    f.torn = 1; f.lampT = 0; f.poise = 0; f.soft = 0; f.due = 0; f.hp = Math.max(f.hp, f.mhp * .42); sfx('rip', f, 1.3); sfx('roar', f, 1.4); if (f.ty === 'usher') sfx('glass', f, .7); Fx.go('quake', f.room, 1.1); Fx.go('scraps', f.room, f.x, f.y, f.z, f.ty === 'usher' ? 0 : 1); Fx.go('splash', f.room, f.x, f.y + 1.7, f.z, [.24, .02, .012], 26); for (const a of G.party) if (a.room === f.room && able(a) && dist2(a, f) < 1.9) hurtPerson(a, 6, 0, f); Talk.last = G.t; after(1.5, 'tornSay', f.room); const t = TORN_SAY[f.ty]; if (t) for (const a of humans()) tell(a, a.room === f.room ? t[0] : t[1], 4.5);
   },
   /* two hands. 1 and 3 a rake from one side and from the other, 2 a leap, 0 both fists */
   begin(f, T, d, dt, S_) {

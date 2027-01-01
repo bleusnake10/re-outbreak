@@ -88,7 +88,7 @@ BENCH.beam = {
   extra(sc, add, M, L, s, F, V, A) { add(Wk.bmstat(), M); const r = A.bar ? A.bar.r[2] : 0, e = M4.pt(M, BMP[0] - .258 * Math.cos(r), BMP[1] - .258 * Math.sin(r) + .020, .014); add(Dyn.strand(), span_(e, [1.04, 2.82, BULK + .33])); }
 };
 /* --- the crane. Nine tons on a hook, and a red button that lets go of it --- */
-const CRN = 46, CRX = c => -4.6 + .25 * c, RE_ = [10, 12, 14, 16], crown_ = M => M.x + .78 * (M.lean || 0), craneT = V => V.crT ? G.t - V.crT : 99, craneY = V => { const t = craneT(V), lo = V.crH ? 2.9 : 1.15; return t < .42 ? lerp(4.6, lo, (t / .42) ** 2) : t < 1.7 ? lo : lerp(lo, 4.6, smooth(1.7, RE_[DF().set] - .5, t)); }, craneZ = () => -1.7, craneBusy = V => craneT(V) < RE_[DF().set];
+const CRN = 46, CRX = c => -4.6 + .25 * c, RE_ = [10, 12, 14, 16], crown_ = M => M.x + .78 * (M.lean || 0), craneT = V => V.crT ? G.t - V.crT : 99, craneY = V => { const t = craneT(V), lo = [1.15, 1.6, 2.55, 3.30][V.crH || 0]; return t < .42 ? lerp(4.6, lo, (t / .42) ** 2) : t < 1.7 ? lo : lerp(lo, 4.6, smooth(1.7, RE_[DF().set] - .5, t)); }, craneZ = () => -1.7, craneBusy = V => craneT(V) < RE_[DF().set];
 BENCH.crane = {
   at: [2.2, 2.55, -1.7, 0, 0], size: [9.7, 5.0], f: 56, dmax: 7.2, eye: [-.03, .15], lit: .04, n: 'Overhead crane', h: 'Bring the hook over the crown of her head, and let go.',
   say(F, V) { const M = mama_(); return !M ? 'There is nothing left to drop it on.' : M.sleep ? 'She is asleep. Nine tons would change that.' : craneBusy(V) ? 'The winch is taking it up again.' : null; },

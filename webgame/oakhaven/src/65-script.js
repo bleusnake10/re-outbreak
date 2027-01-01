@@ -2,6 +2,7 @@
 /* the chapters, in the order they are told */
 const NIGHTS = () => Object.keys(SCN).filter(k => SCN[k].ord).sort((a, b) => SCN[a].ord - SCN[b].ord);
 const SCN = {};
+const NEXT = s => { const L = NIGHTS(), i = L.indexOf(s); return L[i + 1]; };
 const _none = [];
 const goal = s => { if (G.v.goal === s) return; G.v.goal = s; Net.ev('g', s); UI.goal(s); };
 const mark = k => { if (G.flags['ev_' + k]) return; G.flags['ev_' + k] = 1; const e = SCN[G.scn].ev.find(q => q[0] === k); if (e) { Net.ev('k', k); UI.stamp(e[1]); } };
@@ -31,7 +32,7 @@ const Script = {
     for (const n of G.npcs) if (n.room === r && !['gone', 'lean'].includes(n.st) && n.talk !== 0) add(n.x, n.z, 1.5, `Talk to ${n.c.short}`, q => S.talk(q, n));
     for (const k in S.notes) { const n = S.notes[k]; if (n.at[0] === r && (!n.when || n.when(F))) add(n.at[1], n.at[2], 1.15, `Read: ${n.t}`, q => { sfx('ui', q); F['note_' + k] = 1; openNote(q, k); if (Object.keys(S.notes).every(k => F['note_' + k])) mark('notes'); }, F['note_' + k] ? -.4 : .1); }
     const M = S.mine && S.mine[p.id]; if (M && M.at[0] === r && !F['mine_' + p.id]) add(M.at[1], M.at[2], 1.15, M.l, q => Act.work(q, 1, 'mine', [], { pose: M.low ? 'low' : 'use' }));
-    Post.offer(p, add); S.objs(p, add, F, r); return o;
+    Post.offer(p, add); Chest.objs(p, add); S.objs(p, add, F, r); return o;
   },
   tryDoor(p, d) {
     const L = d.L, q = doorSt(L), bar = Post.bars(L.id); if (bar) { const P = Object.values(Post.all()).find(P => P.bar === L.id); if (P.room === p.room) return no(p, bar === 'wedge' ? 'There is something through the handles.' : `${Post.who(Object.keys(Post.all()).find(k => Post.all()[k] === P)).c.short} is holding it shut.`, 2); if (bar === 'wedge') return Act.work(p, 2.6 / (p.k.strong || 1), 'burst', [L.id], { pose: 'push', snd: 'bang' }); /* whoever is on the other side of it lets you out */ } if (q.bd > 0) return Act.work(p, 1.6 / (p.k.strong || 1), 'unboard', [L.id], { pose: 'turn', snd: 'snap' }); if (isOpen(L)) { if (Pass.foe(L)) return no(p, 'Not that way. Something is coming through it.', 2); return Pass.begin(p, d, p.lean ? -.2 : 0); }
@@ -100,6 +101,7 @@ function promptFor(p) {
 }
 /* ---------- one-off commands. A visiting player's machine sends these by name ---------- */
 const Cmd = {
+  stow: (p, i) => Chest.stow(p, i | 0), fetch: (p, i) => Chest.fetch(p, i | 0), choose: (p, i) => Choice.pick(p, i | 0),
   act(p) { if (p.st === 'held') return Cmd.struggle(p); const t = promptFor(p); if (t && t.fn) t.fn(p); },
   struggle(p) { if (p.st !== 'held') return; p.free = (p.free || 0) + .15 * (p.k.strong || 1); if (p === G.me) G.hurt = Math.max(G.hurt, .15); },
   atk(p) { if (p.fi) { if (p.I2) p.I2.hit = 1; return; } if (p.st === 'held') return Cmd.struggle(p); if (p.st === 'hide') return Act.set(p, 'free'); if (p.lean) return Lean.drop(p); if (p.aim) { if (p.cool <= 0) Act.fire(p, p.aimT); } else Act.strike(p); },

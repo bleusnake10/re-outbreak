@@ -183,26 +183,22 @@ const NightPrint = {
     sc.lights=sc.lights.map(l=>l.h===0?l:change(l));
     sc.still=sc.still.map(change);
     const key=sc.spots[0],torch=sc.spots[1];
-    if(key?.on) {
+    if(key?.on&&!select) {
       const tungsten=key.c[0]>key.c[2]*1.6;
       key.c=prod(key.c,tungsten?(gold?[1,.78,.58]:[.88,.92,1.05]):[.72,1,1.21],select?.76:.89);
       if(!outdoor&&key.out>.18&&!dim) key.in=Math.min(.966,key.in+.05);
     }
-    if(torch?.on) {
+    if(torch?.on&&!select) {
       torch.c=prod(torch.c,[1.05,1.17,1.36],1.06);
       torch.in=.98;torch.out=.785;torch.air=.89;
     }
     const fill=(x,y,z,r,c,h=.8)=>({x,y,z,r,c,h});
     const add=(...lights)=>{sc.lights.unshift(...lights);sc.still.unshift(...lights)};
     if(select){
-      const x=Game.selX;
-      if(key){key.p=[x-1.36,2.36,1.22];key.d=nz_([1.36,-.78,-1.31]);key.c=[2.2,1.78,1.52];key.out=.70;key.in=.925;}
-      sc.lights=[
-        fill(x+.55,1.8,-.76,2.8,[.65,1.66,2.45],0),
-        fill(x-.67,1.6,-.65,2.1,[1.38,.15,.052],0),
-        fill(x+.56,1.72,.63,2.2,[.058,.114,.166],0),
-        fill(x+1.4,2.42,-1.1,3.3,[.23,.34,.37]),...sc.lights];
-      sc.ambT=[.035,.047,.06];sc.ambB=[.013,.022,.027];sc.fog=[.016,.028,.032,.029];
+      /* a portrait, wherever it is taken: one lamp from the front, a cold edge from behind, a red one from the other side */
+      const A=Select.at,f_=(x,y,z,r,c)=>{const a=A(x,y,z);return fill(a[0],a[1],a[2],r,c,0)},kp=A(-1.36,2.36,1.22),kt=A(0,1.58,-.09);
+      sc.spots[1]={on:1,p:kp,d:nz_(kt.map((v,i)=>v-kp[i])),c:[2.2,1.78,1.52],in:.925,out:.70,range:7,near:.3,air:.4};
+      sc.lights=[f_(.55,1.8,-.76,2.8,[.65,1.66,2.45]),f_(-.67,1.6,-.65,2.1,[1.38,.15,.052]),f_(.56,1.72,.63,2.2,[.058,.114,.166]),f_(1.4,2.42,-1.1,3.3,[.23,.34,.37]),...sc.lights].slice(0,10);
     }else if(id==='r_lobby'){
       // The failing emergency bulbs pick out the auditorium doors.
       const f=.94+.06*Math.sin(time*6.1)*Math.sin(time*3.1);

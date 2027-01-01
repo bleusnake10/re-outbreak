@@ -9,10 +9,10 @@ const KIT = {
 };
 const IDS = Object.keys(KIT);
 const DIFF = {
-  gentle: { n: 'Gentle', d: 'Slower fever, softer blows, more supplies.', dmg: .55, fev: .55, foe: .75, boss: .7, rise: .3, more: 0, loot: 1.4, pop: 0, mul: .7, set: 0 },
-  normal: { n: 'Normal', d: 'The night as it was.', dmg: 1, fev: 1, foe: 1, boss: 1, rise: .5, more: 1, loot: 1, pop: 1, mul: 1, set: 1 },
-  hard: { n: 'Hard', d: 'More of them, and less to share out.', dmg: 1.25, fev: 1.25, foe: 1.2, boss: 1.25, rise: .65, more: 2, loot: .75, pop: 1.5, mul: 1.35, set: 2 },
-  grim: { n: 'Grim', d: 'Different things in different places. Very little of any of it.', dmg: 1.5, fev: 1.5, foe: 1.4, boss: 1.5, rise: .8, more: 3, loot: .55, pop: 2, mul: 1.8, set: 3 }
+  gentle: { n: 'Gentle', d: 'Softer blows, more to find, and your last doorway is kept even if you are not.', dmg: .55, fev: .55, foe: .75, boss: .7, rise: .3, more: 0, loot: 1.4, pop: 0, mul: .7, set: 0 },
+  normal: { n: 'Normal', d: 'As it happened.', dmg: 1, fev: 1, foe: 1, boss: 1, rise: .5, more: 1, loot: 1, pop: 1, mul: 1, set: 1 },
+  hard: { n: 'Hard', d: 'More of them, and less to find.', dmg: 1.25, fev: 1.25, foe: 1.2, boss: 1.25, rise: .65, more: 2, loot: .75, pop: 1.5, mul: 1.35, set: 2 },
+  grim: { n: 'Grim', d: 'Very little of anything. What you put down does not stay down as long.', dmg: 1.5, fev: 1.5, foe: 1.4, boss: 1.5, rise: .8, more: 3, loot: .55, pop: 2, mul: 1.8, set: 3 }
 };
 /* the fever is kept from 0 to 100 and shown in degrees */
 const deg = f => (37 + f * .05).toFixed(1);
@@ -37,10 +37,12 @@ const say = (a, s, t) => { Net.ev('y', a.npc ? a.c.short : a.i, s, t || 0); UI.h
 const voice = (who, s, t) => { Net.ev('y', who, s, t || 0); UI.hear({ c: { short: who }, far: 1 }, s, t); };
 
 /* everybody has six pockets. June's satchel lets her throw things across a room, and catch them */
-const POCKETS = 6, REACH = (a, b) => a.k.far || b.k.far ? 14 : 6;
+/* whether the sickness gets into them by being hit, and climbs by itself. In most chapters it does not: being down for too long is what does it */
+const sickly = a => !(G && SCN[G.scn] && SCN[G.scn].nofev) || !!a.sick;
+const POCKETS = 6, POCKETMAX = 8, REACH = (a, b) => a.k.far || b.k.far ? 14 : 6;
 function newPerson(id, ctl, i) {
-  const c = CAST[id], k = KIT[id], n = POCKETS;
-  return { person: 1, id, c, k, ctl, i, x: 0, y: 0, z: 0, yaw: 0, room: '', hp: k.hp, mhp: k.hp, fever: rr(1, 5), st: 'free', t: 0, inv: Array.from({ length: n }, (_, q) => k.inv[q] ? { k: k.inv[q][0], n: k.inv[q][1] } : null), own: { k: k.own[0], n: k.own[1] }, eq: 'own', cool: 0, ifr: 0, hold: 0, bleed: 0, tox: 0, ph: 0, sp: 0, steady: 0, recoil: 0, spT: 0, ownT: 0, crit: 0, lamp: 1, order: 'follow', trust: 50, think: rr(0, .4), saidT: {}, sc: { kills: 0, helped: 0, shared: 0, downs: 0, taken: 0, found: 0 }, I: { mx: 0, mz: 0, run: 0, aim: 0 }, rig: new Rig(bodyScale(id)) };
+  const c = CAST[id], k = KIT[id], n = POCKETS, S = G && SCN[G.scn], inv = S && S.carry && S.carry[id] || k.inv;
+  return { person: 1, id, c, k, ctl, i, x: 0, y: 0, z: 0, yaw: 0, room: '', hp: k.hp, mhp: k.hp, fever: S && S.nofev ? 0 : rr(1, 5), st: 'free', t: 0, inv: Array.from({ length: n }, (_, q) => inv[q] ? { k: inv[q][0], n: inv[q][1] } : null), own: { k: k.own[0], n: k.own[1] }, eq: 'own', cool: 0, ifr: 0, hold: 0, bleed: 0, tox: 0, ph: 0, sp: 0, steady: 0, recoil: 0, spT: 0, ownT: 0, crit: 0, lamp: 1, order: 'follow', trust: 50, think: rr(0, .4), saidT: {}, sc: { kills: 0, helped: 0, shared: 0, downs: 0, taken: 0, found: 0 }, I: { mx: 0, mz: 0, run: 0, aim: 0 }, rig: new Rig(bodyScale(id)) };
 }
 const FOE = {
   walker: { hp: 95, r: .29, reach: 1.02, dmg: 12, fv: 4, n: 'walker' }, loper: { hp: 72, r: .34, reach: 2.6, dmg: 15, fv: 3, n: 'loper' }, wick: { hp: 125, r: .32, reach: 1.15, dmg: 15, fv: 1.5, n: 'wick' }, lurcher: { hp: 56, r: .30, reach: 3.3, dmg: 10, fv: 2, n: 'lurcher', run: 4.2, hy: .62 },
@@ -56,6 +58,8 @@ const drop = (room, x, z, k, n = 1, o) => { const it = Object.assign({ room, x, 
 /* named callbacks on game time: these survive a save */
 const Late = {}, after = (t, f, ...a) => G.later.push({ f, a, t: G.t + t });
 
+/* guns that are worked like another gun */
+const LIKE_ = { pistol2: 'pistol', magnum: 'revolver' };
 /* ---------- bag ---------- */
 const WEAPON = { gun: 1, melee: 1, throw: 1 };
 const Bag = {
@@ -65,7 +69,7 @@ const Bag = {
   add(a, k, n) { const D = ITEMS[k]; if (D.stack) { const s = this.find(a, k); if (s >= 0) { a.inv[s].n += n; return true; } } const f = this.free(a); if (f < 0) return false; a.inv[f] = { k, n }; return true; },
   take(a, i) { const it = a.inv[i]; a.inv[i] = null; if (a.eq === i) this.next(a); return it; },
   next(a) { const w = a.inv.findIndex(i => i && ITEMS[i.k].type === 'melee'); a.eq = WEAPON[ITEMS[a.own.k].type] ? 'own' : w >= 0 ? w : 'own'; },
-  pick(a, it) { if (!G.items.includes(it) || !this.room(a, it.k)) return false; this.add(a, it.k, it.n); G.items.splice(G.items.indexOf(it), 1); G.got[it.id] = 1; a.sc.found++; sfx('pick', a); const w = ITEMS[it.k]; if (WEAPON[w.type] && w.type !== 'throw' && (!this.def(a) || !WEAPON[this.def(a).type])) a.eq = this.find(a, it.k); if (a.ctl !== 'ai') tell(a, `${w.n}${w.stack && it.n > 1 ? ' × ' + it.n : ''}: picked up`, 2.6); Script.on('pick', a, it); return true; },
+  pick(a, it) { if (it.k === 'pouch' && G.items.includes(it)) { G.items.splice(G.items.indexOf(it), 1); G.got[it.id] = 1; a.sc.found++; for (const q of G.party) if (q.inv.length < POCKETMAX) q.inv.push(null, null); sfx('pick', a); tellAll('Side pouches. Two more pockets each.', 3.5); Script.on('pick', a, it); return true; } if (!G.items.includes(it) || !this.room(a, it.k)) return false; this.add(a, it.k, it.n); G.items.splice(G.items.indexOf(it), 1); G.got[it.id] = 1; a.sc.found++; sfx('pick', a); const w = ITEMS[it.k]; if (WEAPON[w.type] && w.type !== 'throw' && (!this.def(a) || !WEAPON[this.def(a).type])) a.eq = this.find(a, it.k); if (a.ctl !== 'ai') tell(a, `${w.n}${w.stack && it.n > 1 ? ' × ' + it.n : ''}: picked up`, 2.6); Script.on('pick', a, it); return true; },
   ammoFor(a, w) { const D = ITEMS[w.k]; return a.inv.reduce((s, i) => s + (i && i.k === D.ammo ? i.n : 0), 0); },
   reload(a) { const w = this.cur(a), D = w && ITEMS[w.k]; if (!D || D.type !== 'gun') return; for (let i = 0; i < a.inv.length && w.n < D.mag; i++) { const q = a.inv[i]; if (q && q.k === D.ammo) { const t = Math.min(D.mag - w.n, q.n); w.n += t; if (!G.endless) q.n -= t; if (q.n <= 0) a.inv[i] = null; } } },
   tape(a, spend) { if (a.own.k === 'splicer') { if (a.ownT > 0) return false; if (spend) a.ownT = 60; return true; } const i = this.find(a, 'tape'); if (i < 0) return false; if (spend) this.take(a, i); return true; },
@@ -73,7 +77,7 @@ const Bag = {
   use(a, i) {
     const it = i === 'own' ? a.own : a.inv[i]; if (!it || !alive(a)) return; const D = ITEMS[it.k];
     if (WEAPON[D.type]) { a.eq = a.eq === i && i !== 'own' ? 'own' : i; a.steady = 0; sfx('ui', a); return; }
-    if (it.k === 'pills') { if (a.ownT > 0) return tell(a, `Another dose in ${Math.ceil(a.ownT)} seconds.`); if (!this.add(a, 'aspirin', 1)) return tell(a, 'No room for it.'); a.ownT = 120; sfx('use', a); return tell(a, 'Aspirin: made up'); }
+    if (it.k === 'pills') { if (a.ownT > 0) return tell(a, `Another dose in ${Math.ceil(a.ownT)} seconds.`); if (!this.add(a, 'bandage', 1)) return tell(a, 'No room for it.'); a.ownT = 120; sfx('use', a); return tell(a, 'Bandage: made up'); }
     if (it.k === 'splicer' || it.k === 'tape') { const w = this.cur(a), W = w && ITEMS[w.k]; if (!W || !W.dur || w.n >= W.dur) return tell(a, 'Take the thing you want mended in your hand first.'); if (!this.tape(a, 1)) return tell(a, `Ready again in ${Math.ceil(a.ownT)} seconds.`); w.n = W.dur; sfx('use', a); return tell(a, `${W.n}: mended`); }
     if (it.k === 'planks') { const b = Script.boardable(a); if (!b) return tell(a, 'Stand by a door or a window that needs holding.'); if (a.st !== 'free') return; it.n--; if (it.n <= 0) this.take(a, i); return Act.work(a, 2.0 / (a.k.strong || 1), 'board', [b.id], { pose: 'turn', snd: 'hammer' }); }
     if (D.type === 'heal') { if (a.st !== 'free' && a.st !== 'down') return; if (D.hp && !D.fv && !D.hold && !D.tox && a.hp >= a.mhp && !a.bleed) return tell(a, 'You are not hurt.'); this.heal(a, a, it); this.take(a, i); return true; }
@@ -87,7 +91,7 @@ const Bag = {
     const A = i === 'own' ? a.own : a.inv[i], B = j === 'own' ? a.own : a.inv[j]; if (!A || !B || i === j) return false; if (A.k === B.k && ITEMS[A.k].stack) { B.n += A.n; a.inv[i] = null; return true; }
     const mend = (t, w, wi) => (t.k === 'tape' || t.k === 'splicer') && ITEMS[w.k].dur && w.n < ITEMS[w.k].dur && (() => { if (!this.tape(a, 1)) return tell(a, 'Not yet.'), true; w.n = ITEMS[w.k].dur; sfx('use', a); tell(a, `${ITEMS[w.k].n}: mended`); return true; })(); if (mend(A, B) || mend(B, A)) return true;
     const M = mixOf(A.k, B.k); if (!M) return false; if (M.tape && !this.tape(a)) { tell(a, 'Those need lashing together. You want tape.', 3); return true; } const lump = [[A, i], [B, j]]; if (M.use) { const q = lump.find(([o]) => ITEMS[o.k].stack); if (q[0].n < M.use) { tell(a, `Not enough. It takes ${M.use}.`); return true; } }
-    if (M.tape) this.tape(a, 1); for (const [o, s] of lump) { if (M.keep === o.k || s === 'own') continue; if (M.use && ITEMS[o.k].stack) { o.n -= M.use; if (o.n > 0) continue; } this.take(a, s); } const full = ITEMS[M.out].dur || 1; if (!this.add(a, M.out, full)) drop(a.room, a.x, a.z, M.out, full); else if (WEAPON[ITEMS[M.out].type]) a.eq = this.find(a, M.out); sfx('use', a); tell(a, `${ITEMS[M.out].n}: made`); Script.on('mix', a, M.out); return true;
+    if (M.tape) this.tape(a, 1); for (const [o, s] of lump) { if (M.keep === o.k || s === 'own') continue; if (M.use && ITEMS[o.k].stack) { o.n -= M.use; if (o.n > 0) continue; } this.take(a, s); } const gun_ = M.load && lump.find(([o]) => ITEMS[o.k].type === 'gun'), full = gun_ ? gun_[0].n : M.n || ITEMS[M.out].dur || 1; if (!this.add(a, M.out, full)) drop(a.room, a.x, a.z, M.out, full); else if (WEAPON[ITEMS[M.out].type]) a.eq = this.find(a, M.out); sfx('use', a); tell(a, `${ITEMS[M.out].n}: made`); Script.on('mix', a, M.out); return true;
   },
   give(a, i, b) { const it = a.inv[i]; if (!it || !b || !able(a) || !alive(b) || b.room !== a.room) return tell(a, 'They are not here.'); if (dist2(a, b) > REACH(a, b)) return tell(a, 'Too far to hand it over.'); if (Stage.apart(a, b)) return tell(a, 'There is a steel door between you.'); if (!this.room(b, it.k)) { const q = b.inv.findIndex(o => o && ITEMS[o.k].type !== 'key'); tell(a, `${b.c.short} has no room.`); if (b.ctl === 'ai') say(b, 'My hands are full.'); return q; } this.take(a, i); this.add(b, it.k, it.n); sfx('pick', b); a.sc.shared++; if (b.ctl === 'ai') { this.warm(b, a, ITEMS[it.k].type === 'heal' ? 12 : 7); Talk.say(b, 'thanks', 1); AI.sort(b); } else tell(b, `${ITEMS[it.k].n}: from ${a.c.short}`, 3); return true; },
   /* asking: a partner says no if it is their only weapon, if they need it, or if they do not like you much */
@@ -265,8 +269,8 @@ const byD = v => Array.isArray(v) ? v[DF().set] : v === undefined ? 1 : v;
 const ALONE_ = [1, .74, .94, 1, 1];
 const HANDS_ = [1, .52, .64, 1, 1.06], BLEED_ = [1, .5, .8, 1, 1];
 function hurtPerson(a, dmg, fv, from, o = {}) {
-  if (!alive(a) || (a.ifr > 0 && !o.force && !o.burn) || G.god) return false; const D = DF(); if (a.st === 'hide') Act.set(a, 'free'); const solo = G.party.length < 2 ? SCN[G.scn].solo || 1 : 1, cut = (a.ctl === 'ai' ? .7 : 1) * HANDS_[Math.min(4, G.party.length)] * (solo < 1 ? .8 : 1); a.fever = Math.min(100, a.fever + (a.hold > 0 ? fv * .3 : fv) * D.fev * solo * (a.ctl === 'ai' ? .6 : 1)); a.show = 5; if (from && from.foe && !o.quiet) a.blowT = G.t; if (a.st === 'down') return true; const K_ = SCN[G.scn].dmg || 1; a.hp -= dmg * D.dmg * (K_.length ? K_[D.set] : K_) * cut; a.sc.taken += dmg; if (a === G.me) { G.hurt = 1; if (Opt.vib && navigator.vibrate) try { navigator.vibrate(40); } catch (e) { } } else if (a.ctl === 'net') Net.ev('h', a.i, dmg);
-  if (!o.quiet) { sfx(a.c.fem ? 'hurtf' : 'hurtm', a); Fx.go('quake', a.room, clamp(dmg / 22, .3, 1)); } if (o.bleed && rnd() < o.bleed) { a.bleed = 24; tell(a, 'You are bleeding.', 2.4); } if (o.tox) { a.tox = 50; tell(a, 'Wax in the blood. You cannot tell how bad it is.', 3); }
+  if (!alive(a) || (a.ifr > 0 && !o.force && !o.burn) || G.god) return false; const D = DF(); if (a.st === 'hide') Act.set(a, 'free'); const solo = G.party.length < 2 ? SCN[G.scn].solo || 1 : 1, cut = (a.ctl === 'ai' ? .7 : 1) * HANDS_[Math.min(4, G.party.length)] * (solo < 1 ? .8 : 1); if (sickly(a)) a.fever = Math.min(100, a.fever + (a.hold > 0 ? fv * .3 : fv) * D.fev * solo * (a.ctl === 'ai' ? .6 : 1)); a.show = 5; if (from && from.foe && !o.quiet) a.blowT = G.t; if (a.st === 'down') return true; const K_ = SCN[G.scn].dmg || 1; a.hp -= dmg * D.dmg * (K_.length ? K_[D.set] : K_) * cut; a.sc.taken += dmg; if (a === G.me) { G.hurt = 1; if (Opt.vib && navigator.vibrate) try { navigator.vibrate(40); } catch (e) { } } else if (a.ctl === 'net') Net.ev('h', a.i, dmg);
+  if (!o.quiet) { sfx(a.c.fem ? 'hurtf' : 'hurtm', a); Fx.go('quake', a.room, clamp(dmg / 22, .3, 1)); } if (o.bleed && rnd() < o.bleed) { a.bleed = 24; tell(a, 'You are bleeding.', 2.4); } if (o.tox) { a.tox = 50; tell(a, 'Poison. You cannot tell how bad it is.', 3); }
   if (a.hp <= 0) { a.hp = 0; if (a.by) { const f = a.by; f.grab = null; f.st = 'chase'; f.t = 0; f.cool = 2.5; a.by = null; } if (a.tr) a.tr = null; Act.set(a, 'down'); a.sc.downs++; sfx('fall', a); if (a.ctl === 'ai') Talk.say(a, 'down', 1); else Talk.any('playerDown', a); Script.on('down', a); return true; }
   if (!o.quiet && a.st !== 'held' && a.st !== 'cross') { if (from) { const d = hyp(a.x - from.x, a.z - from.z) || 1; a.kx = (a.x - from.x) / d * 2.4; a.kz = (a.z - from.z) / d * 2.4; } Act.set(a, 'hurt', { dur: dmg > 25 ? .8 : .42 }); a.ifr = .8; if (a.ctl === 'ai') Talk.say(a, 'hurt'); } return true;
 }
@@ -285,7 +289,8 @@ function lose_(a) {
 function stepPerson(a, I, dt) {
   const S_ = Stage.get(a.room), D = DF(); a.I = I; a.t += dt; for (const k of ['cool', 'ifr', 'ownT', 'spT', 'hold', 'crit', 'unseen', 'bleed', 'tox', 'show']) a[k] = Math.max(0, (a[k] || 0) - dt); a.recoil = Math.max(0, a.recoil - dt * 6); if (!alive(a)) return;
   const wax = G.zones.some(z => z.k === 'wax' && z.room === a.room && hyp(z.x - a.x, z.z - a.z) < z.r), wade = (ROOMS[a.room].flood && G.v.flood > .1) || (likeRoom(a.room) === 'w_pool' && G.v.fill > .2 && a.y < -.2) ? 1 : 0, deep = wade && (likeRoom(a.room) === 'd_drain' && inPit(a) ? G.v.fl2 : G.v.flood) > .6 ? 1 : 0;
-  if (a.hold <= 0 && !G.calm) a.fever += dt / 60 * a.k.fev * D.fev * byD(SCN[G.scn].fev) * ALONE_[Math.min(4, G.party.length)] * (a.st === 'down' ? 7 : 1) * (a.bleed ? 1.3 : 1) * (a.ctl === 'ai' ? .72 : 1); if (a.fever >= 100) { a.fever = 100; return turnPerson(a); } if (a.tox) a.hp = Math.max(1, a.hp - .5 * dt);
+  if (!sickly(a)) { if (a.st !== 'down') a.dn = 0; else if (!G.calm && (a.dn = (a.dn || 0) + dt) > ((SCN[G.scn].keep || []).includes(a.id) && a.ctl === 'ai' ? 24 : [110, 80, 56, 40][D.set])) { if (a.ctl === 'ai' && (SCN[G.scn].keep || []).includes(a.id)) { a.hp = a.mhp * .35; a.dn = 0; Act.set(a, 'free'); a.ifr = 2.5; a.unseen = 2.5; say(a, pick(['I’m up. I’m up.', 'Don’t stop for me. I’m up.', 'Give me a second. All right.'])); } else return turnPerson(a); } }
+  if (a.hold <= 0 && !G.calm && sickly(a)) a.fever += dt / 60 * a.k.fev * D.fev * byD(SCN[G.scn].fev) * ALONE_[Math.min(4, G.party.length)] * (a.st === 'down' ? 7 : 1) * (a.bleed ? 1.3 : 1) * (a.ctl === 'ai' ? .72 : 1); if (a.fever >= 100) { a.fever = 100; return turnPerson(a); } if (a.tox) a.hp = Math.max(1, a.hp - .5 * dt);
   let mv = 0, wx=0, wz=0; if(a.st!=="free") Stride.velocity.delete(a); const ox = a.x, oz = a.z; a.kx = (a.kx || 0) * Math.exp(-8 * dt); a.kz = (a.kz || 0) * Math.exp(-8 * dt); a.x += a.kx * dt; a.z += a.kz * dt; a.aim = 0; const fin = () => { a.st = 'free'; a.t = 0; }, step = (x, z) => { if(a.st==="free" && a.ctl!=="ai"){wx=x;wz=z;return;} a.x += x * dt; a.z += z * dt; }, V = I.vy, hy_ = a.tyw !== undefined && TURNS[a.st] ? a.tyw : a.yaw; if (a.tyw !== undefined) { if (TURNS[a.st]) a.yaw = turnTo(a.yaw, a.tyw, TURNS[a.st] * dt); else a.tyw = undefined; } let str = 0;
   const hurtK = (a.hp < a.mhp * .2 ? .66 : a.hp < a.mhp * .45 ? .85 : 1) * (a.bleed ? .9 : 1) * (wax ? .5 : 1) * (deep ? .58 : wade ? .72 : 1), fr = o => Math.abs(angDiff(a.yaw, Math.atan2(o.x - a.x, o.z - a.z)));
   /* on tiptoe: bent at the knee, and so quiet that it has to be somebody very close who hears it */
@@ -619,7 +624,7 @@ const Stride={
     }
   },
   swing(a,m,W){
-    const r=a.rig,t=clamp(a.t/a.dur,0,1),id=Bag.cur(a)?.k;
+    const r=a.rig,t=clamp(a.t/a.dur,0,1),id=LIKE_[Bag.cur(a)?.k]||Bag.cur(a)?.k;
     const thrust=['mop','pole','spear'].includes(id),heavy=W?.heavy||a.bash,
       side=heavy?1:a.side?1:-1;
     const load=smooth(0,.195,t),hit=smooth(.195,.427,t),follow=smooth(.383,.615,t),recover=smooth(.58,1,t);
@@ -639,7 +644,7 @@ const Stride={
   },
   shot(a){let m=this.states.get(a.rig);if(m){m.shotT=0;m.flip=m.flip===1?-1:1;}},
   weapon(a,m,D,dt,time){
-    const r=a.rig,id=Bag.cur(a)?.k;
+    const r=a.rig,id=LIKE_[Bag.cur(a)?.k]||Bag.cur(a)?.k;
     const ok=id&&D&&IM[id]&&!a.npc&&!a.lean&&!(a.wave>0)&&['free','reload','swing'].includes(a.st);
     if(id!==m.weapon){m.weapon=id;m.equip=0;m.shotT=10;m.lastRecoil=0;}
     if((a.recoil||0)>.25+(m.lastRecoil||0))m.shotT=0;

@@ -221,7 +221,8 @@ for (const k in GN) if (!PM[k]) PM[k] = k === 'can' ? GN.can : k === 'extinguish
 for (const k in HN) if (!PM[k]) PM[k] = k === 'hotreel' ? b => { PM.reel(b); for (const [a, s] of [[.4, .05], [1.5, .06], [2.6, .045]]) flame(b, Math.cos(a) * .12, .03, Math.sin(a) * .12, s); } : STAND[k] ? HN[k] : b => b.at(0, k === 'mop' ? .06 : k === 'stanchion' ? .15 : k === 'club' ? .055 : k === 'pin' || k === 'tableleg' ? .033 : k === 'shock' ? .036 : k === 'shovel' ? .02 : .024, 0, 0, m => m.at(0, 0, 0, 0, HN[k], 0, k === 'mop' || k === 'shovel' ? 0 : ROLL));
 /* picture pose in the bag: [turn about y, tilt, lean towards you]. Long things lie corner to corner */
 const flat_ = k => (GN[k] || HN[k]) && !STAND[k];
-const TV = k => { if (k === 'extinguisher' || k === 'can') return M4.trs(0, 0, 0, .16, PI / 2 - .5, 0, 1); if (!flat_(k)) return null; return GN[k] ? M4.mul(M4.trs(0, 0, 0, .30, 0, 0, 1), M4.mul(M4.trs(0, 0, 0, 0, 0, k === 'lance' ? .62 : k === 'coach' ? .30 : .16, 1), M4.trs(0, 0, 0, 0, PI / 2 - .32, 0, 1))) : M4.mul(M4.trs(0, 0, 0, .28, 0, 0, 1), M4.mul(M4.trs(0, 0, 0, 0, 0, .74, 1), M4.trs(0, 0, 0, 0, PI / 2 - .30, 0, 1))); };
+const TV = k => { if (TV.x[k]) return TV.x[k]; if (k === 'extinguisher' || k === 'can') return M4.trs(0, 0, 0, .16, PI / 2 - .5, 0, 1); if (!flat_(k)) return null; return GN[k] ? M4.mul(M4.trs(0, 0, 0, .30, 0, 0, 1), M4.mul(M4.trs(0, 0, 0, 0, 0, k === 'lance' ? .62 : k === 'coach' ? .30 : .16, 1), M4.trs(0, 0, 0, 0, PI / 2 - .32, 0, 1))) : M4.mul(M4.trs(0, 0, 0, .28, 0, 0, 1), M4.mul(M4.trs(0, 0, 0, 0, 0, .74, 1), M4.trs(0, 0, 0, 0, PI / 2 - .30, 0, 1))); };
+TV.x = {};
 const itemPic = k => flat_(k) ? mesh('t_' + k, () => { const b = new MB(); (GN[k] || HN[k])(b); return b; }) : itemMesh(k);
 const weaponParts={};
 weaponParts.revolver={

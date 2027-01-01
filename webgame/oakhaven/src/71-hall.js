@@ -51,7 +51,7 @@ const Hall = {
   /* host: somebody's corner has changed. k tells one visit from the next */
   corner(p) {
     if (p.sameTab || p.kind === 'agent') return; const v = p.presence || {}, l = this.L[p.peer], here = v.in === this.code; if (l && l.readyState === 'open' && here && l.k === v.k) { l.goneAt = 0; return l.read(v); } if (l && (!here || l.k !== v.k)) { delete this.L[p.peer]; l.gone(); } if (!here) return;
-    const no = l && l.k === v.k ? 'gone' : !G || G.mode !== 'select' ? 'late' : Net.peers.length > 2 ? 'full' : ''; if (no) { for (const t of [0, 600, 1500]) setTimeout(() => { if (this.R) this.R.emit('shift', { to: p.peer, k: v.k, no }).catch(() => { }); }, t); return; }
+    const no = l && l.k === v.k ? 'gone' : !G || G.mode !== 'select' ? 'late' : Net.peers.length > 0 ? 'full' : ''; if (no) { for (const t of [0, 600, 1500]) setTimeout(() => { if (this.R) this.R.emit('shift', { to: p.peer, k: v.k, no }).catch(() => { }); }, t); return; }
     const L = this.L[p.peer] = new Line(p.peer, v.k, true); Net.wire({ pc: NOPC, dc: L, n: Date.now(), id: null, I: null, hall: 1 }); L.read(v);
   },
   /* visitor: a note. Everybody hears every note, so most of them are for somebody else */

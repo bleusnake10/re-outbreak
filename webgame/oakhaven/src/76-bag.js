@@ -7,8 +7,8 @@ const beat = p => { const g = (c, w, h) => h * Math.exp(-(((p - c) / w) ** 2)); 
 const SVG = (t, a) => { const e = document.createElementNS('http://www.w3.org/2000/svg', t); for (const k in a) e.setAttribute(k, a[k]); return e; };
 Object.assign(UI, {
   tab: 0, zone: 'cells', cmds: null, cmd: 0, els: [], bagK: 0, pap: 0,
-  bag(v) {
-    if (v && (!G || G.mode !== 'play' || !alive(G.me))) return; if (v === this.bagOn) return; if (!this.dials) this.bagInit(); this.bagOn = v; this.comb = -1; this.cmds = null; this.zone = 'cells'; this.tab = 0; $('bag').hidden = !v; document.body.classList.toggle('bagging', v);
+  bag(v, trunk) {
+    if (v && (!G || G.mode !== 'play' || !alive(G.me))) return; if (v === this.bagOn) return; if (!this.dials) this.bagInit(); this.bagOn = v; this.trunk = v && trunk ? 1 : 0; this.comb = -1; this.cmds = null; this.zone = 'cells'; this.tab = 0; $('bag').hidden = !v; document.body.classList.toggle('bagging', v);
     if (v) { this.sel = 1; this.bk = this._hd = this._fd = ''; this.sweep = 0; this.trace = null; this.drawBag(); Snd.play('ui'); }
   },
   bagInit() {
@@ -21,22 +21,23 @@ Object.assign(UI, {
   bagBack() { if (this.cmds || this.comb >= 0) { this.cmds = null; this.comb = -1; return this.drawBag(); } this.bag(false); },
   turn(n) { this.tab = (n + 3) % 3; this.cmds = null; this.comb = -1; this.pap = 0; this.drawBag(); },
   /* whoever is near enough to hand things to */
-  mates() { return G.party.filter(a => a !== G.me && alive(a) && a.room === G.me.room && dist2(a, G.me) < REACH(a, G.me)); },
-  cells() { const c = [{ a: G.me, i: 'own' }, ...G.me.inv.map((_, i) => ({ a: G.me, i }))]; for (const m of this.mates()) for (let i = 0; i < m.inv.length; i++) c.push({ a: m, i }); return c; },
+  mates() { return this.trunk ? [] : G.party.filter(a => a !== G.me && alive(a) && a.room === G.me.room && dist2(a, G.me) < REACH(a, G.me)); },
+  cells() { const c = [{ a: G.me, i: 'own' }, ...G.me.inv.map((_, i) => ({ a: G.me, i }))]; for (const m of this.mates()) for (let i = 0; i < m.inv.length; i++) c.push({ a: m, i }); if (this.trunk) for (let i = 0; i < CHESTN; i++) c.push({ a: TRUNK, i }); return c; },
   thing: c => c && (c.i === 'own' ? c.a.own : c.a.inv[c.i]),
   /* how much is left of it: the words, and a share from nought to one */
   left_(it, a, own) { const D = ITEMS[it.k]; if (own && a.ownT > 0) return [Math.ceil(a.ownT) + ' s', 1 - a.ownT / (it.k === 'pills' ? 120 : 60)]; if (D.type === 'gun') return [String(Math.ceil(it.n)), it.n / D.mag]; if (D.dur) return ['', it.n / D.dur]; return [D.stack ? String(it.n) : '', null]; },
   drawBag() {
     const P_ = G.me, cells = this.cells(), near = this.mates(); this.sel = clamp(this.sel, 0, cells.length - 1); if (this.comb > P_.inv.length) this.comb = -1; this.els = []; if (this.cmds && !this.thing(cells[this.sel])) this.cmds = null;
     [...$('bagt').children].forEach((b, i) => { b.classList.toggle('on', i === this.tab); b.classList.toggle('at', this.zone === 'tabs' && i === this.tab); b.setAttribute('aria-selected', i === this.tab); }); $('bag').dataset.tab = this.tab;
-    const plate = (a, off) => { const h = el('header'), c = this.cond(a); h.dataset.c = c; h.append(el('b', '', a.c.short), el('i'), el('span', '', off || `${c}, ${deg(a.fever)}°`)); return h; };
+    const plate = (a, off) => { const h = el('header'), c = this.cond(a); h.dataset.c = c; h.append(el('b', '', a.c.short), el('i'), el('span', '', off || (sickly(a) ? `${c}, ${deg(a.fever)}°` : c))); return h; };
     const cell = n => {
       const c = cells[n], it = this.thing(c), own = c.i === 'own', b = el('button', 'slot' + (n === this.sel && this.zone === 'cells' ? ' sel' : '') + (own ? ' own' : '') + (it && c.a.eq === c.i && WEAPON[ITEMS[it.k].type] ? ' eq' : '') + (n === this.comb ? ' comb' : '') + (it ? '' : ' none')); b.setAttribute('aria-label', it ? ITEMS[it.k].n : 'Empty pocket');
       if (it) { const im = el('img'), [t, u] = this.left_(it, c.a, own); im.alt = ''; im.src = Thumb.get(it.k); b.append(im); if (t) b.append(el('i', u !== null && u < .26 ? 'low' : '', t)); if (u !== null && ITEMS[it.k].dur) { const q = el('u', u < .26 ? 'low' : ''); q.style.width = clamp(u, 0, 1) * 100 + '%'; b.append(q); } }
-      tapped(b, () => { this.zone = 'cells'; if (this.comb >= 0 && this.comb !== n) { this.sel = n; return this.doComb(); } const again = this.sel === n && this.cmds; this.sel = n; Snd.play('ui', .6); if (again || !it) { this.cmds = null; this.drawBag(); } else this.offer(); }); b.ondblclick = () => { if (this.sel === n) { this.cmds = null; this.act(c.a === P_ ? 'use' : 'take'); } }; return this.els[n] = b;
+      tapped(b, () => { this.zone = 'cells'; if (this.comb >= 0 && this.comb !== n) { this.sel = n; return this.doComb(); } const again = this.sel === n && this.cmds; this.sel = n; Snd.play('ui', .6); if (again || !it) { this.cmds = null; this.drawBag(); } else this.offer(); }); b.ondblclick = () => { if (this.sel === n) { this.cmds = null; this.act(c.a === TRUNK ? 'fetch' : this.trunk && !own ? 'stow' : c.a === P_ ? 'use' : 'take'); } }; return this.els[n] = b;
     };
-    const L = [], me = el('section', 'mine'), gr = el('div', 'grid'); for (let i = 0; i < P_.inv.length; i++) gr.append(cell(1 + i)); const o = el('div', 'always'); o.append(el('span', '', 'Always yours'), cell(0)); me.append(plate(P_), gr, o); let n = 1 + P_.inv.length;
-    for (const a of G.party) if (a !== P_ && alive(a)) { const s = el('section', 'his'), g = el('div', 'grid'), k = near.includes(a); if (k) for (let i = 0, m = n + near.indexOf(a) * 6; i < a.inv.length; i++) g.append(cell(m + i)); else s.classList.add('off'); s.append(plate(a, k ? '' : a.room === P_.room ? 'Too far off' : ROOMS[a.room].name)); if (k) s.append(g); L.push(s); } $('bagl').replaceChildren(...L); $('bagr').replaceChildren(me);
+    const L_ = [], me = el('section', 'mine'), gr = el('div', P_.inv.length > 6 ? 'grid eight' : 'grid'); for (let i = 0; i < P_.inv.length; i++) gr.append(cell(1 + i)); const o = el('div', 'always'); o.append(el('span', '', 'Always yours'), cell(0)); me.append(plate(P_), gr, o); let n = 1 + P_.inv.length;
+    if (this.trunk) { const s = el('section', 'his trunk'), h = el('header'), g = el('div', 'grid'), L = Chest.L(); h.append(el('b', '', 'The trunk'), el('span', '', `${L.filter(Boolean).length} of ${CHESTN}. The same in every room that has one.`)); for (let i = 0; i < CHESTN; i++) g.append(cell(n + i)); s.append(h, g); L_.push(s); }
+    else for (const a of G.party) if (a !== P_ && alive(a)) { const s = el('section', 'his'), g = el('div', 'grid'), k = near.includes(a); if (k) for (let i = 0, m = n + near.slice(0, near.indexOf(a)).reduce((s, q) => s + q.inv.length, 0); i < a.inv.length; i++) g.append(cell(m + i)); else s.classList.add('off'); s.append(plate(a, k ? '' : a.room === P_.room ? 'Too far off' : ROOMS[a.room].name)); if (k) s.append(g); L_.push(s); } $('bagl').replaceChildren(...L_); $('bagr').replaceChildren(me);
     this.sheet(); const c = cells[this.sel], it = this.thing(c), D = it && ITEMS[it.k], u = D && this.left_(it, c.a, c.i === 'own'); $('bagn').textContent = this.comb >= 0 && this.comb !== this.sel ? `${ITEMS[this.thing(cells[this.comb]).k].n} with ${D ? D.n.charAt(0).toLowerCase() + D.n.slice(1) : 'what?'}` : D ? D.n : 'Empty'; $('bagq').textContent = !D ? '' : D.type === 'gun' ? `${Math.ceil(it.n)} of ${D.mag}${D.ammo !== 'none' ? ', ' + Bag.ammoFor(c.a, it) + ' more' : ''}` : D.dur ? Math.ceil(it.n / D.dur * 100) + '%' : D.stack ? `${it.n} left` : u && u[0] ? 'Ready in ' + u[0] : ''; $('bagd').textContent = D ? D.d : c.a === P_ ? 'Nothing in this pocket.' : `${c.a.c.short} has room here.`; if (this.tab) { $('bagn').textContent = 'What now'; $('bagq').textContent = ''; $('bagd').textContent = G.v.goal || 'Get through the night.'; } this.drawCmd();
   },
   /* the other two pages: what only you can do, and the papers you have come across */
@@ -47,7 +48,7 @@ Object.assign(UI, {
   },
   /* what can be done with it */
   offers(c) {
-    const P_ = G.me, it = this.thing(c), R = []; if (!it) return R; const D = ITEMS[it.k], own = c.i === 'own'; if (c.a !== P_) return [['take', 'Ask for it']];
+    const P_ = G.me, it = this.thing(c), R = []; if (!it) return R; if (c.a === TRUNK) return [['fetch', 'Take out']]; const D = ITEMS[it.k], own = c.i === 'own'; if (c.a !== P_) return [['take', 'Ask for it']]; if (this.trunk && !own) R.push(['stow', 'Put in the trunk']);
     if (WEAPON[D.type]) { if (P_.eq !== c.i) R.push(['use', 'Take in hand']); else if (!own) R.push(['use', 'Put away']); } else if (!['satchel', 'picks', 'sidearm'].includes(it.k)) R.push(['use', D.type === 'ammo' ? 'Load' : 'Use']);
     if (!['satchel', 'picks'].includes(it.k)) R.push(['comb', 'Combine']); if (own) return R; if (this.mates().length) { if (D.type === 'heal') R.push(['treat', 'Use on']); R.push(['give', 'Give']); } R.push(['drop', 'Put down']); return R;
   },
@@ -58,7 +59,7 @@ Object.assign(UI, {
   },
   run(k) { const m = this.mates(); if ((k === 'give' || k === 'treat') && m.length > 1) { this.cmds = m.map(q => [k + ':' + q.i, q.c.short]); this.cmd = 0; Snd.play('ui', .6); return this.drawCmd(); } if ((k === 'give' || k === 'treat') && m[0]) k += ':' + m[0].i; this.cmds = null; this.act(k); },
   doComb() { const cs = this.cells(), a = cs[this.comb], b = cs[this.sel]; this.comb = -1; if (a && b && a.a === G.me && b.a === G.me) Do('comb', a.i, b.i); else Snd.play('locked', .5); this.drawBag(); },
-  act(k) { const c = this.cells()[this.sel]; if (!c || !this.thing(c)) return; const [q, w] = k.split(':'), mine = c.a === G.me; if (q === 'take') { if (!mine) Do('ask', c.a.i, c.i); } else if (mine) { if (q === 'use') Do('use', c.i); else if (q === 'comb') this.comb = this.comb >= 0 ? -1 : this.sel; else if (c.i !== 'own') { if (q === 'drop') Do('drop', c.i); else if (q === 'give' && w) Do('give', c.i, +w); else if (q === 'treat' && w) Do('treat', c.i, +w); } } if (this.bagOn) this.drawBag(); },
+  act(k) { const c = this.cells()[this.sel]; if (!c || !this.thing(c)) return; const [q, w] = k.split(':'), mine = c.a === G.me; if (q === 'fetch') { if (c.a === TRUNK) Do('fetch', c.i); } else if (q === 'stow') { if (mine && c.i !== 'own') Do('stow', c.i); } else if (q === 'take') { if (!mine && c.a !== TRUNK) Do('ask', c.a.i, c.i); } else if (mine) { if (q === 'use') Do('use', c.i); else if (q === 'comb') this.comb = this.comb >= 0 ? -1 : this.sel; else if (c.i !== 'own') { if (q === 'drop') Do('drop', c.i); else if (q === 'give' && w) Do('give', c.i, +w); else if (q === 'treat' && w) Do('treat', c.i, +w); } } if (this.bagOn) this.drawBag(); },
   bagKeys() {
     const d = In.take('left') ? [-1, 0] : In.take('right') ? [1, 0] : In.take('up') ? [0, -1] : In.take('down') ? [0, 1] : null, back = In.take('back'), act = In.take('act'), atk = In.take('atk'), tick = () => Snd.play('ui', .6);
     if (back) return this.bagBack(); if (In.take('next')) { tick(); this.zone = 'cells'; return this.turn(this.tab + 1); } for (let i = 1; i < 4; i++) if (In.take('n' + i)) { tick(); this.zone = 'cells'; return this.turn(i - 1); }
@@ -66,10 +67,10 @@ Object.assign(UI, {
     if (this.tab) { if (d && d[1] < 0 && (this.tab === 1 || this.pap < 1)) { this.zone = 'tabs'; tick(); return this.drawBag(); } if (d && d[0]) { tick(); return this.turn(this.tab + d[0]); } if (d && this.tab === 2) { this.pap += d[1]; tick(); this.sheet(); } return; }
     if (this.cmds) { if (d && d[1]) { this.cmd = (this.cmd + d[1] + this.cmds.length) % this.cmds.length; tick(); this.drawCmd(); } else if (d) { this.cmds = null; this.drawBag(); } else if (act || atk) this.run(this.cmds[this.cmd][0]); return; }
     if (d) { const e = this.toward(this.els, this.els[this.sel], d); if (e) { this.sel = this.els.indexOf(e); tick(); this.drawBag(); } else if (d[1] < 0) { this.zone = 'tabs'; tick(); this.drawBag(); } }
-    const c = this.cells()[this.sel], m = this.mates()[0]; if (act) { if (this.comb >= 0 && this.comb !== this.sel) this.doComb(); else if (this.comb >= 0) { this.comb = -1; this.drawBag(); } else this.offer(); } if (atk) this.act(c.a === G.me ? 'use' : 'take'); if (In.take('reload')) this.act('drop'); if (In.take('spc')) this.act('comb'); if (In.take('heal') && m) this.act('give:' + m.i);
+    const c = this.cells()[this.sel], m = this.mates()[0]; if (act) { if (this.comb >= 0 && this.comb !== this.sel) this.doComb(); else if (this.comb >= 0) { this.comb = -1; this.drawBag(); } else this.offer(); } if (atk) this.act(c.a === TRUNK ? 'fetch' : this.trunk && c.i !== 'own' ? 'stow' : c.a === G.me ? 'use' : 'take'); if (In.take('reload')) this.act('drop'); if (In.take('spc')) this.act('comb'); if (In.take('heal') && m) this.act('give:' + m.i);
   },
   bagFrame(dt) {
-    this.bagK = damp(this.bagK, this.bagOn ? 1 : 0, 14, dt); if (!this.bagOn) return; const P_ = G.me; if (!alive(P_)) return this.bag(false);
+    this.bagK = damp(this.bagK, this.bagOn ? 1 : 0, 14, dt); if (!this.bagOn) return; const P_ = G.me; if (!alive(P_) || this.trunk && !Chest.at(P_)) return this.bag(false); document.body.classList.toggle('nofev', !sickly(P_));
     const k = this.cells().map(c => { const i = this.thing(c); return c.a.i + (i ? i.k + Math.ceil(i.n) : '-') + c.a.eq; }).join() + G.party.map(a => this.cond(a) + deg(a.fever) + a.room).join() + Math.ceil(P_.ownT) + (this.tab === 1 ? Math.ceil(P_.spT) : ''); if (k !== this.bk) { this.bk = k; this.drawBag(); }
     /* what is in your hand */
     const w = Bag.cur(P_), D = w && ITEMS[w.k], on = D && WEAPON[D.type], hd = on ? w.k + '|' + Math.ceil(w.n) + '|' + Bag.ammoFor(P_, w) : ''; if (hd !== this._hd) { this._hd = hd; const [t, u] = on ? this.left_(w, P_, 0) : ['', null], m = this.dials[0].m, im = $('handi'); im.hidden = !on; if (on) im.src = Thumb.get(w.k); const v = on ? D.type === 'gun' ? clamp(w.n / D.mag, 0, 1) : D.dur ? clamp(w.n / D.dur, 0, 1) : 1 : 0; m.style.strokeDasharray = `${v * 100} 200`; $('diall').dataset.c = on && (D.type === 'gun' || D.dur) && v < .26 ? 'low' : ''; $('handt').textContent = !on ? 'Bare hands' : D.type === 'gun' ? t + (D.ammo !== 'none' ? ' / ' + Bag.ammoFor(P_, w) : '') : ''; }

@@ -369,3 +369,19 @@ body.benched:not(.bagging) #low{bottom:auto;top:max(14px,env(safe-area-inset-top
  #s-select .plate p{font-size:14px}.sel-card>.ft{bottom:-13px}
 }
 @media(max-height:355px){#s-title,#s-boot{padding-block:8px;gap:8px;overflow:auto}.tl h1{font-size:13vh}.tl .lead{font-size:11px}.rows{gap:0!important}#s-title .rows button{font-size:14px;height:24px;min-height:23px}body.touch #s-title .rows button{min-height:31px}}
+/* ---------- Oakhaven ---------- */
+#bagl .trunk .grid{grid-template-columns:repeat(6,var(--q))}#bagl .trunk header span{max-width:calc(var(--q)*6)}
+.grid.eight{grid-template-columns:repeat(2,calc(var(--s)*.76))}.grid.eight .slot{width:calc(var(--s)*.76);height:calc(var(--s)*.76)}
+.nofev #dialr,.nofev .tube,.nofev #tmp{visibility:hidden}.nofev .cr{padding-top:4px}.nofev #tmp{font-size:0}
+#ask{position:fixed;left:50%;bottom:17vh;transform:translateX(-50%);z-index:5;width:min(760px,90vw);text-align:center;animation:askin .16s both}
+#ask p{font:400 clamp(18px,2.9vh,29px)/1.25 var(--type);color:#fff3d8;text-shadow:0 2px 4px #000,0 0 18px #000,0 0 30px #000;margin-bottom:1.8vh}
+#ask-o{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:10px}
+#ask-o button{display:flex;gap:12px;align-items:center;justify-content:center;min-height:62px;padding:12px 16px;font:600 clamp(16px,2.5vh,23px)/1.15 var(--ui);color:#e9e2d0;background:linear-gradient(#1a0c0aee,#0b0606f2);border:1px solid #b8452f99;border-bottom-width:3px;text-shadow:0 1px 3px #000}
+#ask-o button i{font:400 15px/1 var(--type);color:#e9805f;font-style:normal;border:1px solid #e9805f88;padding:4px 7px 2px}
+#ask-o button.on,#ask-o button:hover{background:linear-gradient(#98301ff2,#5d170df5);color:#fff;border-color:#ff8a66}#ask-o button.on i{color:#fff;border-color:#fff9}
+#ask u{display:block;height:4px;margin-top:12px;background:#0009;text-decoration:none;overflow:hidden}#ask-t{display:block;height:100%;background:#ff6a48;transform-origin:50% 50%;box-shadow:0 0 12px #ff5030}
+.asking #low,.asking #hud,.asking #goal,.asking #ret{opacity:.12}
+@keyframes askin{from{opacity:0;transform:translateX(-50%) scale(1.06)}}
+@media (max-width:700px){#ask-o{grid-auto-flow:row}#ask-o button{min-height:48px}#bagl .trunk .grid{grid-template-columns:repeat(4,var(--q))}}
+.tl h1{font-size:min(10.6vw,20vh)}
+#rec-b .cards button{display:block;width:100%;text-align:left;margin-top:6px;padding:8px 12px}

@@ -59,6 +59,8 @@ const CALLS_ = {
 const PHONES_ = { r_lobby: [7, -1.95], w_foyer: [-6, .78], d_gate: [4.5, .22], d_lift: [-3, -3.02], l_gate: [4, -.58], l_spine: [3, .62], l_ward: [-5.3, -2.5] };
 const WHISPER_ = ['Sit down a minute.', 'You could stop here.', 'They only want company.', 'You answered.', 'You left the light on.', 'It’s warmer lying down.', 'You’ve been here before.', 'Who did you leave behind?'];
 
+/* how much of what is seen is not there. Where nobody runs a fever, it is the dark, and the hours, and what has been done to them so far */
+const nerve_ = p => sickly(p) ? p.fever : clamp(smooth(60, 900, G.t) * 46 + (1 - clamp(p.hp / p.mhp, 0, 1)) * 44, 0, 84);
 const Dread = {
   /* picture and test scripts do without the fever unless they ask for it */
   off: typeof window !== 'undefined' && !!window.__shot, g: null, h: null, l: null, k: 1, tk: 1, hs: 1, dr: 0, rattle: 0, fk: {}, wc: {}, want: '',
@@ -153,7 +155,7 @@ const Dread = {
 
   /* the dead do not move while you are looking. But they know where you are */
   heads(sc, r, S_, p, dt, on) {
-    const lv = on ? smooth(140, 620, G.t) * .62 + smooth(10, 75, p.fever) * .5 : 0; for (const q of ROOMS[r].dead || []) if (q.f && q.set) this.turn(q, q.f, sc, S_, p, dt, lv, () => { q.set = 0; }); for (const f of G.foes) if (f.room === r && f.ty === 'walker' && (f.st === 'seat' || f.st === 'slump' && f.sleep)) this.turn(f, f, sc, S_, p, dt, lv, null);
+    const lv = on ? smooth(140, 620, G.t) * .62 + smooth(10, 75, nerve_(p)) * .5 : 0; for (const q of ROOMS[r].dead || []) if (q.f && q.set) this.turn(q, q.f, sc, S_, p, dt, lv, () => { q.set = 0; }); for (const f of G.foes) if (f.room === r && f.ty === 'walker' && (f.st === 'seat' || f.st === 'slump' && f.sleep)) this.turn(f, f, sc, S_, p, dt, lv, null);
   },
   turn(m, f, sc, S_, p, dt, lv, set) {
     const W = f.rig.W[J.head], C = f.rig.W[J.chest]; if (!W || !C) return; const x = W[12], y = W[13], z = W[14]; if (this.sees(sc, x, y, z, .16) && Stage.sight(S_, sc.eye[0], sc.eye[2], x, z)) { m.un_ = 0; return; } m.un_ = (m.un_ || 0) + dt; if (m.un_ < .9) return; m.un_ = .4 - Math.random() * .5; const th = ((f.id * 61 + 17) % 97) / 97, d = hyp(p.x - x, p.z - z); if (th * .9 + .06 > lv || d < 1.5) { if (f.hk && !lv) { f.hk = 0; if (set) set(); } return; }
@@ -170,7 +172,7 @@ const Dread = {
       const l = Fx.lum(x, 1.3, z, [1, 1, 1]), v = Math.abs(l[0] + l[1] + l[2] - .78) + Math.random() * .3; if (v < bs) { bs = v; best = [x, z]; } } return best;
   },
   /* who it looks like: somebody you have lost, or you, or one of the others */
-  who(p) { const L = G.party.filter(a => a !== p && a.st === 'gone' && People.on('x_' + a.id)).map(a => 'x_' + a.id); if (p.fever > 58 && People.on('x_' + p.id) && Math.random() < .6) return 'x_' + p.id; if (L.length) return pick_(L); const C = (SCN[G.scn].crowd || []).map(c => 'w_' + c).filter(c => People.on(c)); return C.length ? pick_(C) : People.on('x_' + p.id) ? 'x_' + p.id : null; },
+  who(p) { const L = G.party.filter(a => a !== p && a.st === 'gone' && People.on('x_' + a.id)).map(a => 'x_' + a.id); if (nerve_(p) > 58 && People.on('x_' + p.id) && Math.random() < .6) return 'x_' + p.id; if (L.length) return pick_(L); const C = (SCN[G.scn].crowd || []).map(c => 'w_' + c).filter(c => People.on(c)); return C.length ? pick_(C) : People.on('x_' + p.id) ? 'x_' + p.id : null; },
   body: (look, x, z, yaw, S_, o) => ({ foe: 1, id: 7 + Math.floor(Math.random() * 90), ty: 'walker', look, st: 'idle', t: 9, sp: 0, ph: Math.random() * 6, lean: 1, x, y: Stage.ht(S_, x, z), z, yaw, rig: new Rig(bodyScale(look), bodyWide(look)), ...o }),
   stand(sc, r, S_, p, near_, far, hop = 0) { const look = this.who(p), at = look && this.place(sc, r, S_, p, near_, far); if (!at) return false; const f = this.body(look, at[0], at[1], Math.atan2(p.x - at[0], p.z - at[1]), S_); this.l.fig = { f, t: 0, sn: 0, T: 0, on: 0, hop, far: hyp(p.x - at[0], p.z - at[1]) }; return true; },
   figure(sc, r, S_, p, dt, time) {
@@ -209,8 +211,8 @@ const Dread = {
   mind(sc, r, S_, p, dt, time) {
     if (this.want) { const k = this.want; this.want = ''; this.got = VIS_[k].go(this, { sc, r, S_, p, time }) !== false; return; } /* a picture script has asked for one */
     const L = this.l; if (!this.still(r, p)) { L.q = Math.min(L.q, 2); return; } L.q += dt; L.t += dt; if (L.q < 5 || L.t < L.nx || L.fig || L.feet || L.shade || L.torch || L.dips.length) return; if (!L.nx) { L.nx = 20 + Math.random() * 25; return; }
-    const c = { sc, r, S_, p, time }, K = Object.keys(VIS_).filter(k => { const v = VIS_[k]; return p.fever >= v.f && G.t >= v.t && (L.n[k] || 0) < v.n && !L.last.includes(k); }); let w = K.reduce((s, k) => s + VIS_[k].w, 0) * Math.random(), k = K.find(k => (w -= VIS_[k].w) <= 0);
-    if (!k || VIS_[k].go(this, c) === false) { L.nx = L.t + 1.2; return; } L.n[k] = (L.n[k] || 0) + 1; L.last.push(k); if (L.last.length > 3) L.last.shift(); L.nx = L.t + lerp(62, 26, clamp(p.fever / 90, 0, 1)) * (.7 + .6 * Math.random());
+    const c = { sc, r, S_, p, time }, K = Object.keys(VIS_).filter(k => { const v = VIS_[k]; return nerve_(p) >= v.f && G.t >= v.t && (L.n[k] || 0) < v.n && !L.last.includes(k); }); let w = K.reduce((s, k) => s + VIS_[k].w, 0) * Math.random(), k = K.find(k => (w -= VIS_[k].w) <= 0);
+    if (!k || VIS_[k].go(this, c) === false) { L.nx = L.t + 1.2; return; } L.n[k] = (L.n[k] || 0) + 1; L.last.push(k); if (L.last.length > 3) L.last.shift(); L.nx = L.t + lerp(62, 26, clamp(nerve_(p) / 90, 0, 1)) * (.7 + .6 * Math.random());
   },
 
   /* ================= what you hear, four times a second ================= */
@@ -218,7 +220,7 @@ const Dread = {
     this.begin(); const R = ROOMS[r] || {}, p = play && G.me && alive(G.me) ? G.me : null, L = this.l; let d = 0, h = 1; if (p && !R.calm) {
       /* there is something in here with you that you cannot see: that, at least, is never a trick */
       let near_ = 99; for (const f of G.foes) { if (f.st === 'dead' || f.st === 'seat' || f.sleep) continue; const same = f.room === r; if (!same && !(DOORS[r] || []).some(q => q.to === f.room)) continue; const e = same ? hyp(f.x - p.x, f.z - p.z) : 9, out = !same || !R3sc || !this.sees(R3sc, f.x, 1.2, f.z, 0); if (out) near_ = Math.min(near_, e); }
-      d = .16 + .10 * (R.dark && !G.flags[R.dark] ? 1 : 0) + .18 * smooth(15, 90, p.fever) + .55 * smooth(10, 2.5, near_); if (L.fig) { d += .3; h = .25; } if (L.feet || L.torch || L.shade) { d += .2; h = .35; } } this.dr = damp(this.dr, d, d > this.dr ? 1.6 : 1, .25); this.hs = damp(this.hs, h, h < this.hs ? 3 : .7, .25);
+      d = .16 + .10 * (R.dark && !G.flags[R.dark] ? 1 : 0) + .18 * smooth(15, 90, nerve_(p)) + .55 * smooth(10, 2.5, near_); if (L.fig) { d += .3; h = .25; } if (L.feet || L.torch || L.shade) { d += .2; h = .35; } } this.dr = damp(this.dr, d, d > this.dr ? 1.6 : 1, .25); this.hs = damp(this.hs, h, h < this.hs ? 3 : .7, .25);
   }
 };
 const pick_ = a => a[Math.floor(Math.random() * a.length)];

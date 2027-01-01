@@ -144,7 +144,7 @@ const Dread = {
     if (!p || !alive(p)) return; const on = Opt.haunt && !this.off; if (L.path.length === 0 || hyp(p.x - L.path[L.path.length - 1][0], p.z - L.path[L.path.length - 1][1]) > .34) { L.path.push([p.x, p.z]); if (L.path.length > 34) L.path.shift(); }
     L.walk = p.sp > .5 ? L.walk + dt : Math.max(0, L.walk - dt * 3); this.heads(sc, r, S_, p, dt, on); this.figure(sc, r, S_, p, dt, time); this.feet(sc, r, S_, p, dt); this.face(sc, r, S_, dt); this.shade(sc, r, S_, p, dt, time); this.phone(r, dt); if (on && r === 'd_cable' && G.flags.dr_cable > 1) this.gallery(sc, S_, p, dt, time);
     if (L.torch) { const q = L.torch; q.t += dt; const u = q.t / q.d; this.tk = u > 1 ? 1 : u < .12 ? .4 : u < .22 ? .85 : u < .30 ? .3 : u < .74 ? .015 : u < .80 ? .5 : u < .86 ? .08 : .9; if (u > 1) L.torch = null; }
-    if (L.arm && L.was > .5 && p.sp < .12) { L.arm = 0; const k = UNDER[r] || (ROOMS[r].out || (ROOMS[r].wet || 0) > .6 ? 'stepw' : 'step'), v = (Math.random() - .5) * .8; this.later(.30, () => Snd.play(k, .9, 0, v)); if (Math.random() < .5) this.later(.86, () => Snd.play(k, .55, 0, v * .8)); } L.was = L.walk > 1 ? 1 : p.sp < .12 ? 0 : L.was; if (L.arm && time > L.arm) L.arm = 0;
+    if (L.arm && L.was > .5 && p.sp < .12) { L.arm = 0; const k = UNDER[likeRoom(r)] || (ROOMS[r].out || (ROOMS[r].wet || 0) > .6 ? 'stepw' : 'step'), v = (Math.random() - .5) * .8; this.later(.30, () => Snd.play(k, .9, 0, v)); if (Math.random() < .5) this.later(.86, () => Snd.play(k, .55, 0, v * .8)); } L.was = L.walk > 1 ? 1 : p.sp < .12 ? 0 : L.was; if (L.arm && time > L.arm) L.arm = 0;
     if (on) this.mind(sc, r, S_, p, dt, time);
   },
   /* all that light, turned down */

@@ -28,7 +28,7 @@ const near = v => 1 / (1 + v * v * .02), QUIET = { collar: .5, growl: .3, snarl:
 const earPan = (x, z) => { const s = R3sc; if (!s || !s.eye || !s.target) return 0; const fx = s.target[0] - s.eye[0], fz_ = s.target[2] - s.eye[2], dx = x - s.eye[0], dz = z - s.eye[2]; return clamp((dz * fx - dx * fz_) / ((hyp(fx, fz_) || 1) * (hyp(dx, dz) || 1)) * .95, -.8, .8); };
 const hearAt = (k, room, x, z, v) => { if (!Snd.ac) return; if (!room) return Snd.play(k, v); if (room === G.view) return Snd.play(k, v * (G.me ? near(hyp(x - G.me.x, z - G.me.z)) : 1), 0, earPan(x, z)); if (QUIET[k] && DOORS[G.view]) { const d = DOORS[G.view].find(d => d.to === room); if (d) Snd.play(k, v * QUIET[k], 1, earPan(d.x, d.z)); } };
 /* what is underfoot: boards, carpet, an iron grating. Everything else is hard, and outside is wet */
-const UNDER = { r_office: 'stepb', r_mezz: 'stepb', r_stage: 'stepb', w_gall: 'stepb', r_aud: 'stepc', d_cable: 'stepi', l_office: 'stepb' };
+const UNDER = { r_office: 'stepb', r_mezz: 'stepb', r_stage: 'stepb', w_gall: 'stepb', r_aud: 'stepc', d_cable: 'stepi', l_office: 'stepb', e_dine: 'stepc', e_hall: 'step' };
 /* anything heard, seen or said goes through these, so that a host can pass it on */
 const sfx = (k, o, v = 1) => { Net.ev('s', k, o ? o.room : 0, o ? +o.x.toFixed(1) : 0, o ? +o.z.toFixed(1) : 0, +v.toFixed(2)); hearAt(k, o && o.room, o && o.x, o && o.z, v); };
 const tell = (p, s, t) => { if (p === G.me) UI.toast(s, t); else if (p && p.ctl === 'net') Net.ev('m', p.i, s, t || 0); };
@@ -284,7 +284,7 @@ function lose_(a) {
 /* ---------- one step of anybody, driven by an intent {mx, mz, run, aim} ---------- */
 function stepPerson(a, I, dt) {
   const S_ = Stage.get(a.room), D = DF(); a.I = I; a.t += dt; for (const k of ['cool', 'ifr', 'ownT', 'spT', 'hold', 'crit', 'unseen', 'bleed', 'tox', 'show']) a[k] = Math.max(0, (a[k] || 0) - dt); a.recoil = Math.max(0, a.recoil - dt * 6); if (!alive(a)) return;
-  const wax = G.zones.some(z => z.k === 'wax' && z.room === a.room && hyp(z.x - a.x, z.z - a.z) < z.r), wade = (ROOMS[a.room].flood && G.v.flood > .1) || (a.room === 'w_pool' && G.v.fill > .2 && a.y < -.2) ? 1 : 0, deep = wade && (a.room === 'd_drain' && inPit(a) ? G.v.fl2 : G.v.flood) > .6 ? 1 : 0;
+  const wax = G.zones.some(z => z.k === 'wax' && z.room === a.room && hyp(z.x - a.x, z.z - a.z) < z.r), wade = (ROOMS[a.room].flood && G.v.flood > .1) || (likeRoom(a.room) === 'w_pool' && G.v.fill > .2 && a.y < -.2) ? 1 : 0, deep = wade && (likeRoom(a.room) === 'd_drain' && inPit(a) ? G.v.fl2 : G.v.flood) > .6 ? 1 : 0;
   if (a.hold <= 0 && !G.calm) a.fever += dt / 60 * a.k.fev * D.fev * byD(SCN[G.scn].fev) * ALONE_[Math.min(4, G.party.length)] * (a.st === 'down' ? 7 : 1) * (a.bleed ? 1.3 : 1) * (a.ctl === 'ai' ? .72 : 1); if (a.fever >= 100) { a.fever = 100; return turnPerson(a); } if (a.tox) a.hp = Math.max(1, a.hp - .5 * dt);
   let mv = 0, wx=0, wz=0; if(a.st!=="free") Stride.velocity.delete(a); const ox = a.x, oz = a.z; a.kx = (a.kx || 0) * Math.exp(-8 * dt); a.kz = (a.kz || 0) * Math.exp(-8 * dt); a.x += a.kx * dt; a.z += a.kz * dt; a.aim = 0; const fin = () => { a.st = 'free'; a.t = 0; }, step = (x, z) => { if(a.st==="free" && a.ctl!=="ai"){wx=x;wz=z;return;} a.x += x * dt; a.z += z * dt; }, V = I.vy, hy_ = a.tyw !== undefined && TURNS[a.st] ? a.tyw : a.yaw; if (a.tyw !== undefined) { if (TURNS[a.st]) a.yaw = turnTo(a.yaw, a.tyw, TURNS[a.st] * dt); else a.tyw = undefined; } let str = 0;
   const hurtK = (a.hp < a.mhp * .2 ? .66 : a.hp < a.mhp * .45 ? .85 : 1) * (a.bleed ? .9 : 1) * (wax ? .5 : 1) * (deep ? .58 : wade ? .72 : 1), fr = o => Math.abs(angDiff(a.yaw, Math.atan2(o.x - a.x, o.z - a.z)));
@@ -335,7 +335,7 @@ function stepPerson(a, I, dt) {
   const run=smooth(1.7,3,a.sp),pp=a.ph;
   const travel=a.st==="free"?pace*dt:a.sp*dt;
   a.ph+=TAU*travel/Stride.length(a,pace);
-  if(Stride.cadence(a,travel,pace,dt) && pace>.26 && a.st!=="down") { sfx(wade ? 'splash' : ROOMS[a.room].out || ROOMS[a.room].wet > .6 ? 'stepw' : UNDER[a.room] || 'step', a, (a.ctl === 'ai' ? .28 : .5 + run * .6) * (1 - .74 * a.crp)); if (wade) Fx.go('mist', a.room, a.x, a.y + .25, a.z, [.3, .36, .34], 2, .08); else if (run > .5 && a.ctl !== 'ai') noiseAt(a, 3.4); }
+  if(Stride.cadence(a,travel,pace,dt) && pace>.26 && a.st!=="down") { sfx(wade ? 'splash' : ROOMS[a.room].out || ROOMS[a.room].wet > .6 ? 'stepw' : UNDER[likeRoom(a.room)] || 'step', a, (a.ctl === 'ai' ? .28 : .5 + run * .6) * (1 - .74 * a.crp)); if (wade) Fx.go('mist', a.room, a.x, a.y + .25, a.z, [.3, .36, .34], 2, .08); else if (run > .5 && a.ctl !== 'ai') noiseAt(a, 3.4); }
 }
 const push = (a, b, m, k) => { const dx = a.x - b.x, dz = a.z - b.z, d = hyp(dx, dz); if (d >= m) return; if (d < .001) { a.x += .01; return; } const p = (m - d) / d; a.x += dx * p * k; a.z += dz * p * k; if (!b.person || b.ctl === 'ai') { b.x -= dx * p * (1 - k); b.z -= dz * p * (1 - k); } };
 

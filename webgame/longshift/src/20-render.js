@@ -57,7 +57,9 @@ vec3 probe(vec3 d,float l){vec3 p=vec3(vP.x,vP.y-uBox.y,vP.z),k=(sign(d)*uBox.xy
 void main(){
   if(uClip>.5&&vP.y<uClip-99.988)discard;
   /* in front of whoever is being watched, or right up against the lens: thinned out */
-  if(uSee.w>0.&&uKp<.5&&uClip<.5){vec3 q_=uSee.xyz-uEye,w_=vP-uEye;float t_=dot(w_,q_)/dot(q_,q_),k_=max(smoothstep(.56,1.,length(w_-q_*t_)/(uSee.w*(.34+.66*clamp(t_,0.,1.)))),smoothstep(.88,.95,t_));k_*=smoothstep(.55,1.25,length(w_)/(uSee.w*1.5));if(k_<.995&&ign(floor(gl_FragCoord.xy))>=k_)discard;}
+  if(uSee.w>0.&&uKp<.5&&uClip<.5){vec3 q_=uSee.xyz-uEye,w_=vP-uEye;float t_=dot(w_,q_)/dot(q_,q_),k_=max(smoothstep(.56,1.,length(w_-q_*t_)/(uSee.w*(.34+.66*clamp(t_,0.,1.)))),smoothstep(.88,.95,t_));k_*=smoothstep(.12,.24,length(w_));if(k_<.995&&ign(floor(gl_FragCoord.xy))>=k_)discard;}
+  /* and so is anybody standing where the lens is */
+  if(uKp>1.001&&uClip<.5&&ign(floor(gl_FragCoord.xy))<uKp-1.)discard;
   int p=int(vM.x+.5); float r=vM.y,mt=vM.z,al=vM.w; vec3 c=vC.rgb; float em=vC.a; vec3 N=normalize(vN); vec2 G=vec2(0.),G2=vec2(0.),uv2=vB;
   vec3 a=abs(vON); vec2 u=a.y>.6?vO.xz:(a.x>a.z?vO.zy:vO.xy); WR=vec3(.10); SHN=0.; HAIRY=0.; COAT=0.; HT=vec3(0.); EX=vec3(0.); OC=1.;
   vec3 V=normalize(uEye-vP); float dist=length(uEye-vP);
@@ -354,7 +356,7 @@ const R3 = {
   /* sh: only the shape is wanted, for a shadow */
   drawItem(U, it, sh) {
     const gl = this.gl, M = it.mesh; if (!M || !M.vao) return; gl.uniformMatrix4fv(U.uMdl, false, it.m || this.ID); gl.uniform1i(U.uSkin, it.bones ? M.pk ? 2 : 1 : 0); if (it.bones) gl.uniformMatrix4fv(U.uB, false, it.bones);
-    if (U.uTint) { const t = it.tint; gl.uniform4f(U.uTint, t ? t[0] : 0, t ? t[1] : 0, t ? t[2] : 0, it.char ? 1 + (t ? t[3] : 0) : it.still ? 1 : 0); gl.uniform1f(U.uKp, it.char || it.keep ? 1 : 0); gl.uniform1f(U.uGrow, it.grow === undefined ? 1 : it.grow); gl.uniform1f(U.uDead, +it.dead || 0); const y = it.dye; gl.uniform3f(U.uDy, y ? y[0] : 0, y ? y[1] : 1, y ? y[2] : 1); }
+    if (U.uTint) { const t = it.tint; gl.uniform4f(U.uTint, t ? t[0] : 0, t ? t[1] : 0, t ? t[2] : 0, it.char ? 1 + (t ? t[3] : 0) : it.still ? 1 : 0); gl.uniform1f(U.uKp, it.char || it.keep ? 1 + (it.fade || 0) : 0); gl.uniform1f(U.uGrow, it.grow === undefined ? 1 : it.grow); gl.uniform1f(U.uDead, +it.dead || 0); const y = it.dye; gl.uniform3f(U.uDy, y ? y[0] : 0, y ? y[1] : 1, y ? y[2] : 1); }
     gl.bindVertexArray(M.vao); if (!M.parts) { gl.drawElements(gl.TRIANGLES, M.n, gl.UNSIGNED_INT, 0); this.stats.tris += M.n / 3; return; }
     /* people come in pieces, each with its own pictures */
     for (const p of M.parts) {

@@ -23,7 +23,7 @@ const dialFace = (b, r, z = 0, col = 0xffffff) => { const n = [0, 0, 1], U = AT.
 const dialRim = (b, R, z, t) => { const L = []; for (let i = 0; i <= 48; i++) { const a = i * TAU / 48; L.push({ p: [Math.cos(a) * R, Math.sin(a) * R, z], r: [t, t * 1.05], u: [Math.cos(a), Math.sin(a), 0], v: [0, 0, 1], st: BRASS_ }); } b.loft(L, 12, 0); };
 Object.assign(ROOMS, {
   w_foyer: {
-    scn: 'water', view: { h: 14 }, name: 'Baths foyer', size: [12, 8], h: 4, wet: .3, refl: 1, amb: [V(.042, .040, .030), V(.020, .017, .012)], fog: [.018, .017, .012, .022], grade: { exp: 1.18, ...GB },
+    scn: 'water', name: 'Baths foyer', size: [12, 8], h: 4, wet: .3, refl: 1, amb: [V(.042, .040, .030), V(.020, .017, .012)], fog: [.018, .017, .012, .022], grade: { exp: 1.18, ...GB },
     key: { p: [-1, 3.9, .4], t: [-1, 0, .3], c: LC.bulb(6), in: .78, out: .35, range: 8 }, lights: [{ x: -1, y: 2.8, z: .4, r: 6, c: LC.bulb(1.5) }, { x: 3.6, y: 1.35, z: 2.6, r: 3.4, c: LC.fire(1.6), pulse: 3 }, { x: 5.6, y: 2.4, z: -1.6, r: 3.6, c: LC.bulb(1.3) }, { x: -5.6, y: 2.4, z: -.6, r: 3.4, c: LC.bulb(.9), fl: .7 }, { x: -1.4, y: 1.8, z: 3.8, r: 4, c: LC.moon(1.0) }],
     build(k) {
       const o = k.o; k.shell({ floor: BT.floor, ceil: BT.ceil, wall: BT.wall, wains: { h: 1.7, st: BT.green, rail: S(0x9a8a5a, P.tile, .3) }, crown: S(0x8a8262, P.wall, .8) }); k.pend(-1, .4, 2.9, 4, 7);
@@ -39,7 +39,7 @@ Object.assign(ROOMS, {
     }
   },
   w_change: {
-    scn: 'water', view: { h: 4 }, name: 'Changing rooms', size: [10, 7], h: 3, wet: .3, refl: 1, amb: [V(.036, .036, .028), V(.018, .017, .012)], fog: [.015, .015, .011, .025], grade: { exp: 1.2, ...GB },
+    scn: 'water', name: 'Changing rooms', size: [10, 7], h: 3, wet: .3, refl: 1, amb: [V(.036, .036, .028), V(.018, .017, .012)], fog: [.015, .015, .011, .025], grade: { exp: 1.2, ...GB },
     key: { p: [1.6, 2.9, 0], t: [1.6, 0, 0], c: LC.tube(3.4), in: .7, out: .2, range: 6 }, lights: [{ x: 1.6, y: 2.5, z: 0, r: 6, c: LC.tube(1.3), fl: .6 }, { x: -3.6, y: 2.2, z: -.4, r: 4.4, c: LC.bulb(1.1) }, { x: -2.8, y: .6, z: 2.6, r: 2.6, c: LC.fire(1.4), pulse: 3 }],
     build(k) {
       const o = k.o; k.shell({ floor: BT.floor, ceil: BT.ceil, wall: BT.wall, wains: { h: 1.9, st: BT.cream, rail: BT.green } }); k.tube(1.6, 2.94, 0, 1.6, 'x', 3.2, 0xe6eec4); k.bulb(-3.6, -.4, 2.4, 3, 5);
@@ -48,7 +48,7 @@ Object.assign(ROOMS, {
     }
   },
   w_show: {
-    scn: 'water', view: { h: 6 }, name: 'Wash house', size: [8, 6], h: 3, wet: .9, refl: 1, amb: [V(.034, .038, .032), V(.018, .020, .015)], fog: [.018, .021, .017, .035], grade: { exp: 1.2, ...GB },
+    scn: 'water', name: 'Wash house', size: [8, 6], h: 3, wet: .9, refl: 1, amb: [V(.034, .038, .032), V(.018, .020, .015)], fog: [.018, .021, .017, .035], grade: { exp: 1.2, ...GB },
     key: { p: [0, 2.9, -.6], t: [0, 0, -.6], c: LC.tube(3.4), in: .7, out: .2, range: 6 }, lights: [{ x: 0, y: 2.5, z: -.6, r: 6, c: LC.tube(1.3), fl: .9 }, { x: 3.6, y: 2.2, z: -.4, r: 3, c: LC.bulb(1) }, { x: -3.4, y: 1.4, z: -2.2, r: 3, c: V(.5, .8, .6, .8) }],
     build(k) {
       const o = k.o; k.shell({ floor: BT.floor, ceil: BT.ceil, wall: BT.cream, base: 0 }); k.tube(0, 2.94, -.6, 1.4, 'x', 3.2, 0xdceccc); for (let i = 0; i < 5; i++) { const x = -3.2 + i * 1.35; if (i) { o.box(x - .67, .1, -2.35, .06, 1.9, 1.3, BT.green, .01); k.solid(x - .67, -2.35, .1, 1.3, 2); } o.pipe([[x, .9, -2.94], [x, 2.25, -2.94], [x, 2.3, -2.7]], .016, mats.chrome, 7); o.at(x, 2.24, -2.66, 0, m => m.lathe(0, 0, [[.08, 0], [.07, .02], [.02, .05]], mats.chrome, 14)); o.ball(x, 1.1, -2.9, .035, mats.brass, 8, 6); k.stain(x, -2.2, .4, 0x1a1c14); }
@@ -56,7 +56,7 @@ Object.assign(ROOMS, {
     }
   },
   w_pool: {
-    scn: 'water', view: { h: 0, d: 7.2, y: 4.8, z1: 5.6, at: [[-11, 2.4, 11, 8, 1.4, { y: 2.9, z1: 9 }]] }, name: 'Pool hall', size: [22, 15], h: 8, wet: .5, refl: 1, ht: (x, z) => Math.abs(z) < POOL.z && x > POOL.x0 && x < POOL.x1 ? (x < -6.4 ? -(x - POOL.x0) / 2 * 1.1 : -1.1 - (x + 6.4) * .055) : 0,
+    scn: 'water', name: 'Pool hall', size: [22, 15], h: 8, wet: .5, refl: 1, ht: (x, z) => Math.abs(z) < POOL.z && x > POOL.x0 && x < POOL.x1 ? (x < -6.4 ? -(x - POOL.x0) / 2 * 1.1 : -1.1 - (x + 6.4) * .055) : 0,
     amb: [V(.066, .072, .064), V(.032, .032, .024)], fog: [.020, .023, .020, .015], grade: { exp: 1.2, ...GB },
     key: { p: [-3, 7.6, 2], t: [-1.5, -1, 0], c: LC.moon(6), in: .82, out: .62, range: 15 }, lights: [{ x: -9.4, y: 2.7, z: 5.6, r: 6, c: LC.bulb(1.8) }, { x: 9.6, y: 2.7, z: 3.6, r: 6, c: LC.bulb(1.8), fl: .5 }, { x: 4.6, y: 2.5, z: -6.6, r: 5, c: LC.bulb(1.7) }, { x: -2, y: 2.8, z: 6.8, r: 5, c: V(.3, .8, .5, .42) }, { x: -5.4, y: .7, z: -5.6, r: 4, c: LC.fire(2.2), pulse: 3 }, { x: 1, y: .5, z: 0, r: 9, h: 0, c: V(.42, .55, .48, 2.0) }, { x: 8, y: 1.8, z: -4.4, r: 7, h: 0, c: V(.5, .55, .42, 1.8) }],
     build(k) {
@@ -80,7 +80,7 @@ Object.assign(ROOMS, {
     }
   },
   w_turk: {
-    scn: 'water', view: { h: 8 }, name: 'Turkish bath', size: [9, 9], h: 4.6, wet: .8, refl: 1, amb: [V(.040, .036, .026), V(.022, .017, .011)], fog: [.030, .026, .019, .045], grade: { exp: 1.18, ...GB },
+    scn: 'water', name: 'Turkish bath', size: [9, 9], h: 4.6, wet: .8, refl: 1, amb: [V(.040, .036, .026), V(.022, .017, .011)], fog: [.030, .026, .019, .045], grade: { exp: 1.18, ...GB },
     key: { p: [.4, 4.5, 0], t: [.4, 0, 0], c: LC.bulb(6), in: .8, out: .4, range: 8 }, lights: [{ x: .4, y: 3.0, z: 0, r: 7, c: LC.bulb(1.6) }, { x: 4.2, y: 2.0, z: -3, r: 4, c: V(.9, .5, .3, 1.6) }, { x: 4.2, y: 2.0, z: 3, r: 4, c: V(.9, .5, .3, 1.6) }, { x: -4.2, y: 2.2, z: 0, r: 3, c: LC.bulb(1) }, { x: -2.7, y: 1.7, z: 3.5, r: 3.2, c: V(1.0, .62, .30, 1.5) }],
     build(k) {
       const o = k.o, st = S(0x3e5a50, P.tile, .2), g = S(0x9a7a3a, P.tile, .25); k.shell({ floor: S(0x8a8060, P.tile, .25), ceil: S(0x4a4a38, P.tile, .5), wall: st, wains: { h: 1.3, st: g, rail: S(0x2a3a34, P.tile, .2) }, base: 0 });
@@ -93,7 +93,7 @@ Object.assign(ROOMS, {
     }
   },
   w_boil: {
-    scn: 'water', view: { h: 4 }, name: 'Boiler house', size: [11, 8], h: 4.6, wet: .4, refl: 1, flood: 1, amb: [V(.030, .026, .020), V(.016, .012, .008)], fog: [.016, .012, .008, .028], grade: { exp: 1.22, ...GB },
+    scn: 'water', name: 'Boiler house', size: [11, 8], h: 4.6, wet: .4, refl: 1, flood: 1, amb: [V(.030, .026, .020), V(.016, .012, .008)], fog: [.016, .012, .008, .028], grade: { exp: 1.22, ...GB },
     key: { p: [-1.6, 4.5, 1.6], t: [-1.6, 0, 1.6], c: LC.bulb(5), in: .78, out: .35, range: 8 }, lights: [{ x: -1.6, y: 3.0, z: 1.6, r: 6, c: LC.bulb(1.4) }, { x: -1.2, y: .9, z: -1.2, r: 4.6, c: LC.fire(3.2), on: 'fire', pulse: 2.4 }, { x: 2.2, y: .9, z: -1.2, r: 4.6, c: LC.fire(3.2), on: 'fire', pulse: 2.1 }, { x: 5.1, y: 2.4, z: 1.2, r: 4, c: LC.bulb(1.2) }, { x: 4.6, y: 2.3, z: -2.2, r: 3.4, c: LC.bulb(1.25) }, { x: -4.6, y: 2.3, z: -.8, r: 3.2, c: LC.bulb(1.0) }, { x: -5, y: 2.2, z: -2.6, r: 4, c: LC.red(1.0), pulse: 1.3 }],
     build(k) {
       const o = k.o; k.shell({ floor: BT.conc, ceil: S(0x3a3830, P.concrete, .9), wall: BT.brick, base: 0 }); k.pend(-1.6, 1.6, 3.2, 4.6, 6);
@@ -110,7 +110,7 @@ Object.assign(ROOMS, {
     }
   },
   w_laun: {
-    scn: 'water', view: { h: 64 }, name: 'Laundry', size: [9, 6], h: 3.4, wet: .4, refl: 1, flood: 1, amb: [V(.036, .034, .026), V(.018, .016, .011)], fog: [.022, .020, .015, .032], grade: { exp: 1.2, ...GB },
+    scn: 'water', name: 'Laundry', size: [9, 6], h: 3.4, wet: .4, refl: 1, flood: 1, amb: [V(.036, .034, .026), V(.018, .016, .011)], fog: [.022, .020, .015, .032], grade: { exp: 1.2, ...GB },
     key: { p: [-.6, 3.3, .8], t: [-.6, 0, .8], c: LC.bulb(5), in: .75, out: .3, range: 6 }, lights: [{ x: -.6, y: 2.4, z: .8, r: 6, c: LC.bulb(1.4), fl: .3 }, { x: 1.6, y: 1.6, z: -2.4, r: 3.4, c: V(.95, .75, .35, 1.6) }, { x: -4, y: 2.2, z: .8, r: 3, c: LC.bulb(.9) }],
     build(k) {
       const o = k.o; k.shell({ floor: BT.floor, ceil: BT.ceil, wall: BT.wall, wains: { h: 1.5, st: BT.cream, rail: BT.green } }); k.pend(-.6, .8, 2.6, 3.4, 6); for (let i = 0; i < 3; i++) k.put(-3.4 + i * 1.25, -2.45, 0, 1.05, 1.0, 1.5, m => { m.box(0, 0, 0, 1.0, 1.35, .9, S(0x8a8a78, P.metal, .4, { m: .4 }), .06); m.at(0, .72, .46, 0, q => { q.loft([{ p: [0, 0, 0], r: [.30, .30], u: [1, 0, 0], v: [0, 1, 0], st: mats.chrome }, { p: [0, 0, .05], r: [.28, .28], u: [1, 0, 0], v: [0, 1, 0], st: mats.chrome }], 24, 2); q.loft([{ p: [0, 0, .04], r: [.22, .22], u: [1, 0, 0], v: [0, 1, 0], st: S(0x161a18, P.smooth, .08) }, { p: [0, 0, .06], r: [.2, .2], u: [1, 0, 0], v: [0, 1, 0], st: S(0x161a18, P.smooth, .08) }], 24, 2); }); }); k.tableq(-1.2, .9, 2.4, 1.0, 0, 0x7a6a4e); k.shelf(4.25, .2, 3.0, -PI / 2, [.3, .8, 1.3, 1.8], .45, 0x5a4a38, 1, 12);
@@ -121,7 +121,7 @@ Object.assign(ROOMS, {
     }
   },
   w_gall: {
-    scn: 'water', view: { h: 72 }, name: 'Gallery ward', size: [12, 5], h: 3.2, calm: 0, amb: [V(.040, .040, .032), V(.020, .018, .013)], fog: [.016, .016, .012, .022], grade: { exp: 1.2, ...GB },
+    scn: 'water', name: 'Gallery ward', size: [12, 5], h: 3.2, calm: 0, amb: [V(.040, .040, .032), V(.020, .018, .013)], fog: [.016, .016, .012, .022], grade: { exp: 1.2, ...GB },
     key: { p: [2, 3.1, 0], t: [2, 0, 0], c: LC.bulb(4.4), in: .75, out: .3, range: 6 }, lights: [{ x: 2, y: 2.2, z: 0, r: 5.4, c: LC.bulb(1.4) }, { x: -3.4, y: 2.2, z: 0, r: 5, c: LC.bulb(1.1), fl: .7 }, { x: 5.6, y: 1.6, z: -.4, r: 3, c: V(.8, .95, .75, 1.3) }, { x: 0, y: 1.8, z: 2.6, r: 6, c: LC.moon(1.2) }, { x: -3, y: 1.6, z: 9.5, r: 15, h: 0, c: V(.46, .54, .50, 2.6) }, { x: 6, y: -1.4, z: 12.5, r: 9, h: 0, c: LC.bulb(1.5) }],
     build(k) {
       const o = k.o; k.shell({ floor: S(0x5a4a34, P.plank, .55), ceil: BT.ceil, wall: BT.wall, wains: { h: 1.1, st: BT.green, rail: mats.wood }, S: { h: .40, wains: null } }); k.pend(2, 0, 2.3, 3.2, 6); k.pend(-3.4, 0, 2.3, 3.2, 4);
@@ -137,7 +137,7 @@ Object.assign(ROOMS, {
     }
   },
   w_yard: {
-    scn: 'water', view: { h: 18, d: 6.6 }, name: 'Coal yard', size: [17, 11], h: 7, out: 1, open: 1, wet: 1, refl: 1, amb: [V(.074, .082, .092), V(.030, .029, .029)], fog: [.022, .026, .032, .017], grade: { exp: 1.22, lo: [.96, 1, .98], hi: [1.07, 1, .88], sat: .78 },
+    scn: 'water', name: 'Coal yard', size: [17, 11], h: 7, out: 1, open: 1, wet: 1, refl: 1, amb: [V(.074, .082, .092), V(.030, .029, .029)], fog: [.022, .026, .032, .017], grade: { exp: 1.22, lo: [.96, 1, .98], hi: [1.07, 1, .88], sat: .78 },
     key: { p: [3, 8, 2], t: [1.5, 0, -1], c: LC.moon(3.6), in: .85, out: .65, range: 18 }, lights: [{ x: -6, y: 2.8, z: 4.8, r: 6, c: LC.bulb(2) }, { x: 5.4, y: 3.4, z: 4.4, r: 7, c: LC.sod(2.4), fl: .4 }, { x: 2, y: 1.6, z: -5.2, r: 6, c: LC.bulb(1.8) }, { x: -4, y: .8, z: -6.5, r: 7, c: V(.4, .5, .5, 1.6) }, { x: -5.0, y: 3.0, z: 1.0, r: 8, h: 0, c: LC.moon(2.6) }],
     build(k) {
       const o = k.o; k.f.rect([-22, -.03, -4.2], [44, 0, 0], [0, 0, 24], [0, 1, 0], S(0x0d0d0c, P.concrete, .95)); k.grid(-8.5, -4.2, 17, 9.7, 0, S(0x3a372f, P.brick, .55), 1); k.wall('S', BT.brick, { base: 0 }); k.wall('W', BT.brick, { base: 0 }); k.wall('E', BT.brick, { base: 0 }); o.box(0, -1.4, -4.35, 17, 1.44, .3, BT.conc, .03); o.rect([-14, -.7, -16], [28, 0, 0], [0, 0, 11.7], [0, 1, 0], S(0x10181a, P.water, .08, { a: 1 })); k.solid(0, -5, 17, 1.4, .3);

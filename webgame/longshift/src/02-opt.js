@@ -1,2 +1,2 @@
 /* ---------- settings, needed early ---------- */
-const Opt = { master: .8, music: .7, fx: 1, bright: 1, quality: 'auto', tank: false, shake: true, vib: true, quick: false, hud: false, grain: true, stun: false };
+const Opt = { master: .8, music: .7, fx: 1, bright: 1, quality: 'auto', sens: 1, inv: false, left: false, follow: true, assist: true, shake: true, vib: true, quick: false, hud: false, grain: true, stun: false };

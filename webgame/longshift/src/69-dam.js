@@ -477,6 +477,8 @@ SCN.dam.mother = (sc, f, dt, time, add) => {
     q.y += angDiff(q.y, y) * (1 - Math.exp(-(l.st === 'slam' ? 25 : 6) * dt)); q.p = q.p.map((v, k) => damp(v, want[k], sp, dt)); q.c = damp(q.c ?? 1, curl, 5, dt); q.rig.solve(bx, .30 - M.d * .2, bz, q.y, q.p, q.c, time + i * 3); if (li) P_(li, q.rig.B);
   });
 };
+/* where she can be hit: the mound of her, and what she keeps behind the lids when they are open */
+FOE.mother.shape = f => { const a = Math.sin(f.yaw), b = Math.cos(f.yaw), c = [f.x + a * .72, 1.72, f.z + b * .72], o = [[[f.x, .6, f.z], [f.x, 1.1, f.z], 1.45, 0], [[f.x, 1.2, f.z], [f.x, 2.2, f.z], 1.05, 0], [[f.x, 2.5, f.z], [f.x, 2.8, f.z], .62, 1]]; if (f.open > 0) o.push([c, c, .52, 3]); return o; };
 ROOMS.d_turb.scr = (put, sc, time) => { const M = G.foes.find(f => f.ty === 'mother'); if (!M || !M.limbs || M.st === 'dead') return; for (const l of M.limbs) if (l.st === 'aim' || l.st === 'slam') { const k = clamp(l.t / .8, 0, 1); put(l.x, .02, l.z, .35 + .75 * k, [.02, .014, .008], .55 * k, 0, 0, 0, 4); } if (M.open > 0) for (let i = 0; i < 18; i++) { const t = (time * .8 + i / 18) % 1; put(M.x + Math.sin(i * 7 + time) * .4, 1.8 + t * 1.2, M.z + 1.0 + t * .6, .05 + t * .3, [.5, .3, .16], .2 * (1 - t), i, 0, 0, 2); } };
 {
   const h = v => { const q = Math.sin(v * 12.9898) * 43758.5453; return q - Math.floor(q); };

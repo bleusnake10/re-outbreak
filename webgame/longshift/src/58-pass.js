@@ -74,7 +74,7 @@ const Pass = {
 };
 /* the leaves themselves: drawn, not ruled. One stands open for as long as anybody is in the doorway, and swings to behind the last of them */
 const Leaves = {
-  u: {}, h: {}, on: L => { const T = a => a.tr && a.tr.L === L && a.tr.p; return G.party.some(T) || G.foes.some(f => f.dl === L.id && f.st !== 'dead') || G.npcs.some(n => n.dl === L.id); },
+  u: {}, h: {}, on: L => { const T = a => a.tr && a.tr.L === L && a.tr.p; return G.party.some(T) || G.foes.some(f => f.dl === L.id && f.st !== 'dead') || G.npcs.some(n => n.dl === L.id) || Cam.in_ === L; },
   step(L, dt) { const id = L.id, was = this.u[id] || 0; if (this.on(L)) { this.h[id] = .14; this.u[id] = Math.min(1, was + dt / Pass.secs(L)); } else if (was > 0) { if ((this.h[id] = (this.h[id] || 0) - dt) < 0) { this.u[id] = Math.max(0, was - dt / .62); if (!this.u[id] && !Pass.lifts(L)) { const d = doorOf(G.view, L); if (d) hearAt('latch', G.view, d.x, d.z, .5); } } } return Pass.ease(this.u[id] || 0); },
   clear() { this.u = {}; this.h = {}; }
 };

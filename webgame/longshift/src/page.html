@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <meta name="color-scheme" content="dark">
 <title>The Long Shift</title>
-<meta name="claude:search" content="The Long Shift, a playable third-person survival horror game in one page. Eight ordinary people on the late shift try to live through one night in 1999 while the dead get up coated in wax: a cinema, a public baths and a dam. Fixed cameras, a rising fever, a small bag that never pauses, partners who help, improvised weapons and team puzzles. Play it with keyboard, controller or touch, alone with computer partners. Dark, realistic 3D, in the manner of early 2000s co-operative survival horror.">
+<meta name="claude:search" content="The Long Shift, a playable third-person survival horror game in one page. Eight ordinary people on the late shift try to live through one night in 1999 while the dead get up coated in wax: a cinema, a public baths and a dam. An over-the-shoulder camera, a rising fever, a small bag that never pauses, partners who help, improvised weapons and team puzzles. Play it with keyboard, controller or touch, alone with computer partners. Dark, realistic 3D, in the manner of early 2000s co-operative survival horror.">
 <style>
 /*FONTS*/
 /*CSS*/
@@ -29,7 +29,8 @@
 <div id="goal"></div>
 <div id="timer" hidden></div>
 <div id="stamp" aria-live="polite"></div>
-<div id="ret" hidden><i></i><i></i><i></i><i></i></div>
+<div id="nearl"></div><div id="nearr"></div>
+<div id="ret" hidden><i></i><i></i><i></i><i></i><u></u></div>
 <div id="low"><div id="sub"></div><div id="toast" role="status"></div><div id="prompt"></div></div>
 <div id="place"></div>
 <div id="tape"></div>
@@ -48,10 +49,10 @@
 
 <div id="panel" hidden></div>
 
-<div id="touchL"></div><div id="stick"><i id="nub"></i></div>
+<div id="touchL"></div><div id="touchV"></div><div id="stick"><i id="nub"></i></div>
 <div id="touchR">
   <button class="tb act" id="tact" data-t="act">Use</button><button class="tb atk" data-t="atk">Strike</button><button class="tb aim" data-t="aim">Aim</button>
-  <button class="tb s1" data-t="reload">Load</button><button class="tb s2" data-t="spc">Skill</button><button class="tb s3" data-t="next">Next</button>
+  <button class="tb s1" data-t="reload">Load</button><button class="tb s2" data-t="spc">Skill</button><button class="tb s3" data-t="swap">Swap</button>
 </div>
 <div id="touchT"><button class="tb" data-t="pause">Pause</button><button class="tb" data-t="bag">Bag</button><button class="tb" data-t="call">Call</button><button class="tb" data-t="heal">Heal</button><button class="tb" data-t="lamp">Lamp</button></div>
 
@@ -137,11 +138,11 @@
       <h4>Doors</h4>
       <p>The dead follow the sound of you. Some doors can be boarded with planks. Some need two people. The world does not stop while your bag is open.</p>
       <h4>Weapons</h4>
-      <p>Wait for the ring to close before you fire. Pipes bend and then break. Most things here can be combined with something else, and most of the dead burn.</p>
+      <p>You shoot at what is in the middle of the picture. Stand still and let the corners close before you fire: a steady shot to the head is worth two, and a shot in the legs brings them down to crawl. Pipes bend and then break. Most things here can be combined with something else, and most of the dead burn.</p>
     </div><div><table class="keys"><tbody>
-      <tr class="kh"><th></th><td>Keys</td><td>Controller</td></tr><tr><th>Walk, run</th><td>WASD, Shift</td><td>Left stick, B</td></tr><tr><th>Use, pick up, lift, push</th><td>E</td><td>A</td></tr><tr><th>Strike or fire</th><td>Space, F, left click</td><td>RT</td></tr><tr><th>Aim (hold)</th><td>J, Ctrl, right click</td><td>LT</td></tr><tr><th>Next target</th><td>X, wheel</td><td>Right stick, while aiming</td></tr><tr><th>Reload</th><td>R</td><td>X</td></tr><tr><th>Your own skill</th><td>Q</td><td>LB</td></tr><tr><th>Bag</th><td>Tab</td><td>Y</td></tr><tr><th>Call out</th><td>C, then 1 to 0</td><td>Right stick, R3 for all ten</td></tr><tr><th>Use first medicine</th><td>H</td><td>RB</td></tr><tr><th>Lamp</th><td>L</td><td>L3</td></tr><tr><th>Map and pause</th><td>M, Esc</td><td>Back, Start</td></tr><tr><th>In the bag</th><td>E choose, Space use at once, Q combine, R put down, H give, X next page</td><td>A, RT, LB, X, RB, B shut</td></tr><tr><th>At a machine</th><td>Arrows and E, or 1 to 9. Q steps away</td><td>Stick and A. B steps away</td></tr>
-    </tbody></table><p class="small notf">On the right stick: up for help, right for over here, left to send them on, down to make them wait.</p>
-      <div class="fing"><h4>With your fingers</h4><p><b>Walk</b> by dragging the left half of the screen. Drag further to run.</p><p><b>Use</b> does whatever is written at the bottom: doors, things on the floor, levers, people who are down.</p><p><b>Aim</b> stays on until you press it again. <b>Next</b> picks another target, <b>Strike</b> fires or swings, <b>Load</b> reloads.</p><p><b>Skill</b> is the one thing only you can do.</p><p><b>Heal</b> uses the first medicine in your bag. <b>Call</b> shouts to the others.</p></div></div></div>
+      <tr class="kh"><th></th><td>Keys</td><td>Controller</td></tr><tr><th>Look</th><td>Mouse, or arrow keys</td><td>Right stick</td></tr><tr><th>Walk, run</th><td>WASD, Shift</td><td>Left stick, B or press it in</td></tr><tr><th>Use, pick up, lift, push</th><td>E</td><td>A</td></tr><tr><th>Strike or fire</th><td>Left click, Space, F</td><td>RT</td></tr><tr><th>Aim (hold)</th><td>Right click, Ctrl, J</td><td>LT</td></tr><tr><th>Look at the next one</th><td>X, middle click</td><td>Press the right stick while aiming</td></tr><tr><th>Look behind you</th><td>V</td><td>Pull the left stick back and press B</td></tr><tr><th>Change weapon</th><td>Wheel, G</td><td>Left or right on the cross while aiming</td></tr><tr><th>Reload</th><td>R</td><td>X</td></tr><tr><th>Your own skill</th><td>Q</td><td>LB</td></tr><tr><th>Bag</th><td>Tab</td><td>Y</td></tr><tr><th>Call out</th><td>C, then 1 to 0</td><td>The cross, or press the right stick for all ten</td></tr><tr><th>Use first medicine</th><td>H</td><td>RB</td></tr><tr><th>Lamp</th><td>L</td><td>Back</td></tr><tr><th>Map and pause</th><td>M, Esc</td><td>Start</td></tr><tr><th>In the bag</th><td>E choose, Space use at once, Q combine, R put down, H give, X next page</td><td>A, RT, LB, X, RB, B shut</td></tr><tr><th>At a machine</th><td>The mouse, or arrows and E. Space steps away</td><td>Stick and A. B steps away</td></tr>
+    </tbody></table><p class="small notf">On the cross: up for help, right for over here, left to send them on, down to make them wait.</p>
+      <div class="fing"><h4>With your fingers</h4><p><b>Walk</b> by dragging the left half of the screen. Drag further to run.</p><p><b>Look</b> by dragging the right half. You can go on turning with the thumb that is on <b>Strike</b> or <b>Aim</b>.</p><p><b>Use</b> does whatever is written at the bottom: doors, things on the floor, levers, people who are down.</p><p><b>Aim</b> stays on until you press it again. <b>Strike</b> fires or swings, <b>Load</b> reloads, <b>Swap</b> changes what is in your hand.</p><p><b>Skill</b> is the one thing only you can do.</p><p><b>Heal</b> uses the first medicine in your bag. <b>Call</b> shouts to the others.</p></div></div></div>
     <div class="ft"><span></span><button data-back class="pri">Back</button></div>
   </div>
 </section>
@@ -155,7 +156,11 @@
       <label><span>Effects</span><input type="range" id="o-fx" min="0" max="1.4" step=".05"></label>
       <label><span>Brightness</span><input type="range" id="o-bright" min=".7" max="2" step=".05"></label>
       <label><span>Picture</span><select id="o-quality"><option value="auto">Automatic</option><option value="low">Light</option><option value="medium">Medium</option><option value="high">High</option><option value="ultra">Ultra (strong graphics card)</option></select></label>
-      <label class="ck"><input type="checkbox" id="o-tank"><span>Turn and walk controls (left and right turn on the spot)</span></label>
+      <label><span>Look speed</span><input type="range" id="o-sens" min=".3" max="2.6" step=".05"></label>
+      <label class="ck"><input type="checkbox" id="o-inv"><span>Look up by pulling back</span></label>
+      <label class="ck"><input type="checkbox" id="o-left"><span>Camera over the left shoulder</span></label>
+      <label class="ck"><input type="checkbox" id="o-follow"><span>Camera comes round behind you as you walk (not with a mouse)</span></label>
+      <label class="ck"><input type="checkbox" id="o-assist"><span>Help with aiming (not with a mouse)</span></label>
       <label class="ck"><input type="checkbox" id="o-quick"><span>Quick doors</span></label>
       <label class="ck"><input type="checkbox" id="o-hud"><span>Keep the card on screen</span></label>
       <label class="ck"><input type="checkbox" id="o-shake"><span>Camera shake</span></label>

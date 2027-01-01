@@ -68,7 +68,7 @@ function lowTown(o) {
 const CHAN_ = [[9, -6], [15, -20], [25, -30], [39, -36.5], [56, -38], [72, -34]];
 Object.assign(ROOMS, {
   d_gate: {
-    scn: 'dam', view: { h: 10 }, name: 'Gatehouse', size: [9, 7], h: 3.4, wet: .3, refl: 1, amb: [V(.036, .038, .036), V(.018, .017, .014)], fog: [.015, .016, .014, .022], grade: { exp: 1.2, ...GD },
+    scn: 'dam', name: 'Gatehouse', size: [9, 7], h: 3.4, wet: .3, refl: 1, amb: [V(.036, .038, .036), V(.018, .017, .014)], fog: [.015, .016, .014, .022], grade: { exp: 1.2, ...GD },
     key: { p: [-1, 3.3, .6], t: [-1, 0, .6], c: LC.tube(4), in: .72, out: .25, range: 6 }, lights: [{ x: -1, y: 2.7, z: .6, r: 6, c: LC.tube(1.4), fl: .3 }, { x: 3.2, y: 1.4, z: 1.6, r: 3, c: V(.5, .9, .5, 1.2) }, { x: 0, y: 2.4, z: -3, r: 4, c: LC.red(1.5), pulse: 1.4 }, { x: -2, y: 1.8, z: 3.4, r: 5, c: LC.moon(1.4) }],
     build(k) {
       const o = k.o; k.shell({ floor: DM.floor, ceil: DM.conc, wall: DM.wall, wains: { h: 1.2, st: DM.green, rail: mats.dark }, S: { win: [{ at: -2.2, w: 2.4, h: 1.5, y0: 1.0 }] } }); k.window('S', -2.2, 1.0, 2.4, 1.5, .35); k.tube(-1, 3.34, .6, 1.8, 'x', 3.4, 0xe8efcf); k.counter(3.2, 1.6, 2.6, .8, -PI / 2, 0x3c4a40, 0x2c2c26); k.crt(3.2, 1.05, 1.9, -PI / 2, 'scope', 1.0); k.crt(3.2, 1.05, 1.2, -PI / 2 + .2, 'scope', .7); k.chair(3.95, 1.6, -PI / 2, 0x2c2c26); o.box(1.6, 0, 3.4, 1.4, 2.3, .16, S(0x4d554a, P.metal, .5, { m: .3 }), .02); o.box(1.6, 1.0, 3.26, 1.7, .14, .1, mats.pale, .01); o.box(1.6, 1.7, 3.26, 1.7, .14, .1, mats.pale, .01); k.solid(1.6, 3.36, 1.74, .32, 2.3);
@@ -80,7 +80,7 @@ Object.assign(ROOMS, {
     }
   },
   d_lift: {
-    scn: 'dam', view: { h: 12 }, name: 'Lift tunnel', size: [6, 16], h: 3.6, wet: .7, refl: 1, amb: [V(.028, .030, .028), V(.014, .013, .011)], fog: [.011, .012, .011, .030], grade: { exp: 1.28, ...GD },
+    scn: 'dam', name: 'Lift tunnel', size: [6, 16], h: 3.6, wet: .7, refl: 1, amb: [V(.028, .030, .028), V(.014, .013, .011)], fog: [.011, .012, .011, .030], grade: { exp: 1.28, ...GD },
     key: { p: [0, 3.5, 2.6], t: [0, 0, 2.4], c: LC.sod(5), in: .75, out: .3, range: 7 }, lights: [{ x: 2.3, y: .45, z: 4.35, r: 4.2, c: LC.bulb(2.0) }, { x: 0, y: 2.9, z: 2.6, r: 5.5, c: LC.sod(1.4) }, { x: 0, y: 2.9, z: -2.6, r: 5.5, c: LC.sod(1.4), fl: .8 }, { x: 0, y: 2.9, z: 6.6, r: 4.6, c: LC.sod(1.1) }, { x: 0, y: 2.6, z: -7.4, r: 4.6, c: LC.red(2), pulse: 1.4 }],
     build(k) {
       const o = k.o; k.shell({ floor: DM.floor, ceil: DM.dark, wall: DM.conc, base: 0 }); for (let i = 0; i < 6; i++) { const z = -6.8 + i * 2.7; o.pipe([[-2.95, 0, z], [-2.95, 2.5, z], [-2.0, 3.45, z], [2.0, 3.45, z], [2.95, 2.5, z], [2.95, 0, z]], .10, DM.dark, 6); } for (const z of [2.6, -2.6, 6.6]) { o.box(0, 3.3, z, .5, .1, .22, mats.dark, .02); o.box(0, 3.27, z, .4, .04, .16, LAMP(0xffb868, 6), .01); }
@@ -94,7 +94,7 @@ Object.assign(ROOMS, {
     }
   },
   d_crew: {
-    scn: 'dam', view: { h: 28 }, name: 'Crew room', size: [7, 6], h: 3, calm: 1, amb: [V(.044, .042, .032), V(.024, .019, .012)], fog: [.014, .013, .010, .018], grade: { exp: 1.18, lo: [1, 1, .88], hi: [1.07, 1.01, .84], sat: .78 },
+    scn: 'dam', name: 'Crew room', size: [7, 6], h: 3, calm: 1, amb: [V(.044, .042, .032), V(.024, .019, .012)], fog: [.014, .013, .010, .018], grade: { exp: 1.18, lo: [1, 1, .88], hi: [1.07, 1.01, .84], sat: .78 },
     key: { p: [.2, 2.9, .2], t: [.2, 0, .2], c: LC.bulb(5), in: .72, out: .25, range: 6 }, lights: [{ x: .2, y: 2.2, z: .2, r: 6, c: LC.bulb(1.7) }, { x: 3, y: 1.1, z: -2.2, r: 3, c: LC.fire(1.4), pulse: 2 }, { x: -2.6, y: 1.6, z: 2.4, r: 2.6, c: V(.6, .9, .6, .8) }],
     build(k) {
       const o = k.o; k.shell({ floor: S(0x5a4e3c, P.tile, .5), ceil: DM.conc, wall: S(0x8a8262, P.wall, .9), wains: { h: 1.1, st: DM.green, rail: mats.wood } }); k.pend(.2, .2, 2.2, 3, 7, 0x3c4a40); k.tableq(.2, .2, 1.9, .95, .06, 0x5a4a38); for (const [x, z, r] of [[-.6, -.6, PI], [.7, -.65, 3.4], [-.4, 1.0, .1], [1.5, .3, 1.6]]) k.stool(x, z, r); for (let i = 0; i < 5; i++) o.cyl(-.4 + i * .3, .74, .1 + (i % 2) * .25, .038, .09, mats.white, 10); k.papers(.5, .75, .3, 5, .7); k.counter(1.4, -2.62, 2.6, .65, 0, 0x4a5448, 0x3a3a32, .9); o.at(2.2, .9, -2.6, 0, m => { m.box(0, 0, 0, .55, .12, .45, mats.dark, .02); for (const s of [-1, 1]) m.cyl(s * .13, .12, 0, .09, .015, S(0xff6a20, P.smooth, .5, { e: s > 0 ? 2.4 : .1 }), 16); m.lathe(.13, 0, [[.09, .14], [.10, .26], [.05, .31]], mats.chrome, 16); }); k.shelf(1.4, -2.86, 2.2, 0, [1.5, 1.85, 2.2], .24, 0x4a4a40, 1, 14); k.sofa(-2.98, -1.85, PI / 2, 2, 0x4a4030); k.lockers(1.8, 2.74, PI, 6, 0x4a5448); k.cot(-1.6, -2.2, PI / 2 + .05, 0x5a5a48); k.tableq(-2.9, 2.5, 1.0, .6, 0, 0x4a4638); o.at(-2.9, .74, 2.5, 2.4, m => { m.box(0, 0, 0, .34, .24, .2, S(0x3a3a34, P.smooth, .4), .02); m.box(-.06, .05, .105, .16, .14, .01, S(0x1a1a16, P.smooth, .3), .003); m.ball(.1, .08, .11, .025, mats.brass, 8, 6); m.box(.09, .16, .105, .09, .03, .01, S(0xb0d890, P.smooth, .3, { e: 1.4 }), .002); m.rod([.14, .24, -.05], [.3, .75, -.05], .005, .003, mats.chrome, 5); }); k.put(3.12, -1.25, -PI / 2, .72, .66, .85, m => {
@@ -105,7 +105,7 @@ Object.assign(ROOMS, {
     }
   },
   d_ctrl: {
-    scn: 'dam', view: { h: 18 }, name: 'Control room', size: [12, 8], h: 3.8, wet: .15, refl: 1, amb: [V(.034, .038, .036), V(.017, .018, .014)], fog: [.013, .016, .014, .020], grade: { exp: 1.2, ...GD },
+    scn: 'dam', name: 'Control room', size: [12, 8], h: 3.8, wet: .15, refl: 1, amb: [V(.034, .038, .036), V(.017, .018, .014)], fog: [.013, .016, .014, .020], grade: { exp: 1.2, ...GD },
     key: { p: [1.2, 3.7, .4], t: [1.2, 0, .4], c: LC.tube(4.4), in: .72, out: .25, range: 7 }, lights: [{ x: -.52, y: 1.20, z: -.74, r: 2.7, c: LC.bulb(1.5), on: 'power3' }, { x: 1.2, y: 3.0, z: .4, r: 6, c: LC.tube(1.3), fl: .3 }, { x: -3.6, y: 1.5, z: 2.0, r: 4, c: V(.4, .95, .45, 1.5) }, { x: 3.4, y: 1.5, z: 2.0, r: 4, c: V(.4, .95, .45, 1.5) }, { x: 3.6, y: 2.25, z: -2.85, r: 3.6, c: LC.bulb(1.9) }, { x: 1.3, y: 2.05, z: -3.5, r: 1.9, c: LC.bulb(1.0) }, { x: 0, y: 2.0, z: 3.8, r: 8, c: LC.moon(1.8) }, { x: -5.6, y: 2.6, z: -.8, r: 3.4, c: LC.red(1.3), pulse: 1.5 }],
     build(k) {
       const o = k.o; k.shell({ floor: S(0x4a4a40, P.tile, .4), ceil: S(0x5a584a, P.slab, .9), wall: DM.wall, wains: { h: 1.0, st: DM.green, rail: mats.dark }, S: { win: [-3.8, 0, 3.8].map(x => ({ at: x, w: 3.2, h: 1.6, y0: 1.5 })) } }); for (const x of [-3.8, 0, 3.8]) k.window('S', x, 1.5, 3.2, 1.6, .45); k.tube(1.2, 3.74, .4, 2, 'x', 3.4, 0xe8efcf);
@@ -137,7 +137,7 @@ Object.assign(ROOMS, {
     }
   },
   d_turb: {
-    scn: 'dam', view: { h: 0, d: 7.4 }, name: 'Turbine hall', size: [20, 12], h: 9, /* the curb of number two is stepped over, not walked through */ ht: (x, z) => { const d = hyp(x - 4.8, z + 2.6); return d > 2.04 && d < 2.36 ? .25 : 0; }, wet: .5, refl: 1, amb: [V(.040, .042, .038), V(.018, .017, .013)], fog: [.016, .018, .016, .018], grade: { exp: 1.22, ...GD },
+    scn: 'dam', name: 'Turbine hall', size: [20, 12], h: 9, /* the curb of number two is stepped over, not walked through */ ht: (x, z) => { const d = hyp(x - 4.8, z + 2.6); return d > 2.04 && d < 2.36 ? .25 : 0; }, wet: .5, refl: 1, amb: [V(.040, .042, .038), V(.018, .017, .013)], fog: [.016, .018, .016, .018], grade: { exp: 1.22, ...GD },
     key: { p: [3, 8.6, 3], t: [4.4, 0, -1.4], c: LC.tube(8), in: .84, out: .6, range: 13 }, lights: [{ x: -6, y: 3.4, z: 5.2, r: 6, c: LC.sod(1.8) }, { x: 9.2, y: 2.8, z: 1.4, r: 5, c: LC.sod(1.6), fl: .6 }, { x: -9.2, y: 2.8, z: -1, r: 5, c: LC.sod(1.6) }, { x: 4.6, y: 1.6, z: -2.4, r: 6, c: V(1, .55, .25, 2.4), off: 'motherdead', pulse: 1.1 }, { x: -2.6, y: 4.8, z: -2, r: 8, c: LC.tube(1.6) }, { x: -5.6, y: 5.4, z: 2.6, r: 12, h: 0, c: LC.tube(11), on: 'power3' }, { x: 5.8, y: 5.4, z: 3.4, r: 12, h: 0, c: LC.tube(8), on: 'power3' }, { x: -6.4, y: 1.8, z: 1.0, r: 7, h: 0, c: LC.tube(1.0) }, { x: -3.2, y: 2.5, z: .55, r: 5.2, h: 0, c: LC.bulb(3.0), on: 'brk', off: 'power3' }],
     build(k) {
       const o = k.o; k.shell({ floor: S(0x5a5644, P.tile, .35), ceil: S(0x3a3c36, P.slab, .95), wall: DM.wall, wains: { h: 2.6, st: DM.green, rail: mats.dark }, crown: DM.conc }); for (const X of [-7, -3.5, 0, 3.5, 7]) for (const s of [-1, 1]) { const x = X === -7 && s > 0 ? -7.5 : X; k.w[s > 0 ? 'S' : 'N'].box(x, 0, s * 5.85, .6, 8.8, .4, DM.conc, .03); k.solid(x, s * 5.84, .62, .44, 8.8); } for (const s of [-1, 1]) o.box(0, 6.4, s * 5.5, 20, .4, .5, DM.orange, .03); /* the crane itself moves: see the scenario */ /* the crane box: where the driver hangs his hand-piece up, one red button, and a plate */
@@ -160,7 +160,7 @@ Object.assign(ROOMS, {
     }
   },
   d_cable: {
-    scn: 'dam', view: { h: -8 }, name: 'Cable gallery', size: [5, 16], h: 2.8, wet: .3, refl: 1, amb: [V(.022, .022, .020), V(.012, .011, .009)], fog: [.010, .010, .009, .036], grade: { exp: 1.32, ...GD },
+    scn: 'dam', name: 'Cable gallery', size: [5, 16], h: 2.8, wet: .3, refl: 1, amb: [V(.022, .022, .020), V(.012, .011, .009)], fog: [.010, .010, .009, .036], grade: { exp: 1.32, ...GD },
     key: { p: [0, 2.7, 4], t: [0, 0, 3.8], c: LC.sod(4), in: .7, out: .2, range: 5 }, lights: [{ x: 0, y: 2.4, z: 4, r: 4.6, c: LC.sod(1.3), fl: .6 }, { x: 0, y: 2.4, z: -2, r: 4.4, c: LC.sod(1.1), fl: .9 }, { x: 0, y: 2.0, z: -7, r: 4, c: V(.5, .9, .5, 1.2) }, { x: 1.05, y: .42, z: -2.0, r: 3.6, c: LC.bulb(1.5) }, { x: 1.55, y: 1.85, z: .2, r: 2.2, c: LC.bulb(1.1) }],
     build(k) {
       const o = k.o; k.shell({ floor: DM.grate, ceil: DM.dark, wall: DM.conc, base: 0 }); const rg = mulberry(6); for (let r = 0; r < 4; r++) { const y = .5 + r * .5; for (let i = 0; i < 6; i++) o.box(-2.2, y, -7 + i * 2.8, .5, .04, .06, mats.steel, .005); for (let c = 0; c < 4; c++) { const p = []; for (let i = 0; i <= 12; i++) p.push([-2.38 + c * .1, y + .06 + (rg() - .5) * .02, -8 + i * 16 / 12]); o.pipe(p, .032, S([0x1a1a18, 0x4a2a1a, 0x2a3428, 0x2a2a30][(r + c) % 4], P.smooth, .5), 6); } } k.solid(-2.2, 0, .6, 16, 2.2);
@@ -174,7 +174,7 @@ Object.assign(ROOMS, {
     }
   },
   d_drain: {
-    scn: 'dam', view: { h: -6, at: [[-3, -10, 3, -3.4, 2.4, { z1: -3.6, min: 3.1 }]] }, name: 'Drainage gallery', size: [5, 18], h: 3, wet: 1, refl: 1, reflY: .12, flood: 1, amb: [V(.026, .030, .028), V(.014, .015, .013)], fog: [.014, .018, .016, .034], grade: { exp: 1.32, ...GD },
+    scn: 'dam', name: 'Drainage gallery', size: [5, 18], h: 3, wet: 1, refl: 1, reflY: .12, flood: 1, amb: [V(.026, .030, .028), V(.014, .015, .013)], fog: [.014, .018, .016, .034], grade: { exp: 1.32, ...GD },
     key: { p: [0, 2.9, 3], t: [0, 0, 2.8], c: LC.tube(3.4), in: .7, out: .2, range: 6 }, lights: [{ x: 0, y: 2.4, z: 6.8, r: 4.4, c: LC.sod(1.5) }, { x: 0, y: 2.4, z: .8, r: 5, c: LC.tube(1.5), fl: .9 }, { x: 0, y: 2.4, z: -5.8, r: 5, c: LC.tube(1.3), fl: .5 }, { x: 0, y: 2.2, z: -8.2, r: 4.2, c: LC.red(1.8), pulse: 1.5 }, { x: 1.7, y: 2.1, z: -2.3, r: 2.6, c: LC.bulb(1.5) }],
     build(k) {
       const o = k.o; k.shell({ floor: DM.dark, ceil: DM.dark, wall: S(0x55584a, P.concrete, .6), base: 0 }); for (let i = 0; i < 7; i++) { const z = -7.8 + i * 2.6 - (i === 2 ? .75 : 0); o.pipe([[-2.45, 0, z], [-2.45, 2.0, z], [-1.6, 2.9, z], [1.6, 2.9, z], [2.45, 2.0, z], [2.45, 0, z]], .09, DM.dark, 6); } for (const z of [6.8, .8, -5.8]) { o.box(0, 2.78, z, .5, .08, .2, mats.dark, .02); o.box(0, 2.76, z, .4, .03, .14, LAMP(0xe0ecc8, 4), .01); } k.runs([[2.3, 1.9, 8.9], [2.3, 1.9, -8.9]], .14, 0x4a4a3a); k.runs([[2.35, 1.3, 5], [2.35, 1.3, -8.9]], .07, 0x5a3a22); k.solid(2.42, -1.95, .32, 14, 1.45); for (const z of [4.4, -.8, -5.4]) { o.at(-2.3, 0, z, 0, m => m.box(0, 0, 0, .3, .9, 1.0, DM.mach, .02)); k.solid(-2.25, z, .4, 1.0, .9); k.post(-2.1, z + .62, .20, 1.7); } k.crate(1.9, 8.2, .7, .6, .2); k.body(-.8, -6.6, .7, 'w_fitter'); k.wax(1.7, -1.8, .4, 9); k.drips('W', 1.6, 2.4, 2, 12); k.drips('W', -7, 2.4, 1.6, 10); k.stain(.4, 3, 1, 0x1a0806);
@@ -192,7 +192,7 @@ Object.assign(ROOMS, {
     }
   },
   d_crest: {
-    scn: 'dam', view: { h: -70, d: 6.2 }, name: 'Dam crest', size: [22, 6], h: 7, out: 1, open: 1, wet: 1, refl: 1, amb: [V(.066, .076, .090), V(.026, .026, .028)], fog: [.030, .037, .047, .0085], grade: { exp: 1.2, lo: [.94, 1, 1.02], hi: [1.06, 1, .9], sat: .78 },
+    scn: 'dam', name: 'Dam crest', size: [22, 6], h: 7, out: 1, open: 1, wet: 1, refl: 1, amb: [V(.066, .076, .090), V(.026, .026, .028)], fog: [.030, .037, .047, .0085], grade: { exp: 1.2, lo: [.94, 1, 1.02], hi: [1.06, 1, .9], sat: .78 },
     key: { p: [6, 9, 6], t: [2, 0, 0], c: LC.moon(4.4), in: .8, out: .5, range: 20 }, lights: [{ x: 8, y: 3.4, z: -2.4, r: 7, c: LC.sod(2.2) }, { x: 0, y: 3.4, z: -2.4, r: 7, c: LC.sod(2.2), fl: .6 }, { x: -8, y: 3.4, z: -2.4, r: 7, c: LC.sod(2.2) }, { x: -10.6, y: 1.4, z: .4, r: 7, c: V(1, .9, .65, 2.6) }, { x: 10.5, y: 2.6, z: 1.0, r: 5, c: LC.bulb(2.0) }],
     build(k) {
       const o = k.o; k.grid(-15, -3, 30, 6, 0, DM.floor, 1); for (const s of [-1, 1]) { o.box(0, 0, s * 2.9, 30, .95, .3, DM.conc, .03); o.box(0, .95, s * 2.9, 30, .08, .42, DM.conc, .02); } k.solid(0, -2.9, 22, .5, 1.05); k.solid(-7.8, 2.9, 6.4, .5, 1.05); k.solid(3.8, 2.9, 14.4, .5, 1.05); k.solid(-10.86, -2.2, .36, .40, 1.2); for (const x of [8, 0, -8]) { o.rod([x, .9, -2.9], [x, 3.8, -2.9], .05, .04, mats.dark, 9); o.pipe([[x, 3.8, -2.9], [x, 4.0, -2.6], [x, 3.8, -2.35]], .03, mats.dark, 7); o.at(x, 3.6, -2.35, 0, m => m.lathe(0, 0, [[.18, 0], [.14, .12], [.05, .18]], mats.dark, 14)); o.ball(x, 3.58, -2.35, .07, LAMP(0xffb060, 8), 10, 8); }

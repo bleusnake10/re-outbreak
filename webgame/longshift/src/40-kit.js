@@ -74,7 +74,7 @@ class RoomKit {
     if (side === 'E') { this.o.box(W / 2 - off / 2, y, s, off * .8, h + .04, w + .04, mats.dark, .006); this.o.rect([W / 2 - off - .004, y + .02, s - w / 2], [0, 0, w], [0, h, 0], [-1, 0, 0], st, A); }
   }
   shell(o) {
-    const [W, D] = this.R.size, H = this.R.h; if (o.floor) this.grid(-W / 2, -D / 2, W, D, 0, o.floor, 1);
+    const [W, D] = this.R.size, H = this.R.h; if (o.floor) this.R.pale = lin(o.floor.c).reduce((a, v) => a + v, 0) > .32; if (o.floor) this.grid(-W / 2, -D / 2, W, D, 0, o.floor, 1);
     if (o.ceil) this.grid(-W / 2, -D / 2, W, D, H, o.ceil, -1);
     for (const s of 'NSEW') this.wall(s, o.wall, Object.assign({}, o, o[s] || {})); return this;
   }

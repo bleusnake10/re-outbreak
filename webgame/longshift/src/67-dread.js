@@ -132,6 +132,8 @@ const Dread = {
 
   /* ================= what the fever shows (this machine only) ================= */
   sees(sc, x, y, z, m = .1) { const e = sc.eye, t = sc.target, a = [t[0] - e[0], t[1] - e[1], t[2] - e[2]], b = [x - e[0], y - e[1], z - e[2]], c = (a[0] * b[0] + a[1] * b[1] + a[2] * b[2]) / (Math.hypot(...a) * Math.hypot(...b) || 1); return Math.acos(clamp(c, -1, 1)) < Math.atan(Math.tan(sc.fov / 2) * Math.hypot(1, Math.max(innerWidth / innerHeight, 1.5))) + m; },
+  /* or is your own back in the way? */
+  hid(sc, x, z, p) { const e = sc.eye, a = x - e[0], b = z - e[2], l = hyp(a, b) || 1, u = p.x - e[0], v = p.z - e[2], t = (u * a + v * b) / l; return t > 0 && t < l && Math.abs(u * b - v * a) / l < .27; },
   later(s, f) { this.l.run.push({ t: G.time + s, f }); },
   /* the lights go down for a moment, and at the darkest something is not there any more */
   dip(d = .5, a = .9, f) { this.l.dips.push({ t: 0, d, a, f }); },
@@ -162,35 +164,37 @@ const Dread = {
     const W = f.rig.W[J.head], C = f.rig.W[J.chest], v = [sc.eye[0] - W[12], sc.eye[1] - W[13], sc.eye[2] - W[14]], l = Math.hypot(...v) || 1, s = Math.hypot(C[0], C[1], C[2]) || 1, L = [0, 4, 8].map(i => (C[i] * v[0] + C[i + 1] * v[1] + C[i + 2] * v[2]) / (l * s)); f.hu = clamp(Math.atan2(L[0], L[2]), -1.28, 1.28); f.hv = clamp(-Math.asin(clamp(L[1], -1, 1)), -.72, .72);
   },
 
-  /* somewhere out of sight, in the dark, with nothing between you and it */
+  /* somewhere out of sight, where the light just about reaches, with nothing between you and it */
   place(sc, r, S_, p, near_, far) {
     let best = null, bs = 1e9; const B = Script.blocks(r); for (let i = 0; i < 110; i++) { const x = (Math.random() - .5) * (S_.W - 1), z = (Math.random() - .5) * (S_.D - 1), d = hyp(x - p.x, z - p.z); if (d < near_ || d > far || Stage.blocked(S_, x, z, .36) || B.some(b => x > b[0] - .36 && x < b[2] + .36 && z > b[1] - .36 && z < b[3] + .36) || this.sees(sc, x, 1.2, z, .14) || !Stage.sight(S_, x, z, p.x, p.z) || DOORS[r].some(q => hyp(q.x - x, q.z - z) < .9) || [...G.foes, ...G.party, ...G.npcs].some(o => o !== p && o.room === r && o.st !== 'gone' && hyp(o.x - x, o.z - z) < 1.1)) continue;
-      const l = Fx.lum(x, 1.3, z, [1, 1, 1]), v = l[0] + l[1] + l[2] + Math.random() * .25; if (v < bs) { bs = v; best = [x, z]; } } return best;
+      const l = Fx.lum(x, 1.3, z, [1, 1, 1]), v = Math.abs(l[0] + l[1] + l[2] - .78) + Math.random() * .3; if (v < bs) { bs = v; best = [x, z]; } } return best;
   },
   /* who it looks like: somebody you have lost, or you, or one of the others */
   who(p) { const L = G.party.filter(a => a !== p && a.st === 'gone' && People.on('x_' + a.id)).map(a => 'x_' + a.id); if (p.fever > 58 && People.on('x_' + p.id) && Math.random() < .6) return 'x_' + p.id; if (L.length) return pick_(L); const C = (SCN[G.scn].crowd || []).map(c => 'w_' + c).filter(c => People.on(c)); return C.length ? pick_(C) : People.on('x_' + p.id) ? 'x_' + p.id : null; },
   body: (look, x, z, yaw, S_, o) => ({ foe: 1, id: 7 + Math.floor(Math.random() * 90), ty: 'walker', look, st: 'idle', t: 9, sp: 0, ph: Math.random() * 6, lean: 1, x, y: Stage.ht(S_, x, z), z, yaw, rig: new Rig(bodyScale(look), bodyWide(look)), ...o }),
   stand(sc, r, S_, p, near_, far, hop = 0) { const look = this.who(p), at = look && this.place(sc, r, S_, p, near_, far); if (!at) return false; const f = this.body(look, at[0], at[1], Math.atan2(p.x - at[0], p.z - at[1]), S_); this.l.fig = { f, t: 0, sn: 0, T: 0, on: 0, hop, far: hyp(p.x - at[0], p.z - at[1]) }; return true; },
   figure(sc, r, S_, p, dt, time) {
-    const L = this.l, q = L.fig; if (!q) return; const f = q.f, d = hyp(p.x - f.x, p.z - f.z), v = this.sees(sc, f.x, f.y + 1.35, f.z, -.06) && Stage.sight(S_, sc.eye[0], sc.eye[2], f.x, f.z); q.t += dt;
+    const L = this.l, q = L.fig; if (!q) return; const f = q.f, d = hyp(p.x - f.x, p.z - f.z), v = this.sees(sc, f.x, f.y + 1.35, f.z, -.06) && !this.hid(sc, f.x, f.z, p) && Stage.sight(S_, sc.eye[0], sc.eye[2], f.x, f.z); q.t += dt;
     if (q.wait > 0) { q.wait -= dt; if (q.wait <= 0) { const at = this.place(sc, r, S_, p, Math.max(2.5, q.far * .48), Math.max(3.6, q.far * .74)); if (!at) { q.wait = .7; if (q.t > 40) L.fig = null; return; } f.x = at[0]; f.z = at[1]; f.y = Stage.ht(S_, f.x, f.z); q.far = hyp(p.x - f.x, p.z - f.z); q.on = q.sn = q.T = q.t = 0; f.hk = 0; f.lean = 1; f.rig.first = true; } return; }
     if (this.awake(r).some(o => hyp(o.x - f.x, o.z - f.z) < 2.2 || o.tg === p)) { L.fig = null; return; }
     if (!q.on) { f.yaw = Math.atan2(p.x - f.x, p.z - f.z); if (v) { q.sn += dt; if (q.sn > .10) { q.on = 1; q.T = 0; Snd.play('swell', clamp(1.15 - d * .05, .5, 1), 0, earPan(f.x, f.z)); } } else if (q.t > 24) { L.fig = null; return; } }
     else { q.T += dt; /* it has been waiting to be looked at, and now it looks up */ const u = smooth(.7, 2.9, q.T); f.lean = 1 - .35 * u; f.hk = u; this.aim(f, sc); const gone = () => { if (L.fig !== q) return; if (q.hop > 0) { q.hop--; q.wait = 1.6 + Math.random() * 3; } else L.fig = null; };
       if (!v && !q.go) { if (q.T > .25 || q.t > 20) gone(); } else if (!q.go && (d < (q.hop ? 2.2 : Math.min(4.2, q.far * .62)) || q.T > (q.hop ? 2.4 : 4.2) || p.aim && Math.abs(angDiff(Cam.yaw, Math.atan2(f.x - p.x, f.z - p.z))) < .09 && q.T > .35)) { q.go = 1; if (Opt.haunt) { Snd.play('sag', .7); this.dip(.62, .97, () => { q.go = 0; gone(); }); } else gone(); } }
-    if (L.fig !== q || q.wait > 0) return; poseFoe(f, dt, time); People.put(sc, f, f.look, { dead: 1, dye: dyeOf(f), far: Game.far(sc, f), noRefl: 0 });
+    if (L.fig !== q || q.wait > 0) return; { const a = Math.atan2(f.x - sc.eye[0], f.z - sc.eye[2]), k = .9 + .1 * Math.sin(time * 9); sc.lights.unshift({ x: f.x + Math.sin(a + .55) * .8, y: f.y + 2.0, z: f.z + Math.cos(a + .55) * .8, r: 2.3, h: 0, c: [.30 * k, .34 * k, .36 * k] }); } poseFoe(f, dt, time); People.put(sc, f, f.look, { dead: 1, dye: dyeOf(f), far: Game.far(sc, f), noRefl: 0 });
   },
 
   /* somebody has come along behind you with nothing on their feet, and stopped where you have stopped */
   feet(sc, r, S_, p, dt) {
     const q = this.l.feet; if (!q) return; if (q.wait > 0) { q.wait -= dt; return; } q.t += dt; const v = q.P.some(e => this.sees(sc, e[0], .1, e[1], -.08) && Stage.sight(S_, sc.eye[0], sc.eye[2], e[0], e[1])); if (v) { q.sn += dt; q.un = 0; } else q.un += dt; if (q.un > 2.5 && (q.sn > .7 || q.t > 30)) { R3.freeMesh(q.mesh); this.l.feet = null; return; } sc.trans.push(q.it);
   },
-  lay(r) { const P = this.l.path.slice(0, -2); if (P.length < 11) return false; const k = fakekit_(r), T = P.slice(-20); RoomKit.prototype.prints.call(k, T, { c: 'water', fade: .999, size: .25, step: .44 }); if (!k.t.n || !R3.gl) return false; const mesh = R3.mesh(k.t); this.l.feet = { mesh, it: { mesh }, P: T.filter((e, i) => i % 4 === 0 || i === T.length - 1), t: 0, sn: 0, un: 0, wait: 1.5 }; return true; },
+  lay(r) { const P = this.l.path.slice(0, -2); if (P.length < 11 || ROOMS[r].out) return false; const k = fakekit_(r), T = P.slice(-20); RoomKit.prototype.prints.call(k, T, ROOMS[r].pale ? { c: 'water', fade: .999, size: .26, step: .44, a: 1.75, y: .014 } : { c: 'wax', fade: .999, size: .26, step: .44, a: 1.3, y: .014 /* on top of whatever carpet there is */ }); if (!k.t.n || !R3.gl) return false; const mesh = R3.mesh(k.t); this.l.feet = { mesh, it: { mesh }, P: T.filter((e, i) => i % 4 === 0 || i === T.length - 1), t: 0, sn: 0, un: 0, wait: 1.5 }; return true; },
 
   /* one of them has your face on, until you look again */
   own(q) { const L = this.l, o = L.mine; if (o) { o.q.as = null; o.q.f = null; o.q.set = 0; } L.mine = q ? { q, sn: 0, un: 0, t: 0 } : null; if (q) { q.as = 'x_' + G.me.id; q.f = null; q.set = 0; } },
   face(sc, r, S_, dt) { const o = this.l.mine; if (!o) return; o.t += dt; const v = this.sees(sc, o.q.x, .4, o.q.z, -.02) && Stage.sight(S_, sc.eye[0], sc.eye[2], o.q.x, o.q.z); if (v) { o.sn += dt; o.un = 0; } else o.un += dt; if (o.un > 1.2 && (o.sn > .6 || o.t > 40)) this.own(null); },
 
+  /* how much of the light at the end of your torch is your torch */
+  share(b, p) { const sc = Game.lastSc; if (!sc || !sc.spots[1]) return 0; const l = b.d - .15, x = p.x + Math.sin(b.y) * Math.cos(b.v) * l, y = p.y + 1.25 + Math.sin(b.v) * l, z = p.z + Math.cos(b.y) * Math.cos(b.v) * l, s = () => Fx.lum(x, y, z, [1, 1, 1]).reduce((a, v) => a + v, 0), T = sc.spots[1], L = sc.lights, a = s(); sc.spots[1] = null; sc.lights = L.filter(q => q !== b.l); const r = s(); sc.spots[1] = T; sc.lights = L; return (a - r) / (a || 1); },
   /* something walks through the light of your torch, and there is only the shadow of it */
   shade(sc, r, S_, p, dt, time) {
     const q = this.l.shade; if (!q) return; q.t += dt; const u = q.t / q.d; if (u > 1) { this.l.shade = null; return; } const f = q.f, s = lerp(-1.9, 1.9, u) * q.s, c = Math.cos(q.y), n = Math.sin(q.y); f.x = q.x + n * q.e - c * s; f.z = q.z + c * q.e + n * s; f.yaw = q.y - q.s * PI / 2; f.y = p.y; f.sp = 3.8 / q.d; f.ph += f.sp * dt * TAU / 1.25; poseFoe(f, dt, time); People.put(sc, f, f.look, { dead: 1, far: 1, hide: 1, noRefl: 1 });
@@ -203,7 +207,7 @@ const Dread = {
   /* may it show you something now? */
   still(r, p) { const V = G.v, S = SCN[G.scn]; return able(p) && p.st === 'free' && !p.tr && !p.stn && !p.aim && !UI.cur && !UI.bagOn && !ROOMS[r].calm && !(V.clock && V.clock.t > 0 && V.clock.t < 75) && !this.awake(r).length && !(G.npcs || []).some(n => n.room === r && n.st !== 'gone' && hyp(n.x - p.x, n.z - p.z) < 3); },
   mind(sc, r, S_, p, dt, time) {
-    if (this.want) { const k = this.want; this.want = ''; VIS_[k].go(this, { sc, r, S_, p, time }); return; } /* a picture script has asked for one */
+    if (this.want) { const k = this.want; this.want = ''; this.got = VIS_[k].go(this, { sc, r, S_, p, time }) !== false; return; } /* a picture script has asked for one */
     const L = this.l; if (!this.still(r, p)) { L.q = Math.min(L.q, 2); return; } L.q += dt; L.t += dt; if (L.q < 5 || L.t < L.nx || L.fig || L.feet || L.shade || L.torch || L.dips.length) return; if (!L.nx) { L.nx = 20 + Math.random() * 25; return; }
     const c = { sc, r, S_, p, time }, K = Object.keys(VIS_).filter(k => { const v = VIS_[k]; return p.fever >= v.f && G.t >= v.t && (L.n[k] || 0) < v.n && !L.last.includes(k); }); let w = K.reduce((s, k) => s + VIS_[k].w, 0) * Math.random(), k = K.find(k => (w -= VIS_[k].w) <= 0);
     if (!k || VIS_[k].go(this, c) === false) { L.nx = L.t + 1.2; return; } L.n[k] = (L.n[k] || 0) + 1; L.last.push(k); if (L.last.length > 3) L.last.shift(); L.nx = L.t + lerp(62, 26, clamp(p.fever / 90, 0, 1)) * (.7 + .6 * Math.random());
@@ -223,9 +227,9 @@ const VIS_ = {
   step: { f: 0, t: 45, n: 3, w: 3, go(D, c) { if (D.l.walk < 1) return false; D.l.arm = c.time + 20; } },
   sag: { f: 0, t: 80, n: 3, w: 2, go(D) { D.dip(2.4, .74); Snd.play('sag', 1); } },
   knock: { f: 0, t: 70, n: 2, w: 2, go(D, c) { const d = D.l.via; if (!d || NOLEAF(d.L) || hyp(d.x - c.p.x, d.z - c.p.z) < 2.6 || D.sees(c.sc, d.x, 1.2, d.z, 0)) return false; for (let i = 0; i < 3; i++) D.later(.05 + i * .42, () => hearAt('knockd', c.r, d.x, d.z, .9 - i * .12)); } },
-  latch: { f: 0, t: 100, n: 2, w: 2, go(D, c) { const d = DOORS[c.r].find(d => !NOLEAF(d.L) && !Pass.lifts(d.L) && !doorSt(d.L).br && hyp(d.x - c.p.x, d.z - c.p.z) > 2.2 && hyp(d.x - c.p.x, d.z - c.p.z) < 9); if (!d) return false; for (let i = 0; i < 4; i++) D.later(.1 + i * .27 + (i > 1 ? .5 : 0), () => { D.rattle = d.L.id; hearAt(i % 2 ? 'latch' : 'locked', c.r, d.x, d.z, .7); D.later(.17, () => { D.rattle = 0; }); }); } },
+  latch: { f: 0, t: 100, n: 2, w: 2, go(D, c) { const d = DOORS[c.r].find(d => !NOLEAF(d.L) && !Pass.lifts(d.L) && !(G.doors[d.L.id] || 0).br /* only look: doorSt would make one */ && hyp(d.x - c.p.x, d.z - c.p.z) > 2.2 && hyp(d.x - c.p.x, d.z - c.p.z) < 9); if (!d) return false; for (let i = 0; i < 4; i++) D.later(.1 + i * .27 + (i > 1 ? .5 : 0), () => { D.rattle = d.L.id; hearAt(i % 2 ? 'latch' : 'locked', c.r, d.x, d.z, .7); D.later(.17, () => { D.rattle = 0; }); }); } },
   phone: { f: 0, t: 110, n: 1, w: 2, go(D, c) { const d = DOORS[c.r].find(d => PHONES_[d.to] && !ROOMS[d.to].calm); if (!d) return false; const q = PHONES_[d.to]; D.l.ring = { r: d.to, x: q[0], z: q[1], t: 0, nx: 0 }; } },
-  shade: { f: 6, t: 130, n: 2, w: 2, go(D, c) { const b = Game.beam, p = c.p; if (!p.lamp || !b || !(b.d > 2.7 && b.d < 7.5)) return false; const look = D.who(p); if (!look) return false; const y = Cam.yaw, e = Math.min(1.5, b.d * .42); D.l.shade = { t: 0, d: 1.5, s: Math.random() < .5 ? 1 : -1, y, e, x: p.x, z: p.z, f: D.body(look, p.x, p.z, y, c.S_, { lean: 0, st: 'cross' }) }; Snd.play('wet', .5, 0, 0); D.later(.5, () => Snd.play('wet', .45)); D.later(1.0, () => Snd.play('wet', .4)); } },
+  shade: { f: 6, t: 130, n: 2, w: 2, go(D, c) { const b = Game.beam, p = c.p; if (!p.lamp || !b || !(b.d > 2.7 && b.d < 7.5) || D.share(b, p) < .45) return false; const look = D.who(p); if (!look) return false; const y = Cam.yaw, e = Math.min(1.5, b.d * .42); D.l.shade = { t: 0, d: 1.5, s: Math.random() < .5 ? 1 : -1, y, e, x: p.x, z: p.z, f: D.body(look, p.x, p.z, y, c.S_, { lean: 0, st: 'cross' }) }; Snd.play('wet', .5, 0, 0); D.later(.5, () => Snd.play('wet', .45)); D.later(1.0, () => Snd.play('wet', .4)); } },
   figure: { f: 10, t: 150, n: 3, w: 4, go(D, c) { return D.stand(c.sc, c.r, c.S_, c.p, Math.min(4.6, Math.max(c.S_.W, c.S_.D) * .45), 13); } },
   torch: { f: 12, t: 140, n: 2, w: 2, go(D, c) { if (!c.p.lamp) return false; D.l.torch = { t: 0, d: 2.3 }; Snd.play('tick', .8); D.later(.95, () => Snd.play('breath', .8, 0, Math.random() < .5 ? .7 : -.7)); D.later(1.75, () => Snd.play('tick', .7)); } },
   feet: { f: 14, t: 170, n: 2, w: 3, go(D, c) { if (!D.lay(c.r)) return false; for (let i = 0; i < 4; i++) D.later(.15 + i * .36, () => Snd.play('wet', .5 + i * .14, 0, .12)); } },

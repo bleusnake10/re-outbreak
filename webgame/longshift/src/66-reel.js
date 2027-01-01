@@ -10,7 +10,7 @@ const BRK = {
   neon: { n: 'Roof sign', at: ['r_roof', 'r_lobby'], on: ['Whole street’s gone red. It’s the sign!', 'That’s the big sign, on the roof! It’s spitting!'], off: 'Sign’s off.', far: 'From the roof, a buzz like a very large wasp.' },
   bell: { n: 'Fire bell', at: [], on: [], off: '', far: 'The fire bell. Everything in the building will be walking towards it.' }
 };
-Late.curtainUp = () => { const F = G.flags; G.v.cur0 = G.t; Scene.play('curtain', () => { if (F.usher) return; F.usher = 'up'; newFoe('usher', 'r_aud', 6.9, -7.2, { st: 'chase', yaw: -1.2, look: 'usherB', lull: G.diff === 'gentle' ? 9 : 6 }); sfx('roar', { room: 'r_aud', x: 0, z: -7 }); for (const p of G.party) if (alive(p) && p.ctl !== 'ai') tell(p, p.room === 'r_aud' ? 'A torch comes on by the screen. It swings along the rows, looking for you.' : 'Somewhere in the house, somebody is walking very slowly in good shoes.', 5); }); };
+Late.curtainUp = () => { const F = G.flags; G.v.cur0 = G.t; Scene.play('curtain', () => { if (F.usher) return; F.usher = 'up'; newFoe('usher', 'r_aud', 6.9, -7.2, { st: 'chase', yaw: -1.2, look: 'usherB', lull: (G.diff === 'gentle' ? 9 : 6) + (G.party.length < 2 ? 6 : 0) }); sfx('roar', { room: 'r_aud', x: 0, z: -7 }); for (const p of G.party) if (alive(p) && p.ctl !== 'ai') tell(p, p.room === 'r_aud' ? 'A torch comes on by the screen. It swings along the rows, looking for you.' : 'Somewhere in the house, somebody is walking very slowly in good shoes.', 5); }); };
 
 /* ---------- the picture. While it runs, the people in the seats watch it ---------- */
 const REEL_T = 105, CANS = ['red', 'blue', 'black'];

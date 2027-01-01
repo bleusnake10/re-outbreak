@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="color-scheme" content="dark">
+<title>The Long Shift · HD</title>
+<meta name="claude:search" content="The Long Shift, a playable third-person survival horror game in one page. Eight ordinary people on the late shift try to live through one night in 1999 while the dead get up coated in wax: a cinema, a public baths, a secret army laboratory and a dam. An over-the-shoulder camera, a rising fever, a small bag that never pauses, partners who help, improvised weapons and hands-on puzzles. Play it with keyboard, controller or touch, alone with computer partners. Dark, realistic 3D, in the manner of early 2000s co-operative survival horror.">
+<style>
+/*FONTS*/
+/*CSS*/
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+<defs><filter id="wear-print" color-interpolation-filters="sRGB" x="-5%" width="110%" y="-10%" height="120%">
+<feTurbulence type="fractalNoise" baseFrequency=".18 .27" numOctaves="3" seed="68" result="scratches"/>
+<feColorMatrix type="matrix" in="scratches" values="0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 7 1 0 0 -2.43" result="wear"/>
+<feComposite in="SourceGraphic" in2="wear" operator="in"/>
+</filter></defs></svg>
+<!--NEGATIVES-->
+<canvas id="cv"></canvas>
+<div id="fail" role="alert" hidden><div><p id="fail-t"></p><button id="fail-b" class="pri"></button></div></div>
+<div id="jam" role="status" hidden><p>The film has jammed in the gate. Threading it again.</p></div>
+<div class="bars" aria-hidden="true"><i></i><i></i></div>
+
+<div id="hud" aria-live="off">
+  <div id="left">
+    <div id="mates"></div>
+    <div id="card">
+      <header><b id="who-n"></b><span id="who-j"></span></header>
+      <div class="cr"><em id="tmp"></em><div class="tube"><i id="merc"></i></div><strong id="cond"></strong></div>
+    </div>
+  </div>
+  <div id="right"><span id="ws"></span><b id="wn"></b><em id="wa"></em></div>
+</div>
+<div id="goal"></div>
+<div id="timer" hidden></div>
+<div id="stamp" aria-live="polite"></div>
+<div id="nearl"></div><div id="nearr"></div>
+<div id="ret" hidden><i></i><i></i><i></i><i></i><u></u></div>
+<div id="low"><div id="sub"></div><div id="toast" role="status"></div><div id="prompt"></div></div>
+<div id="place"></div>
+<div id="tape"></div>
+<button id="b-skip" class="plain">Skip</button>
+<div id="callb" hidden></div>
+
+<div id="bag" hidden>
+  <div id="bagt" role="tablist"><button role="tab" data-b="0">Things</button><button role="tab" data-b="1">Skill</button><button role="tab" data-b="2">Papers</button><button data-b="shut">Close</button></div>
+  <div id="bagl"></div><div id="bagr"></div><div id="bagm" hidden></div><div id="bagp" hidden></div>
+  <div id="bagf">
+    <div class="dial" id="diall"><svg viewBox="0 0 100 100" aria-hidden="true"></svg><img id="handi" alt="" hidden><b id="handt"></b></div>
+    <div><div id="pulse"><span id="pulsec"></span><canvas id="bage" aria-hidden="true"></canvas><span id="pulsen"></span></div><div id="bagx"><div><h3 id="bagn"></h3><span id="bagq"></span></div><p id="bagd"></p></div></div>
+    <div class="dial" id="dialr"><svg viewBox="0 0 100 100" aria-hidden="true"></svg><b id="fevt"></b></div>
+  </div>
+</div>
+
+<div id="panel" hidden></div>
+
+<div id="touchL"></div><div id="touchV"></div><div id="stick"><i id="nub"></i></div>
+<div id="touchR">
+  <button class="tb act" id="tact" data-t="act">Use</button><button class="tb atk" data-t="atk">Strike</button><button class="tb aim" data-t="aim">Aim</button>
+  <button class="tb s1" data-t="reload">Load</button><button class="tb s2" data-t="spc">Skill</button><button class="tb s3" data-t="swap">Swap</button>
+</div>
+<div id="touchT"><button class="tb" data-t="pause">Pause</button><button class="tb" data-t="bag">Bag</button><button class="tb" data-t="call">Call</button><button class="tb" data-t="heal">Heal</button><button class="tb" data-t="lamp">Lamp</button></div>
+
+<section class="screen black" id="s-boot"><div class="tl">
+  <h1><span class="smallThe">THE </span><span class="longshift">LONG SHIFT</span></h1>
+  <p class="lead">Halloway <i></i> November 1999</p>
+  </div><div class="strike"><i></i>Starting projector</div></section>
+
+<section class="screen" id="s-title" hidden>
+  <div class="shr corner"><claude-people></claude-people><claude-comment></claude-comment><claude-share></claude-share></div>
+  <div class="tl">
+  <h1><span class="smallThe">THE </span><span class="longshift">LONG SHIFT</span></h1>
+  <p class="lead">Halloway <i></i> November 1999</p>
+  </div>
+  <nav class="rows">
+    <button id="b-cont" class="pri" hidden><i>In</i>Continue</button>
+    <button id="b-new" class="pri"><i>In</i>New game</button>
+    <button id="b-join"><i>In</i>Join a game</button>
+    <button id="b-how"><i>–</i>How to play</button>
+    <button id="b-rec"><i>–</i>Records</button>
+    <button id="b-set"><i>–</i>Settings</button>
+  </nav>
+  <p id="slow" hidden>This browser is drawing by hand, without the graphics chip, so the picture is plain and slow. Close every window of it and open it again. If that changes nothing, turn on graphics acceleration in its settings, under System.</p>
+</section>
+
+<section class="screen" id="s-select" hidden>
+  <div class="plate"><h2 id="w-n"></h2><p id="w-j"></p></div>
+  <div class="card sel-card">
+    <div class="tabs"><button data-tab="who">Who</button><button data-tab="job">Where</button><button data-tab="join">Together</button></div>
+    <div data-p="who">
+      <div id="who" class="grid4"></div>
+      <p id="w-b" class="bio"></p>
+      <div id="w-r"></div>
+      <p id="w-s" class="small"></p>
+      <p class="small"><b>Carrying. </b><span id="w-i"></span></p>
+      <h4>Working with you</h4>
+      <div id="with" class="grid4"></div>
+    </div>
+    <div data-p="job" hidden>
+      <div id="scn"></div>
+      <h4>How hard</h4>
+      <div id="diff" class="grid4"></div>
+      <p id="diff-d" class="small"></p>
+      <label class="ck" id="end-l"><input type="checkbox" id="o-endless"><span>Nothing runs out</span></label>
+    </div>
+    <div data-p="join" hidden>
+      <div id="hall" hidden>
+        <p class="small">Up to four people can work the same night from this page. Share it with the ones you want. Whoever opens the night runs it, and has to keep this page in front.</p>
+        <h4>Open nights</h4>
+        <div id="hall-l"></div>
+        <p id="hall-n" class="small"></p>
+        <div class="two"><button id="h-open"></button><div class="shr"><claude-share></claude-share></div></div>
+      </div>
+      <div id="codes">
+      <p class="small">Up to four people can work the same night, each on their own machine. There is no server: you swap two codes by message.</p>
+      <h4>Invite someone</h4>
+      <div class="two"><button id="n-host">1. Make an invitation</button><textarea id="n-out" readonly rows="2" aria-label="Your invitation"></textarea></div>
+      <div class="two"><textarea id="n-in" rows="2" placeholder="Paste their reply" aria-label="Their reply"></textarea><button id="n-reply">2. Connect</button></div>
+      <h4>Join someone</h4>
+      <div class="two"><textarea id="n-jin" rows="2" placeholder="Paste their invitation" aria-label="Their invitation"></textarea><button id="n-join">1. Make a reply</button></div>
+      <textarea id="n-jout" readonly rows="2" aria-label="Your reply"></textarea>
+      <label class="ck"><input type="checkbox" id="o-stun"><span>We are on different networks (asks a public server for your address)</span></label>
+      </div>
+      <p id="net-m" class="small" role="status"></p>
+    </div>
+    <p id="net-s" class="small red"></p>
+    <div class="ft"><button class="plain" onclick="Game.leave()">Back</button><button id="w-go" class="pri"></button></div>
+  </div>
+</section>
+
+<section class="screen dim" id="s-pause" hidden>
+  <div class="card wide">
+    <header class="ch"><h2>Break</h2><p id="p-where"></p></header>
+    <div class="cols"><div><svg id="map" role="img" aria-label="Map of the building"></svg></div>
+    <div><h4>Now</h4><p id="p-goal"></p><h4 id="p-nh">Papers</h4><div id="p-notes"></div><p id="p-nc" class="small red"></p>
+    <nav class="stack"><button id="b-resume" class="pri">Back to it</button><button id="b-phow">How to play</button><button id="b-pset">Settings</button><button id="b-quit">Leave the night</button></nav></div></div>
+  </div>
+</section>
+
+<section class="screen dim" id="s-how" hidden>
+  <div class="card wide">
+    <header class="ch"><h2>How to play</h2></header>
+    <div class="cols"><div>
+      <h4>The job</h4>
+      <p>Get everyone out before the fever gets them. It climbs from 37 to 42 degrees and never comes down on its own. Medicine holds it for a while. A grab, a bite or a fall makes it climb faster. At 42 you turn.</p>
+      <h4>The others</h4>
+      <p>Your partners have their own bags, their own skills and their own opinions. Ask for what they carry, give what you can spare, and lift them when they fall. They remember who did.</p>
+      <h4>Working with your hands</h4>
+      <p>The locks, the wiring, the pipes and the machines are all things you can take hold of. Go up to one, and move the pieces until it works. Nothing has to be typed in or remembered, and one person can do every one of them. In company it goes quicker: one works and the others keep the dead off.</p>
+      <h4>Doors</h4>
+      <p>The dead follow the sound of you. Some doors can be boarded with planks, and any door that is being beaten in can be held. The world does not stop while your bag is open.</p>
+      <h4>Weapons</h4>
+      <p>You shoot at what is in the middle of the picture. Stand still and let the corners close before you fire: a steady shot to the head is worth two, and a shot in the legs brings them down to crawl. Pipes bend and then break. Most things here can be combined with something else, and most of the dead burn.</p>
+    </div><div><table class="keys"><tbody>
+      <tr class="kh"><th></th><td>Keys</td><td>Controller</td></tr><tr><th>Look</th><td>Mouse, or arrow keys</td><td>Right stick</td></tr><tr><th>Walk, run</th><td>WASD, Shift</td><td>Left stick, B or press it in</td></tr><tr><th>Go on tiptoe</th><td>Z, and Z again to stop</td><td>Push the left stick only a little</td></tr><tr><th>Use, pick up, lift, push</th><td>E</td><td>A</td></tr><tr><th>Strike or fire</th><td>Left click, Space, F</td><td>RT</td></tr><tr><th>Aim (hold)</th><td>Right click, Ctrl, J</td><td>LT</td></tr><tr><th>Look at the next one</th><td>X, middle click</td><td>Press the right stick while aiming</td></tr><tr><th>Look behind you</th><td>V</td><td>Pull the left stick back and press B</td></tr><tr><th>Change weapon</th><td>Wheel, G</td><td>Left or right on the cross while aiming</td></tr><tr><th>Reload</th><td>R</td><td>X</td></tr><tr><th>Your own skill</th><td>Q</td><td>LB</td></tr><tr><th>Bag</th><td>Tab</td><td>Y</td></tr><tr><th>Call out</th><td>C, then 1 to 0</td><td>The cross, or press the right stick for all ten</td></tr><tr><th>Use first medicine</th><td>H</td><td>RB</td></tr><tr><th>Lamp</th><td>L</td><td>Back</td></tr><tr><th>Map and pause</th><td>M, Esc</td><td>Start</td></tr><tr><th>In the bag</th><td>E choose, Space use at once, Q combine, R put down, H give, X next page</td><td>A, RT, LB, X, RB, B shut</td></tr><tr><th>At a machine</th><td>The mouse, or arrows and E. Space steps away</td><td>Stick and A. B steps away</td></tr>
+    </tbody></table><p class="small notf">On the cross: up for help, right for over here, left to send them on, down to make them wait.</p>
+      <div class="fing"><h4>With your fingers</h4><p><b>Walk</b> by dragging the left half of the screen. Drag further to run, and only a little to go on tiptoe.</p><p><b>Look</b> by dragging the right half. You can go on turning with the thumb that is on <b>Strike</b> or <b>Aim</b>.</p><p><b>Use</b> does whatever is written at the bottom: doors, things on the floor, levers, people who are down.</p><p><b>Aim</b> stays on until you press it again. <b>Strike</b> fires or swings, <b>Load</b> reloads, <b>Swap</b> changes what is in your hand.</p><p><b>Skill</b> is the one thing only you can do.</p><p><b>Heal</b> uses the first medicine in your bag. <b>Call</b> shouts to the others.</p></div></div></div>
+    <div class="ft"><span></span><button data-back class="pri">Back</button></div>
+  </div>
+</section>
+
+<section class="screen dim" id="s-set" hidden>
+  <div class="card">
+    <header class="ch"><h2>Settings</h2></header>
+    <div class="opts">
+      <label><span>Volume</span><input type="range" id="o-master" min="0" max="1" step=".05"></label>
+      <label><span>Music</span><input type="range" id="o-music" min="0" max="1" step=".05"></label>
+      <label><span>Effects</span><input type="range" id="o-fx" min="0" max="1.4" step=".05"></label>
+      <label><span>Brightness</span><input type="range" id="o-bright" min=".7" max="2" step=".05"></label>
+      <label><span>Picture</span><select id="o-quality"><option value="auto">Adaptive HD</option><option value="low">Performance</option><option value="medium">Balanced · up to 1080p</option><option value="high">High · up to 1440p</option><option value="ultra">Ultra · up to 4K</option></select></label>
+      <p id="o-now" class="small"></p>
+      <label><span>Look speed</span><input type="range" id="o-sens" min=".3" max="2.6" step=".05"></label>
+      <label class="ck"><input type="checkbox" id="o-inv"><span>Look up by pulling back</span></label>
+      <label class="ck"><input type="checkbox" id="o-left"><span>Camera over the left shoulder</span></label>
+      <label class="ck"><input type="checkbox" id="o-follow"><span>Camera comes round behind you as you walk (not with a mouse)</span></label>
+      <label class="ck"><input type="checkbox" id="o-assist"><span>Help with aiming (not with a mouse)</span></label>
+      <label class="ck"><input type="checkbox" id="o-quick"><span>Quick doors</span></label>
+      <label class="ck"><input type="checkbox" id="o-hud"><span>Keep the card on screen</span></label>
+      <label class="ck"><input type="checkbox" id="o-shake"><span>Camera shake</span></label>
+      <label class="ck"><input type="checkbox" id="o-grain"><span>Film grain</span></label>
+      <label class="ck"><input type="checkbox" id="o-haunt"><span>Failing lights, and things that are not there</span></label>
+    </div>
+    <div class="ft"><span></span><button data-back class="pri">Back</button></div>
+  </div>
+</section>
+
+<section class="screen dim" id="s-rec" hidden><div class="card wide"><header class="ch"><h2>Record</h2></header><div id="rec-b"></div><div class="ft"><span></span><button data-back class="pri">Back</button></div></div></section>
+<section class="screen dim" id="s-note" hidden><div class="paper"><h3 id="note-t"></h3><p id="note-b"></p><button id="b-noteok" class="pri">Put it back</button></div></section>
+<section class="screen black" id="s-load" hidden><p class="type">Clocking on</p><div class="ldb"><i id="ld"></i></div><p id="ld-n" class="ldn" hidden>Getting the picture ready for this machine. It takes longest the first time.</p></section>
+<section class="screen black" id="s-wait" hidden><p class="type">Waiting for the others</p><button id="b-wleave" class="plain">Leave</button></section>
+
+<section class="screen dim" id="s-over" hidden>
+  <div class="card wide over">
+    <header class="ch"><div><h2 id="ov-t"></h2><p id="ov-h"></p></div><div class="rank" id="ov-k"></div></header>
+    <p id="ov-b" class="bio"></p>
+    <div id="ov-s"></div>
+    <div class="cols"><table class="res"><thead><tr><th>Name</th><th></th><th>Fever</th><th>Put down</th><th>Lifted</th><th>Shared</th><th>Score</th></tr></thead><tbody id="ov-r"></tbody></table><ul id="ov-e"></ul></div>
+    <div class="ft"><button id="b-otitle" class="plain">Title</button><button id="b-retry">Back to the last doorway</button><button id="b-again" class="pri">Another shift</button></div>
+  </div>
+</section>
+<!--ASSETS-->
+<script>
+/*JS*/
+</script>
+</body>
+</html>

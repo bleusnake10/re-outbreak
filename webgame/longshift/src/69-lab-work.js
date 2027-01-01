@@ -138,7 +138,7 @@ BENCH.rotor = {
 /* ---------- and what they are made of ---------- */
 const PLT_ = S(0x2c3a34, P.metal, .46, { m: .3 }), BRS_ = S(0xa8813a, P.metal, .30, { m: .85 }), ring_ = (b, x, y, z, R, t, st, n = 30) => b.pipe(Array.from({ length: n + 1 }, (_, i) => [x + Math.cos(i * TAU / n) * R, y + Math.sin(i * TAU / n) * R, z]), t, st, 7);
 Object.assign(Wk, {
-  meat: k => mesh('w_meat' + k, () => { const b = new MB(); beef_(b, k === 2 ? -1 : 1, k ? 0 : 1); return b; }),
+  meat: k => mesh('w_meat' + k, () => { const b = new MB(); beef_(b, [1, 1, -1, 1.5][k], k ? 0 : 1); return b; }),
   /* two wheels on the rail, a strap, and a swivel */
   railhook: () => mesh('w_rhook', () => { const b = new MB(), st = S(0x6c716e, P.metal, .36, { m: .8 }); for (const s of [-1, 1]) { b.box(s * .021, 0, -.03, .006, .036, .14, st, .002); } b.rod([-.026, 0, .088], [.026, 0, .088], .034, .034, st, 22); b.rod([-.030, 0, .088], [.030, 0, .088], .010, .010, mats.steel, 10); b.rod([0, 0, -.05], [0, 0, -.018], .020, .024, st, 16); b.rod([0, 0, -.085], [0, 0, -.05], .009, .012, mats.steel, 10); return b; }),
   railtop: () => mesh('w_railtop', () => { const b = new MB(), st = S(0xc4ccc8, P.smooth, .22, { m: .6, e: .10 }), ye = S(0xd8a428, P.smooth, .4, { e: .25 }); for (const [a, c] of YARD.l) { const p = railAt(a), q = railAt(c), h = Math.abs(p[0] - q[0]) > .1; b.box((p[0] + q[0]) / 2, (p[1] + q[1]) / 2 - (h ? .011 : Math.abs(p[1] - q[1]) / 2), .098, h ? Math.abs(p[0] - q[0]) : .022, h ? .022 : Math.abs(p[1] - q[1]), .004, st, 0); } YARD.p.forEach((_, i) => { const [x, y] = railAt(i); ring_(b, x, y, .106, i === 13 ? .15 : .085, i === 13 ? .016 : .007, i === 13 ? ye : st, 30); }); return b; }),

@@ -18,19 +18,19 @@ Nothing was copied from any of these. They were read to understand how the game 
 
 **No video was played and no sound was heard.** Preview frames show layout, light, pacing and where people stand. They do not show timing to the second, and they say nothing about music.
 
-## How its team puzzles and plot are built
+## How that game builds a night
 
-Patterns, not content. These are what the three nights here are built from.
+Patterns, not content. The four nights here are built from these, with two left out on purpose.
 
 1. A scenario runs 22 to 45 minutes: a small gated opening, then a hub whose lock needs several scattered pieces, then power or water brought back in linked steps, then a boss or a way round it.
 2. Pieces take bag space, so they have to be shared out. Places change with the difficulty.
-3. Codes are split over two documents in different rooms. The room stays in view while you enter them.
-4. There is more than one way through most locks: find the code, or break in and be heard.
-5. A switch here opens something over there, so somebody has to be over there.
+3. *Left out:* codes split over two documents in different rooms. Nothing here has to be read off one wall and typed in at another.
+4. There is more than one way through most locks.
+5. *Left out:* a switch here that needs somebody over there. Everything here can be done by one person; a partner makes it quicker and safer.
 6. Mending one thing sets off a worse one.
-7. A stalker that cannot be killed is led into a room and shut in by somebody outside. It cannot be done with a friend still inside.
+7. A stalker that cannot be killed is led into a room and shut in.
 8. People you meet hold a position, trade, betray you, or die because you did not come back.
-9. Hazards in a room follow a pattern somebody can call out.
+9. Hazards in a room follow a pattern you can learn.
 10. "Get what you need, we go in thirty seconds", then a last stand.
 11. Carrying somebody means no weapon, so the others have to cover you.
 12. Each of the eight has routes, finds and memories nobody else gets.
@@ -41,30 +41,136 @@ Patterns, not content. These are what the three nights here are built from.
 | Outbreak does | The Long Shift does |
 |---|---|
 | Virus gauge that only climbs | **Fever**, read in degrees on a thermometer: 37.0 to 42.0. Medicine pauses it or takes a little off. 42.0 and you turn |
-| Bag of four, never pauses, partners' bags visible | Same. Ask, give, take, drop, combine, all in real time |
-| Crawling when beaten down | Same. A partner lifts you, you can lean on them, or you use a dressing |
+| A small bag that never pauses, partners' bags visible | **Six pockets** for everybody and one thing of your own, on a screen laid out in that game's manner: who you are and how you are on one side, pockets in the middle, what the thing is underneath, and everybody else's pockets along the edge. Ask, give, take, drop, combine, all in real time |
+| Crawling when beaten down | Same. A partner lifts you, you can lean on them, or you use a dressing. Alone, you get yourself up: three times on *Gentle*, twice on *Normal*, once on *Hard* |
 | Ad-lib and commands | Ten calls plus a context remark. Partners act on them |
 | Weapons that wear out, improvised weapons | Same, with tape repairs and seven combinations |
 | Doors you hold, bash, lock; dead that follow | Same, plus boarding up |
 | Eight ordinary people, each with a personal item and moves | Eight new people and moves |
-| Five separate scenarios, event checklist, four difficulties | Three scenarios in one night, checklist, four difficulties with different item sets |
+| Five separate scenarios, event checklist, four difficulties | Four scenarios in one night, checklist, four difficulties with different item sets |
 | Turning, in online play | A turned co-op player gets a short time as one of the dead |
+| Fixed cameras and a cut at every door | **Not kept.** Over the shoulder, all the way through (see below) |
 
-## Look, from the preview frames
+## Over the shoulder (`src/47-cam.js`, `src/58-pass.js`)
 
-* Brown and olive, low contrast, one warm practical lamp per space. Darkness between.
-* Camera in high corners with a slight tilt, or right down on the floor behind something.
-* Every door is a cut to a close-up of the person going through it, then black, then the room's name in small type.
-* Almost nothing on screen while you play. Letterbox for story scenes.
+* The eye sits 1.7 m behind and 0.4 m to the right of whoever you are. It comes in when you aim, drops when you go on tiptoe or are beaten
+  down, and draws in behind your head where there is no room. It never goes through a wall or a cupboard, and whatever gets between you
+  and it fades.
+* You hit what is in the middle of the picture. Head, body and legs are separate things to hit: the head is worth two, the legs bring it down.
+* **Doors are walked through, not cut to.** You turn to the handle, the leaf swings, you go through and it closes, and the picture goes with
+  you. People line up with the opening first, one at a time, and the dead do the same, so nobody passes through a frame, a leaf or each other.
+  The next room is ready before the door opens.
+* Everybody is as wide as they look. Paths are worked out on a 25 cm grid for the size of whoever is walking, round whatever has been moved
+  since, and the feet stay where they are put.
+
+## What makes it frightening (`src/67-dread.js`, and `live` in `src/40-kit5.js`)
+
+No monster jumping out of a cupboard on a timer. Two things instead.
+
+**What has really happened while nobody looked.** These are facts of the night: the same for everybody, and kept in a save.
+
+* Rooms you have been in are not quite as you left them: feet under a stall door that were not there, a coat stand in another place, a sheet
+  on a line with the shape of somebody behind it, a rubber suit gone from its hook and standing in the tunnel an hour later. Something changes
+  every half minute to a minute, only in a room that has been empty for a while, and never in the way.
+* Some of the bodies you step over get up. Never in front of you: after you have gone by. On *Gentle* none do, on *Normal* one a night, on *Hard*
+  two, on *Grim* three, and one more when there are three or four of you.
+* A lamp dies as you walk under it. Once, the whole cable gallery goes.
+* Four telephones and wires that should be dead have somebody on them, once each.
+
+**What the fever shows you.** It begins with sounds, in the first minutes: a step overhead, a knock, a latch. From about 37.5 degrees there is
+something to see, and by 39 it talks. Nobody else in the room has any of it: steps that stop when you stop; somebody at the end of the room who is not
+there when your torch finds them; a shadow in your beam with nobody to throw it; wet prints that follow yours; the audience turning round; your own
+body, face down, in your own clothes. They cannot touch you, they never change anything in the night, and there is a switch for them under Settings.
+
+* **Darkness you can read.** Half the light in a room comes from things you can see: a lamp, a window, a fire. The torch has a soft pool and a hard
+  edge. Darkness is brown or green, never black, and a new player's first ten minutes are the best lit.
+* **Quiet.** The beds of wind, hum and water drop away now and then, and there is a low drone under the score that swells with the fever and the dark.
+
+## The dead, and the big ones
+
+* **Walkers** grip. **Lopers** circle, crouch and leap. **Wicks** burn. **Lurchers** are the search dogs that the Health Board lost: wax has sealed
+  their eyes, so they go by ear. Running brings them from across a room, walking from a few steps, and standing still hardly at all.
+* **They take turns.** While one has hold of you or is about to, the others stand round and wait, and when a blow has landed there is a moment to get
+  away in. How many may reach for one person at a time goes by the difficulty and by whether you are alone. On *Grim* nobody has told them.
+* **The crowd has a limit.** About four on their way to one person at a time, more for a party and on the higher settings, and nobody else comes in
+  from outside until some of them have been dealt with.
+* **The big ones let up.** After a while on your heels a boss stops and sees to himself: the Usher looks at the time, the Chandler smooths his pipe. Go
+  where he cannot follow and he walks off, and does not wait at the door for you.
+* **The bosses are towering, bald and dead grey, in long heavy coats**, and the coat does not last. The Usher, the Chandler and the night porter
+  tear theirs open from inside, at under half their strength or when the night has got that far, and what comes out has two long clawed hands and a
+  heart that shows between the ribs. The heart is what to shoot at. That kind of look was asked for; the designs are this game's own. The Usher goes
+  by his torch and can be blinded. The Chandler is armoured in wax until steam softens it. Mr. Tench, the night porter, is blind, does his round by
+  ear and has a boy on his back who can see. Mother Tallow does not walk at all: she stands to the waist in a mound of the people who went into the
+  vault.
+* Bodies are public-domain MakeHuman people, changed here: sunken eyes, wax that has run and set, torn cloth with folds in it, hair that has come
+  out in patches. The common dead share twelve bodies, three of them with other faces as well, and wear dyes and hair shades picked by their number,
+  so that there are no twins. The dog, the coats and everything under them were modelled for this game.
+
+## What the rooms are made of (`src/40-kit*.js`, `src/45-rooms.js`)
+
+* No pictures were downloaded. Every surface is worked out when the page opens: tile, plaster, brick, boards, iron, concrete, velvet, ice, with
+  wear where hands and feet would have been, damp from below and dirt from above.
+* Thirty-eight places, each with its own furniture and then a second pass of small things: switches, pipes, fuse boxes, coats on pegs, prams, shoes, cups,
+  papers, drag marks, hand prints, wax that has run from under a door. Some 235 signs, labels, notices and photographs are painted into one sheet.
+* Lamps throw soft shadows, and light comes back off walls and floors. Wet floors mirror the room. Breath shows in the cold store.
+* Nothing that matters is hidden in the dressing: things you can take have a glint, and every one of them is tested for being in reach.
+
+## The bench: puzzles you work with your hands (`src/65-work.js`, and the `-work` files)
+
+Go up to a thing and the picture goes in close. Its pieces turn, slide, or come away in your hand and fit somewhere else. Everybody in the room can see
+them move, the night goes on behind you, and what you have done stays done if you have to run. Nothing on it has to be read, typed or remembered, one
+pair of hands is always enough, and it is laid out differently every time. If nobody touches one for a while, a partner who is free will
+get on with it.
+
+### Last Reel
+
+| Thing | What you do |
+|---|---|
+| The office safe | Its maker put the works under glass: three wheels with a gap in each. Turn the knob until the gaps lie in a row and the finger drops in |
+| The main board | Three plugs, six ways, and a tangle of old wire between the ways and a picture of what each one feeds. Follow the wires, move the plugs |
+| The stage winch | Loose gearwheels of several sizes and a row of bare pegs, a crank at one end and the drum at the other. Fill the gap so that it all turns. Then crank; a pawl holds the strain while you climb to the roof, and creeps |
+| The projectors | Look at the last frames of the reel that is running, find the can that begins with the same picture, and take the film round the rollers. While it runs, they sit still |
+| The roof sign | Three pins, eleven tonnes, and the Usher |
+
+### Hot Water
+
+| Thing | What you do |
+|---|---|
+| The pool drain | A glass with a brass float in it, a key that turns from open to shut, and a pin that only goes in where two holes meet. Fill the pool until the float is between the rings. It brings up what the stoker hid |
+| The steam pipes | A wall of pipe that somebody has been at. Every joint turns, and steam gets out of any that points at nothing |
+| The fires | The fire doors hang on a ratchet that holds for a while. Raise them, shovel, and open the main valve while the needle is up |
+| The hot room | The Chandler cannot leave a flame alone. Light a candle on the slab, drop the bar across the doors behind him, hook the steam chain down |
+
+### Cold Store
+
+| Thing | What you do |
+|---|---|
+| The meat rails | Sides of beef on rails with points in them. Nothing goes past anything else. Bring the one that is wrapped round to the platform |
+| The tunnel lock | Three brass discs with holes in them, in front of a row of lamps. Turn them until the light comes through |
+| The blast door | It has no handle. It has an eye. Mend the lamp, put the missing mirror on its stand, and turn the mirrors until the light gets there |
+| The cold | Three tall glasses of three sizes and a cock between each. Let them run into one another until the plant has what it wants, and the thaw stops |
+| The spinner | It will not run unless it hangs level, and all you have is a few glass tubes, some fuller than others |
+| Mr. Tench's keys | They hang on his trolley. He stops at two beds, a stretcher, a table and a door |
+
+### High Water
+
+| Thing | What you do |
+|---|---|
+| Number one | A wheel for the water, a needle, two lamps and a switch, all on one stand. When the lamps go dark together, throw it |
+| The crew safe | The front is off it: steel bars in a tray, and a brass one that has to come out at the side |
+| Bulkhead three | The door hangs from a beam. Hang weights until the beam lies level and one hand will lift the door |
+| The crane | Nine tons on a hook. Drag it over her, and let go. She does not keep still for it |
+| The army's wire | The mice have had the rubber off it. Move the plugs until no two bare places touch |
+| The telephone | Dr. Vane has an answer for anything you could say. He has none for what you can show him: put what you found on the glass |
+| Two keys | They turn by quarters, and a moment after you let go they spring back. Walk across and turn the other |
 
 ## Team systems (`src/64-team.js`, `src/76-panel.js`)
 
-* **Posts.** Places where somebody has to stand and keep hold of something. You are pinned there, the camera cuts to the work, your hands are full, and a blow breaks it. Moving lets go.
+* **Posts.** Places where somebody has to stand and keep hold of something. You are pinned there, the picture goes in close on the work, your hands are full, and a blow breaks it. Moving lets go.
 * **Readings.** Whoever stands at a gauge calls it out every few seconds, and it carries to the other rooms.
-* **Partners at posts.** They volunteer for the job that matches yours. "Wait here" beside a post puts the nearest one on it; "Over here" calls them off it.
-* **On your own.** Everything can be done alone: wedge it with something you would rather have kept, do it the slow and loud way, or find the paper that tells you what a partner would have shouted. With nothing left to wedge, there is your belt, for a few seconds at a time.
+* **Partners at posts.** They volunteer for the job that matches yours, and take up one that nobody has touched for a while. "Wait here" beside a post puts the nearest one on it; "Over here" calls them off it.
+* **On your own.** Everything can be done alone. What used to want a second pair of hands now has a pawl, a ratchet, a weight or a peg that holds it while you go to the other end.
 * **How many of them.** The number of creatures, and what a blow costs, follow the size of the party as well as the difficulty.
-* **Panels.** Keypad, breaker panel, and choices, all with the night going on behind them.
 * **Scenes.** Short letterboxed shots in the middle of play. The world waits.
 * **People.** They can be treated, sent to a post, or leaned on somebody's shoulder and walked out. When you talk to one the camera goes in close, with the night still going on behind you.
 * **What carries over.** Evidence and people saved on one night change what can be said on the last one.
@@ -105,7 +211,7 @@ burns through.
   but the sparks take the light of the place they are in.
 * **Water comes from somewhere.** The pool fills from an iron mouth in the deep end and goes down with a swirl over the drain; the
   boiler room floods from the river main, once somebody has opened it.
-* **No twins.** The common creatures share eleven bodies, so each wears its clothes in a dye and a hair shade picked by its number.
+* **No twins.** The common creatures share twelve bodies, so each wears its clothes in a dye and a hair shade picked by its number.
   The further a dye strays from the original, the greyer it gets. Uniforms only fade.
 * **A blow lifts a creature's own light a little** and lets it go. It used to turn the whole figure white, which in a dark room looked
   like a hole in the picture.
@@ -116,60 +222,14 @@ Halloway, a river mill city, late November 1999, sleet. Tunnellers breached the 
 epidemic. **Sallow fever** leaves its dead coated in grave wax and does not leave them lying down. The city has decided
 to open Harrow Dam at six in the morning and drown the low town. Eight people on the late shift have until then.
 
-1. **Last Reel**, 21:40. The Regent cinema. The Usher.
-2. **Hot Water**, 02:15. Alder Street Baths, a shelter that has stopped being one. The Chandler.
-3. **High Water**, 05:10. Harrow Dam. Mother Tallow, and the sluices.
+1. **Last Reel**, 21:40. The Regent cinema. The Usher, Mr. Fenn.
+2. **Hot Water**, 02:15. Alder Street Baths, a shelter that has stopped being one. The Chandler, Mr. Garrow.
+3. **Cold Store**, 03:40. An army laboratory under Halloway Ice, shut in 1963 and never emptied: forty-one volunteers, kept cold
+   since January 1957. The refrigeration stopped at twenty past one this morning. Mr. Tench, who is still on nights.
+4. **High Water**, 05:10. Harrow Dam. Mother Tallow, and the sluices.
 
-## Night one, puzzle by puzzle (Last Reel)
-
-| Step | What it takes | Alone |
-|---|---|---|
-| Mr. Ambrose | He is bitten and he has the office keys. What he is given, and how soon, decides whether he can hold the front doors, run the pictures or be walked to the bus. | The same, with less time for it |
-| Cash office safe | The code is not written anywhere. The cash book gives the rule; the ticket machine in the lobby gives the number to put through it. The rule is one of three, and the number changes. | Pick it or force it, loudly |
-| The main board | Six breakers, no labels, and the main carries three. One person throws them; the others stand where the lights are and shout what came on. A fourth trips everything and brings company. | The sounds, two halves of a torn card, or walking back and forth |
-| The picture | While the film runs, the people in the seats watch it. Reels run out. Somebody in the box has to thread the right can and change over on the dots. | Join a reel end to end so it runs by itself, or burn the evidence reel to buy time |
-| The roof sign | Three pins, eleven tonnes. Somebody downstairs has to keep the strain on the winch or the pins barely move. Part-drawn pins stay part drawn. Neon on means live metal. | Wedge the winch, for as long as the wedge lasts |
-| The way out | The bus holds for one more, or it goes. If it goes, the storm drain: one person lifts the grate for the rest. | Wedge the grate |
-
-The Usher keeps to the public rooms. He looks with his torch and he turns towards a shout or a blow, so one person can
-draw him off another. He will not go up to the projection box until the first pin comes out.
-
-Partners keep clear of the big ones, turn and fire when they have room, call them off anybody with their hands full,
-let go of a post before the blow lands, and leave it to reach somebody nobody else can reach. In the auditorium they walk.
-
-## Night two, puzzle by puzzle (Hot Water)
-
-| Step | What it takes | Alone |
-|---|---|---|
-| The ward | Sister Halloran has one dose left and thirteen patients. Give it to the stoker and he hands over his locker key, takes a valve, and steers the boat. Keep it and you go without him. | The same |
-| The pool drain | One person leans on the drain key, round the corner from the depth marks. Another reads the marks from the gallery and shouts when to drop the pin. The water brings up what the stoker hid. | Count, by the card. The panel says how much water is in |
-| The boilers | The fire doors stay up only while somebody hangs on the chain. Somebody else shovels. Two valves, opened together between 70 and 100, and the dial cannot be seen from either of them. | Jam the chain and one valve, and run |
-| The hot room | The Chandler cannot leave a flame alone. A candle on the slab brings him in; somebody holds the doors; somebody pulls the steam. | Something through the handles |
-| Mrs. Oduya | She cannot walk. Somebody has to be her other leg, and that somebody has no hands free. | The same, with nobody to clear the way |
-| The river main | Opening it puts out the fires the Board means to light, with the ward upstairs. Whoever goes has a minute to get back to the boat. Or stays. | Go yourself, or ask the stoker |
-| The boat | Two ropes, one engine that takes its time, and one decision about how long to wait. | The same |
-
-Interrupted work keeps most of its progress. The Chandler is wide: when he has just swung there is room to get past him.
-
-## Night three, puzzle by puzzle (High Water)
-
-| Step | What it takes | Alone |
-|---|---|---|
-| The lift gate | The guard locked it and kept his pass on him. Once you have it, he gets up. | The same |
-| The dark hall | The breaker was pulled and left on the level below, so that no fool could start anything. Fetching it means the cable gallery, in the dark. | The same |
-| Number one | One person on the governor wheel in the hall, one at the needle in the control room, and a brass tube between them. Within a hair of three hundred turns, then throw the switch at the top of the dial. Miss, and something downstairs turns over. | She holds her speed for a while: set the wheel, climb, look, go back. Ines can read it off the stripes on the shaft |
-| The crew safe | The number is whatever the broken level gauge upstairs stuck at. One reads it down the tube, one dials. | Read it, remember it, take the stairs |
-| Bulkhead three | A steel door that stays up while somebody leans on the bar. The red key is on the far side, round the neck of a man called Pollard. | Wedge the bar, for as long as the wedge lasts. A hatch on the far side is the other way out, for whoever has the winch handle. Shut in with nobody to call: wait until the water is under the door as well as against it, and lift |
-| Mother Tallow | She has settled over turbine two. The crane driver faces the wall, so somebody else has to stand where they can see her and shout near, middle or far. She leans at whoever is closest. | You know which side you were standing on when you left |
-| The telephone | One person turns the handle, one talks. Dr. Vane gives three reasons it cannot be helped. Three things found on three different nights answer them. | Crank, then talk fast; or wire a battery to it |
-| Two keys | Both stands, across the room from each other, turned to the same word within eight seconds. FULL drowns the low town. QUARTER needs the telephone call first. | Turn one and run |
-| The crest | FULL: get off before the wall goes. Somebody can stay on the siren instead. QUARTER: three motors that jam, each cranked free by hand with the lake climbing over the rail. | Fewer jams and a little longer |
-
-The switchboard gives everything back at once when number one comes into step: lights, shutter, crest door, crane, siren,
-telephone. It also wakes her. Moving Pollard lets go what was behind the wall, and from then on the drain fills on his side of the
-door. If somebody is down in there, a partner raises it, jams the bar with whatever they have (a belt, if nothing else) and goes in
-after them. What you may say on the telephone depends on what you found and whom you got out on the
-first two nights, so the ending where nobody drowns is earned over the whole run.
+What you find and whom you save on one night changes what can be said on the last one, so the ending where nobody drowns is earned over
+the whole run.
 
 ## How it was mixed
 
@@ -193,26 +253,26 @@ rings by its size, and carpet and curtains take half of that away. Every so ofte
 
 ## How it was balanced
 
-By computer-played games, not by people. The test player follows the plan for the night, with the same partner code the
-game uses, and stops for 14 to 40 seconds after every step, the way somebody reading and looking round would. It gives up when
-one step has taken it more than five minutes. Games won, out of games played:
+By computer-played games, not by people. The test player knows what to do next, runs on the same code as the partners, and keeps to somebody's pace:
+it rests for 14 to 40 seconds after every step, unless something is after it, and takes 3.6 seconds over every move of a puzzle. It gives up when one
+step has taken it more than five minutes. Games won, out of games played:
 
 | | party | gentle | normal | hard | grim |
 |---|---|---|---|---|---|
-| Night one, Last Reel | two to four people | 12 of 12 | 10 of 12 | 8 of 12 | 2 of 12 |
-| | two people | 12 of 12 | 9 of 12 | 5 of 12 | 2 of 12 |
-| | alone | 6 of 8 | 3 of 8 | 2 of 8 | 0 of 8 |
-| Night two, Hot Water | two to four people | 12 of 12 | 12 of 12 | 11 of 12 | 9 of 12 |
-| | two people | 12 of 12 | 12 of 12 | 12 of 12 | 10 of 12 |
-| | alone | 8 of 8 | 8 of 8 | 5 of 8 | 4 of 8 |
-| Night three, High Water | two to four people | 12 of 12 | 12 of 12 | 11 of 12 | 5 of 12 |
-| | two people | 12 of 12 | 12 of 12 | 12 of 12 | 4 of 12 |
-| | alone | 8 of 8 | 12 of 24 | 11 of 24 | 2 of 8 |
+| Last Reel | two to four people | 3 of 3 | 9 of 9 | 4 of 6 | 1 of 3 |
+|  | alone | 3 of 3 | 10 of 12 | 6 of 9 | 1 of 3 |
+| Hot Water | two to four people | 3 of 3 | 8 of 9 | 6 of 6 | 3 of 3 |
+|  | alone | 3 of 3 | 12 of 12 | 5 of 9 | 2 of 3 |
+| Cold Store | two to four people | 3 of 3 | 9 of 9 | 6 of 6 | 1 of 3 |
+|  | alone | 3 of 3 | 11 of 12 | 8 of 9 | 0 of 3 |
+| High Water | two to four people | 3 of 3 | 9 of 9 | 5 of 6 | 3 of 3 |
+|  | alone | 3 of 3 | 12 of 12 | 8 of 9 | 0 of 3 |
 
-- A night takes the test player 9 to 16 minutes. Somebody who does not know the way will need longer.
-- "Two to four people" is two parties of three, one of four and one of two, three games each. With 8 to 24 games a cell, a difference
-  of one or two is chance.
-- Two games of night one alone (one gentle, one normal) were given up on, nearly dead in the fight on the roof. They count as not won.
-- Night one is the hardest because it is where you have least: the Usher is a chase on an open roof, and alone there is nobody to
-  draw him off while you pull the pins.
+- A night takes it from 7 to 22 minutes, and about 12 as a rule. Somebody who does not know the way will need longer.
+- It knows the way and it never panics, so read these as the best case. On *Normal* somebody new should expect to lose a few.
+- "Two to four people" is two, three and four on *Normal*, two and three on *Hard*, two on *Gentle* and four on *Grim*, three games each. With 3 to 12
+  games a cell, a difference of one or two is chance.
+- The cinema comes out hardest: 37 of 48, against 41 to 43 for the others. Six of the eleven it lost went wrong on the way to the pins of the roof sign,
+  with the Usher still about.
+- It is the fever that ends a night. In 23 of the 29 lost games the player's had reached 100. That, and not health, is the dial to turn first.
 - What this cannot tell: whether it is frightening, whether a clue is clear, or how it feels in the hands. No person has played it through.

@@ -135,7 +135,7 @@ const Game = {
   },
   /* body, two hands and whatever is in them */
   person(sc, a, far) {
-    const n = sc.items.length, o = { bones: a.rig.B, char: 1, dead: a.fever >= 100 ? 1 : 0 }; if (People.on(a.id)) People.put(sc, a, a.id, { dead: a.fever >= 100 ? 1 : smooth(35, 100, a.fever) * .55, far }); else sc.items.push({ mesh: charMesh(a.id, far), ...o }); if (!People.on(a.id) && LOOKS[a.id].sep) sc.items.push({ mesh: handMesh(a.id, 1, a.qL, far), ...o }, { mesh: handMesh(a.id, -1, a.qR, far), ...o }); if (a.inH) sc.items.push({ mesh: itemMesh(a.inH, 1), m: a.rig.W[J.hR], keep: 1 }); a.its = sc.items.slice(n);
+    const n = sc.items.length, o = { bones: a.rig.B, char: 1, dead: a.fever >= 100 ? 1 : 0 }; if (People.on(a.id)) People.put(sc, a, a.id, { dead: a.fever >= 100 ? 1 : smooth(35, 100, a.fever) * .55, far }); else sc.items.push({ mesh: charMesh(a.id, far), ...o }); if (!People.on(a.id) && LOOKS[a.id].sep) sc.items.push({ mesh: handMesh(a.id, 1, a.qL, far), ...o }, { mesh: handMesh(a.id, -1, a.qR, far), ...o }); if (a.inH && sc.items.length > n) sc.items.push({ mesh: itemMesh(a.inH, 1), m: a.rig.W[J.hR], keep: 1 }); a.its = sc.items.slice(n);
   },
   /* those the lens is standing in are not there, except for the shadow they throw */
   thin(sc, n, f) { if (f > .02) for (let i = n; i < sc.items.length; i++) { const q = sc.items[i]; if (f > .97) q.hide = 1; else q.fade = f; } },

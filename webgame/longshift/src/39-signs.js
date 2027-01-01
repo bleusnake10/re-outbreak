@@ -3,7 +3,7 @@ const AT = {}; /* name -> [u0,v0,u1,v1] */
 const SIGNS = []; /* more of them, drawn by whoever needs them */
 /* sizes are needed by the room builder even when there is no canvas, so the layout runs without drawing too */
 function buildAtlas(dry) {
-  const N = 2048, H = 6144; let c = null, g = null; if (!dry) { c = document.createElement('canvas'); c.width = N; c.height = H; g = c.getContext('2d'); } let x = 4, y = 4, rowH = 0;
+  const N = 2048, H = 7168; let c = null, g = null; if (!dry) { c = document.createElement('canvas'); c.width = N; c.height = H; g = c.getContext('2d'); } let x = 4, y = 4, rowH = 0;
   const SER = 'Georgia,"Times New Roman",serif', SAN = '"Franklin Gothic Medium","Arial Narrow","Helvetica Neue",Arial,sans-serif', F = (w, s, f = SAN) => `${w} ${s}px ${f}`, rg = mulberry(77);
   const slot = (name, w, h, draw) => { if (x + w + 4 > N) { x = 4; y += rowH + 6; rowH = 0; } if (g) { g.save(); g.translate(x, y); g.beginPath(); g.rect(0, 0, w, h); g.clip(); draw(w, h); g.restore(); } AT[name] = [x / N, y / H, (x + w) / N, (y + h) / H]; x += w + 6; rowH = Math.max(rowH, h); if (y + h > H) throw new Error('atlas full at ' + name); };
   const txt = (s, X, Y, f, col, al = 'left', maxW) => { g.font = f; g.fillStyle = col; g.textAlign = al; g.textBaseline = 'middle'; maxW ? g.fillText(s, X, Y, maxW) : g.fillText(s, X, Y); };

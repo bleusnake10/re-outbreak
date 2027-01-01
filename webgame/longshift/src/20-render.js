@@ -23,7 +23,7 @@ const FRAG = `#version 300 es
 precision highp float; precision highp samplerCube;
 in vec3 vP,vN,vO,vON; in vec4 vC,vM; in vec2 vB;
 uniform vec3 uEye,uAT,uAB,uRim,uPr; uniform float uT; uniform vec4 uLP[10]; uniform vec3 uLC[10]; uniform int uLN;
-uniform vec4 uFog,uBox,uQ; uniform sampler2D uNz,uAt,uRf,uSk,uHa,uHn; uniform highp sampler2DArray uMt; uniform vec4 uWr; uniform vec3 uHc; uniform samplerCube uEn; uniform vec4 uWet; uniform vec2 uRes; uniform float uClip,uDead; uniform vec4 uTint; uniform float uGrow; uniform vec3 uDy; uniform vec4 uSee; uniform float uKp;
+uniform vec4 uFog,uBox,uQ; uniform sampler2D uNz,uAt,uRf,uSk,uHa,uHn; uniform highp sampler2DArray uMt; uniform vec4 uWr; uniform vec3 uHc; uniform samplerCube uEn; uniform vec4 uWet; uniform vec2 uRes; uniform float uClip,uDead; uniform vec4 uTint; uniform float uGrow; uniform vec3 uDy; uniform vec4 uSee; uniform float uKp,uRi;
 ${GLSH}
 out vec4 o;
 /* the same cloth in another dye: uDy.x turns the hue, uDy.y is how dark, uDy.z the hair */
@@ -192,6 +192,9 @@ void main(){
     EX+=c*em;em=0.;r=.95;}
   else if(p==6){vec4 k=texture(uNz,(vO.xy+vO.zy)*2.1);float cc=k.g;c*=.35+1.1*cc;G=ng(u*2.1,KG)*.020;r=.55+.4*cc;em*=smoothstep(.25,.9,cc)*(.7+.3*sin(uT*2.+vO.y*7.));}
   else if(p==8){float ew=edg();bool sw=vB.x>3.5&&floor(vB.y*.25)>floor(vB.x*.25);vec2 g_=sw?u.yx:u;float pd=floor(dot(vO,normalize(vON))*9.+.4);vec4 F=mx(g_/vec2(1.6,.4)+vec2(h2(vec2(pd,1.)),h2(vec2(pd,2.))),5.),K=mx(u*.9+.4,4.);c*=(.62+.50*F.a)*(1.-.36*F.b)*(.84+.26*n.r);float wr=smoothstep(.5,.75,n.r),W=uWr.x,e1=smoothstep(.015,.0,ew+(m.r-.5)*.018)*(.30+.70*W);c=mix(c,mix(c*1.7,vec3(.185,.130,.074),.5),e1*.62);c=mix(c,c*1.5+.008,K.a*.30);c*=1.-.20*wr;c*=1.-.24*uWr.z*K.b*K.b;r+=.20*(F.b-.35)+.14*wr+.16*K.a+.10*(K.b-.5);r=mix(r,.86,e1);vec2 gs=sl(F);G=(sw?gs.yx:gs)*.85+ng(u*1.3,KR)*.0006;COAT=.06*(1.-wr)*(1.-e1);}
+  /* block ice: clear where it is thin, a white heart of air further in, and sheets of cracking that catch the light. Six looks into it, one behind the other */
+  else if(p==13){vec3 rd=refract(-V,N,.76);float T=1.,S_=0.;for(int i=0;i<6;i++){float z_=float(i),s=(.018+.040*z_*(1.+.35*z_))*(.6+mt);vec3 w=vO+rd*s;vec2 k=a.y>.6?w.xz:(a.x>a.z?w.zy:w.xy);vec4 t=texture(uNz,k*.83+z_*.137),t2=texture(uNz,k*2.9+z_*.31);float co=smoothstep(.02,.34,s),sh_=smoothstep(.026,.0,abs(t.r-.47-.03*z_))*smoothstep(.35,.62,t2.g),b=co*(.10+.62*smoothstep(.46,.72,t.r*.6+t2.r*.4))+.55*sh_+.5*co*smoothstep(.70,.80,t2.g)*smoothstep(.5,.6,t.g);S_+=T*b;T*=exp(-b*1.15);}
+    c=mix(c*vec3(.20,.42,.50),vec3(.52,.60,.64),clamp(S_*.95,0.,1.));al=clamp(.10+S_*.80,0.,.97)*mix(1.,al,.35);r=.045+.05*m.r;mt=0.;WR=vec3(.45,.65,.80);G=ng(u*.55+.1,KR)*.030+ng(u*1.9,KR)*.0035;}
   else if(p==17){float t=uT,tb=vM.z;vec2 q=vB.xy*vM.y*2.5;q.x+=(texture(uNz,vec2(q.y*.043-t*.09,q.x*.13)).r-.5)*.42;float s1=texture(uNz,vec2(q.y*.080-t*.27,q.x*.47)).a,s2=texture(uNz,vec2(q.y*.170-t*.55,q.x*1.37+.3)).a,s3=texture(uNz,vec2(q.y*.27-t*.62,q.x*.8)).r,s4=texture(uNz,vec2(q.y*.9-t*1.6,q.x*3.1)).r,d=s1*.42+s2*.38+s3*.32+(s4-.5)*.22;al=clamp(al,0.,1.);al=al*smoothstep(.70-.52*al,.98-.42*al,d+.16);if(tb>.5)al*=smoothstep(.04,.62,abs(dot(N,V)));if(al<.004)discard;c*=.34+.80*s2+.42*s4;mt=0.;r=.46;WR=vec3(.55);COAT=.03;N=normalize(N+vec3(s1-.5,s4-.5,s2-.5)*.7);}
   /* spilt on the floor: blood (vM.z 0), wax (1), soot (2). Thin at the edge, deep in the middle, with a lip that catches the light and a few drops thrown clear */
   else if(p==19){float e=1.-dot(vB,vB)*.61,kn=mt;vec2 q=vB*.19+em*vec2(7.3,13.7);em=0.;mt=0.;float n1=texture(uNz,q).r,n2=texture(uNz,q*3.1+.4).r,g=texture(uNz,q*1.6+.2).g,h=max(e,0.)*(1.15*n1+.45*n2-.12)+.22*smoothstep(.45,1.,e),w=max(fwidth(h),.012),gw=max(fwidth(g),.03),k=max(smoothstep(.22,.22+w*1.6,h),smoothstep(.25+gw*.5,.25-gw*.5,g)*step(.52,n2)*smoothstep(.02,.12,e)),dp=smoothstep(.22,.52,h),H=smoothstep(.21,.38,h);
@@ -201,10 +204,12 @@ void main(){
   else if(p==9){vec4 K=mx(u*.9+.5,4.);float ew=edg();r+=.10*(m.r-.5)+.16*K.b*K.b*uWr.z+.10*K.a;c*=.93+.12*n.r;c*=1.-.18*uWr.z*K.b*K.b;c=mix(c,c*1.35+.006,max(K.a*near*.25,smoothstep(.006,.0,ew+(m.r-.5)*.008)*.35));G=ng(u*1.3+.37,KR)*.0006+sl(K)*.10;}
   else if(p==10||p==14){float t=uT*.05,k=p==14?1.:.16;vec2 a1=vP.xz*.12+vec2(t,t*.6),a2=vP.xz*.31-vec2(t*.9,-t),a3=vP.xz*.93+vec2(-t*1.7,t*1.1);G=(ng(a1,KR)*.12+ng(a2,KR)*.31*.6+ng(a3,KR)*.93*.14)*k;u=vP.xz;r=.05;}
   if(p!=10&&p!=14&&p!=17&&p<20&&abs(vN.y)<.35)c*=mix(.58,1.,smoothstep(-.06,.42,vP.y+n.r*.22-.10));
-  if(uWr.w>.01&&p<30&&p!=10&&p!=14&&p!=22&&p!=23&&uTint.w<.5){vec4 Q=mx(u/1.5+.2,6.);float ew=edg(),am=uWr.w*(.42+.34*smoothstep(.1,.8,vN.y)+.30*smoothstep(.35,.7,texture(uNz,u*.09+.6).r)+.22*smoothstep(.06,.0,ew)),fr=smoothstep(1.-am,1.24-am,Q.b),th=smoothstep(.35,.9,fr);c=mix(c,vec3(.40,.455,.48)*(.55+.75*Q.a),fr*.55+.37*th);em*=1.-.7*fr;mt*=1.-fr;r=mix(r,.46+.3*Q.a,fr);G=mix(G,sl(Q)*.80,fr);COAT=max(COAT*(1.-fr),.05*fr);r=mix(r,.12,step(.985,f.b)*fr*near*.8);}
+  if(uWr.w>.01&&p<30&&p!=10&&p!=13&&p!=14&&p!=22&&p!=23&&uTint.w<.5){vec4 Q=mx(u/1.5+.2,6.);float ew=edg(),am=uWr.w*(.42+.34*smoothstep(.1,.8,vN.y)+.30*smoothstep(.35,.7,texture(uNz,u*.09+.6).r)+.22*smoothstep(.06,.0,ew)),fr=smoothstep(1.-am,1.24-am,Q.b),th=smoothstep(.35,.9,fr);c=mix(c,vec3(.40,.455,.48)*(.55+.75*Q.a),fr*.55+.37*th);em*=1.-.7*fr;mt*=1.-fr;r=mix(r,.46+.3*Q.a,fr);G=mix(G,sl(Q)*.80,fr);COAT=max(COAT*(1.-fr),.05*fr);r=mix(r,.12,step(.985,f.b)*fr*near*.8);}
+  /* rime on somebody who has been lying in it: hair, brows and shoulders first */
+  if(uRi>.01&&p>30&&p!=34&&p!=35&&p!=38&&p!=47&&p!=48){vec4 Q=mx(u/.42+.2,6.);float am=uRi*(.30+.46*smoothstep(-.1,.85,N.y)+.26*smoothstep(.38,.70,n.r*.5+m.r*.5)+((p==33||p==36)?.34:0.)),fr=smoothstep(1.-am,1.24-am,Q.b),th=smoothstep(.35,.9,fr);c=mix(c,vec3(.40,.455,.48)*(.50+.75*Q.a),fr*.45+.44*th);r=mix(r,.46+.3*Q.a,fr);G=mix(G,sl(Q)*.8,fr);G2*=1.-fr*.7;COAT*=1.-fr;r=mix(r,.12,step(.985,f.b)*fr*near*.8);}
   N=bg(vP,N,G,u); if((p==24||p==31||p==33)&&fwidth(vB.x)<.02)N=bg(vP,N,G2,vB);
   float up=smoothstep(.75,.95,vN.y);float pud=0.;
-  if(uWet.x>0.&&vM.x<13.5&&p!=10&&uTint.w<.5){float q=texture(uNz,vP.xz*.085+.21).r*.86+texture(uNz,vP.xz*.51).r*.14;pud=smoothstep(.62-uWet.x*.42,.68-uWet.x*.32,q)*up*step(vP.y,.25);float da=uWet.x*(.35+.3*up);c*=1.-.45*max(pud*1.1,da*.6);r=mix(mix(r,r*.6,da),.05,pud);N=normalize(mix(N,vec3(0.,1.,0.),pud*.94));COAT=max(COAT,da*.10*(1.-pud));
+  if(uWet.x>0.&&vM.x<12.5&&p!=10&&uTint.w<.5){float q=texture(uNz,vP.xz*.085+.21).r*.86+texture(uNz,vP.xz*.51).r*.14;pud=smoothstep(.62-uWet.x*.42,.68-uWet.x*.32,q)*up*step(vP.y,.25);float da=uWet.x*(.35+.3*up);c*=1.-.45*max(pud*1.1,da*.6);r=mix(mix(r,r*.6,da),.05,pud);N=normalize(mix(N,vec3(0.,1.,0.),pud*.94));COAT=max(COAT,da*.10*(1.-pud));
     if(uWet.w>.5&&up>.5){vec2 rg=vec2(0.);for(int j=0;j<3;j++){vec2 q2=vP.xz*(2.4+float(j)*.7)+float(j)*7.3,id=floor(q2);float ph=fract(uT*(.9+.2*float(j))+h2(id+float(j))),d2;vec2 dl=fract(q2)-.5-(vec2(h2(id+3.),h2(id+5.))-.5)*.4;d2=length(dl);rg+=dl/max(d2,.02)*sin((d2-ph*.42)*70.)*smoothstep(.10,.0,abs(d2-ph*.42))*(1.-ph);}N=normalize(N+vec3(rg.x,0.,rg.y)*.16*(.25+.75*pud));}}
   vec3 dnx=dFdx(N),dny=dFdy(N);r=clamp(r,.05,1.);r=sqrt(sqrt(min(1.,r*r*r*r+min(.16,.35*(dot(dnx,dnx)+dot(dny,dny))))));
   vec3 am=mix(uAB,uAT,N.y*.5+.5),R=reflect(-V,N),env=mix(uAB,uAT,R.y*.5+.5)*1.4;
@@ -221,6 +226,7 @@ void main(){
   col+=c*em*uGrow+EX;
   float fg=1.-exp(-dist*uFog.w);if(p==14)fg=1.-exp(-dist*uFog.w*1.3);
   if(p==22){float fr=.05+.75*F;float dr=smoothstep(.70,.9,m.r)+.3*smoothstep(.6,.8,n.r);o=vec4(mix((env*1.1+AS*2.)*fr+(c*.2*AD)*(fr+dr*.35),uFog.rgb,fg*.4),clamp(al*(.30+fr)+dr*.10,0.,1.));return;}
+  if(p==13){vec3 sp=AS*(f0+(1.-f0)*F*.6)+env*ks*1.15;float A_=clamp(al+.50*F+dot(sp,vec3(.4)),.03,1.);o=vec4(mix(min((kd*AD*al+sp)/A_,vec3(60.)),uFog.rgb,fg),A_);return;}
   if(p==23){float e=clamp(1.-dot(vB.xy,vB.xy),0.,1.);al*=smoothstep(.0,.45,e*(.55+.9*m.r)-.12);}
   col=mix(col,uFog.rgb,fg); o=vec4(min(col,vec3(60.)),al);
 }`;
@@ -422,7 +428,7 @@ const R3 = {
   /* sh: only the shape is wanted, for a shadow */
   drawItem(U, it, sh) {
     const gl = this.gl, M = it.mesh; if (!M || !M.vao) return; gl.uniformMatrix4fv(U.uMdl, false, it.m || this.ID); gl.uniform1i(U.uSkin, it.bones ? M.pk ? 2 : 1 : 0); if (it.bones) gl.uniformMatrix4fv(U.uB, false, it.bones);
-    if (U.uTint) { const t = it.tint; gl.uniform4f(U.uTint, t ? t[0] : 0, t ? t[1] : 0, t ? t[2] : 0, it.char ? 1 + (t ? t[3] : 0) : it.still ? 1 : 0); gl.uniform1f(U.uKp, it.char || it.keep ? 1 + (it.fade || 0) : 0); gl.uniform1f(U.uGrow, it.grow === undefined ? 1 : it.grow); gl.uniform1f(U.uDead, +it.dead || 0); const y = it.dye; gl.uniform3f(U.uDy, y ? y[0] : 0, y ? y[1] : 1, y ? y[2] : 1); }
+    if (U.uTint) { const t = it.tint; gl.uniform4f(U.uTint, t ? t[0] : 0, t ? t[1] : 0, t ? t[2] : 0, it.char ? 1 + (t ? t[3] : 0) : it.still ? 1 : 0); gl.uniform1f(U.uKp, it.char || it.keep ? 1 + (it.fade || 0) : 0); gl.uniform1f(U.uGrow, it.grow === undefined ? 1 : it.grow); gl.uniform1f(U.uDead, +it.dead || 0); const y = it.dye; gl.uniform3f(U.uDy, y ? y[0] : 0, y ? y[1] : 1, y ? y[2] : 1); gl.uniform1f(U.uRi, it.rime || 0); }
     gl.bindVertexArray(M.vao); if (!M.parts) { gl.drawElements(gl.TRIANGLES, M.n, gl.UNSIGNED_INT, 0); this.stats.tris += M.n / 3; return; }
     /* people come in pieces, each with its own pictures */
     for (const p of M.parts) {

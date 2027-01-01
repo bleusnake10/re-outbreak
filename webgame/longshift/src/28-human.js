@@ -44,7 +44,20 @@ const DRESS = {
   loper: { skin: 0xe6e0c8, hair: 0x2a241c, top: [0x6a6354, .95], legs: [0x3a3a3c, .95], s: 1.02 },
   usherB: { skin: 0x9da099, iris: 0xb9bcb4, top: [0x2e0c0b, .84], legs: [0x17130f, .92], shoe: [0x0e0c0b, .40], s: 1.32, w: .050 },
   chand: { skin: 0xa09c8b, iris: 0xb4b2a0, top: [0x181d16, .44], legs: [0x17150f, .92], shoe: [0x15110d, .5], s: 1.40, w: .060 },
-  wick: { skin: 0x5a4a40, hair: 0x100c0a, top: [0x2a2622, .96], legs: [0x1c1a18, .96], shoe: [0x100e0c, .8], s: .99 }
+  wick: { skin: 0x5a4a40, hair: 0x100c0a, top: [0x2a2622, .96], legs: [0x1c1a18, .96], shoe: [0x100e0c, .8], s: .99 },
+  kept: { skin: 0xc4ced2, hair: 0x86806c, iris: 0xa9bac2, top: [0x8e9aa0, .96], legs: [0x86929a, .96], s: 1.0 },
+  keptB: { skin: 0xbecacf, hair: 0x2c2620, iris: 0x8fa0a8, top: [0x949c9c, .96], legs: [0x8c9496, .96], s: .97 },
+  keptC: { skin: 0xc8cdcb, hair: 0x6e4226, iris: 0xa0b4a8, top: [0x8a9698, .96], legs: [0x828e92, .96], s: 1.03 },
+  marsh: { skin: 0xf2e4dc, hair: 0xb4b2ac, iris: 0x6f8894, top: [0x5b5546, .95], legs: [0x3c3a38, .94], sock: [0x6a5848, .85], shoe: [0x2c2018, .45], s: .935 },
+  leung: { hair: 0x14110e, iris: 0x2a1c12, top: [0x4c513c, .92], legs: [0x474c38, .92], shirt: [0x3e4332, .94], shoe: [0x15130f, .4], stub: .3, s: .99 },
+  soldierB: { hair: 0x181410, top: [0x50523e, .92], legs: [0x474a38, .92], shirt: [0x3e4332, .94], shoe: [0x15130f, .4], stub: .5, s: 1.04 }
+};
+/* somebody else, out of the same clothes: whose body it is, and where the face has been pushed about. Each push is [x, y, z from the point between the eyes, how far it reaches, dx, dy, dz], in metres and the same on both sides */
+const ALIAS = {
+  keptB: { of: 'kept', p: [[.052, -.080, -.030, .040, .0075, 0, 0], [0, -.112, .000, .030, 0, .0060, .003], [0, -.036, .020, .018, 0, .003, -.002], [.012, -.040, .010, .012, .0034, 0, 0], [.045, -.036, -.005, .030, .0055, 0, .001], [.030, .016, .004, .024, 0, -.0036, .0032]] },
+  keptC: { of: 'kept', p: [[0, -.118, .000, .034, 0, -.0095, .0065], [0, -.034, .022, .020, 0, -.0045, .0070], [.050, -.070, -.030, .040, -.0045, 0, 0], [.074, -.012, -.085, .035, .0060, 0, 0], [.018, -.070, .010, .016, .0030, 0, 0], [0, .060, -.010, .060, 0, .0060, 0]] },
+  leung: { of: 'soldier', p: [[.050, -.085, -.030, .040, -.0060, 0, 0], [0, -.114, .000, .030, 0, -.003, .003], [0, -.036, .020, .020, 0, .001, .0025], [.040, .018, .004, .026, 0, .0016, 0]] },
+  soldierB: { of: 'soldier', p: [[.050, -.085, -.030, .045, .0080, 0, 0]] }
 };
 
 /* nobody in a crowd wears quite what the next one does: turn of hue, brightness, hair. A uniform only fades */
@@ -54,7 +67,7 @@ const bodyScale = (k, d = 1) => { const c = People.on(k) && DRESS[People.id(k)];
 const People = {
   data: {}, topo: {}, tex: {}, wait: {}, HAS: null,
   id: k => k.replace(/^[xwz]_/, ''),
-  on(k) { if (!this.HAS) { this.HAS = {}; if (typeof document !== 'undefined' && document.querySelectorAll) for (const e of document.querySelectorAll('[id^="A_p_"]')) this.HAS[e.id.slice(4)] = 1; } return !!this.HAS[this.id(k)]; },
+  on(k) { if (!this.HAS) { this.HAS = {}; if (typeof document !== 'undefined' && document.querySelectorAll) for (const e of document.querySelectorAll('[id^="A_p_"]')) this.HAS[e.id.slice(4)] = 1; for (const k in ALIAS) if (this.HAS[ALIAS[k].of]) this.HAS[k] = 1; } return !!this.HAS[this.id(k)]; },
   /* fetch everything these people need; draws nothing for them until it is here */
   need(ids) {
     if (!R3.gl) return Promise.resolve(); ids = [...new Set(ids.filter(k => this.on(k)).map(k => this.id(k)))]; for (const k in Mesh) if (/^(pb|ph|pg)_/.test(k) && !ids.includes(this.id(k.slice(3).split('|')[0]))) { R3.freeMesh(Mesh[k]); delete Mesh[k]; }
@@ -64,6 +77,10 @@ const People = {
   pics: D => ['eye', 'brow', ...D.parts.flatMap(p => [p.x, p.n])].filter(Boolean),
   load(id) { return (this.wait[id] || (this.wait[id] = this.load_(id))).then(D => Promise.all(this.pics(D).map(n => this.image(n)))); },
   async load_(id) {
+    const A = ALIAS[id]; if (A) {
+      await this.load(A.of); const B = this.data[A.of], [, ey, ez] = B.eye, D = this.data[id] = { ...B, parts: B.parts.map(q => ({ ...q })) }; for (const q of D.parts) if (q.k !== 'arm') { let any = 0; const P = q.P.slice(); for (let i = 0; i < P.length; i += 3) { const x = P[i], y = P[i + 1] - ey, z = P[i + 2] - ez; if (y < -.22) continue; for (const [a, b, c, r, dx, dy, dz] of A.p) { const e = (Math.abs(x) - a) ** 2 + (y - b) ** 2 + (z - c) ** 2; if (e > r * r * 5) continue; const w = Math.exp(-e / (r * r)); P[i] += Math.sign(x) * dx * w * Math.min(1, Math.abs(x) / .006); P[i + 1] += dy * w; P[i + 2] += dz * w; any = 1; } } if (any) { q.P = P; q.N = this.normals(P, q.T); } }
+      return D;
+    }
     const r = unpk(await gunz(asset('p_' + id))), D = r.h; await Promise.all(D.parts.map(async p => { if (!this.topo[p.t]) this.topo[p.t] = (async () => { const t = unpk(await gunz(asset(p.t))), { n, m, t: k } = t.h, T = { n, m, vi: t.d16(m, 1), uv: t.d16(m, 2), tri: t.d16(k * 3, 1), bk: t.d8(n, 4), bw: t.d8(n, 4), pan: t.d8(m, 1) }; if (t.h.fing) { T.fk = t.d8(n, 4); T.fw = t.d8(n, 4); } if (t.h.v) T.v = t.d8(n, 1); return T; })(); p.T = await this.topo[p.t]; }));
     for (const p of D.parts) { const q = r.d16(p.T.n, 3, Int16Array); p.P = new Float32Array(q.length); for (let i = 0; i < q.length; i++) p.P[i] = q[i] / 24000 + (i % 3 === 1 ? .9 : 0); p.ao = r.d8(p.T.n, 1); p.N = this.normals(p.P, p.T); }
     this.data[id] = D; return D;

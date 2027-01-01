@@ -9,9 +9,9 @@ const Stage = {
   },
   /* GPU upload is separate so rules can run without a canvas */
   mesh(id) { const s = this.get(id); if (!s.up && R3.gl) { s.up = 1; s.item = { mesh: R3.mesh(s.kit.o) }; s.walls = {}; for (const k in s.kit.w) if (s.kit.w[k].n) s.walls[k] = { mesh: R3.mesh(s.kit.w[k]) }; s.back = s.kit.f.n ? { mesh: R3.mesh(s.kit.f), noShadow: 1 } : null; s.glass = s.kit.t.n ? { mesh: R3.mesh(s.kit.t) } : null; s.cones = s.kit.c.n ? { mesh: R3.mesh(s.kit.c), add: 1 } : null; s.kit.o = s.kit.t = s.kit.c = s.kit.f = s.kit.w = null; } return s; },
-  leaf(L) { const k = L.style + (L.w || 1.1); if (!(k in this.leaves)) { const b = buildLeaf(L.style, (L.w || 1.1) - .06, doorH(L)); this.leaves[k] = b && R3.gl ? R3.mesh(b) : null; } return this.leaves[k]; },
+  leaf(L) { const k = L.style + (L.w || 1.1) + (L.skin || ''); if (!(k in this.leaves)) { const b = buildLeaf(L.style, (L.w || 1.1) - .06, doorH(L), undefined, L.skin); this.leaves[k] = b && R3.gl ? R3.mesh(b) : null; } return this.leaves[k]; },
   /* a pair of doors: each half hangs from its own side */
-  half(L) { const k = L.style + (L.w || 1.1) + 'h'; if (!(k in this.leaves)) this.leaves[k] = [0, 1].map(i => R3.gl ? R3.mesh(buildLeaf(L.style, (L.w || 1.1) - .06, doorH(L), i)) : null); return this.leaves[k]; },
+  half(L) { const k = L.style + (L.w || 1.1) + (L.skin || '') + 'h'; if (!(k in this.leaves)) this.leaves[k] = [0, 1].map(i => R3.gl ? R3.mesh(buildLeaf(L.style, (L.w || 1.1) - .06, doorH(L), i, L.skin)) : null); return this.leaves[k]; },
   ht(s, x, z) { return s.R.ht ? s.R.ht(x, z) : 0; },
   /* throw away the meshes of a finished scenario */
   drop(keep) { for (const k in this.cache) if (ROOMS[k].scn !== keep) { const s = this.cache[k]; if (s.up) for (const q of [s.item, s.glass, s.cones, s.back, ...Object.values(s.walls)]) if (q) R3.freeMesh(q.mesh); delete this.cache[k]; } },

@@ -45,7 +45,7 @@ class RoomKit {
   /* ways through where no wall was built: a hatch in a roof, a gate in a parapet, a door in the side of a hut */
   frames() { const [W, D] = this.R.size; for (const side of ['N', 'S', 'W', 'E']) if (!this.fr[side]) { const o = this.o; this.o = this.w[side]; for (const d of this.doorsOn(side)) this.frame(side, d, (s, y) => side === 'N' ? [s, y, -D / 2] : side === 'S' ? [s, y, D / 2] : side === 'W' ? [-W / 2, y, s] : [W / 2, y, s], { N: [0, 0, 1], S: [0, 0, -1], W: [1, 0, 0], E: [-1, 0, 0] }[side], side === 'N' || side === 'S' ? [1, 0, 0] : [0, 0, 1]); this.o = o; } }
   frame(side, d, P2, n, ax) {
-    const st = d.L.style, K_ = d.k, m = st === 'wood' || st === 'double' ? mats.wood : mats.dark, q = P2(d.at, 0), t = .11, dep = .24, off = -dep / 2 + .05, y0 = this.R.ht ? this.R.ht(q[0] + n[0] * .4, q[2] + n[2] * .4) : 0;
+    const st = d.L.style, K_ = d.k, m = d.L.fr || (st === 'wood' || st === 'double' ? mats.wood : mats.dark), q = P2(d.at, 0), t = .11, dep = .24, off = -dep / 2 + .05, y0 = this.R.ht ? this.R.ht(q[0] + n[0] * .4, q[2] + n[2] * .4) : 0;
     const put = (s, y, w, h, o = off, dp = dep, mm = m) => this.o.box(q[0] + ax[0] * s + n[0] * o, y0 + y, q[2] + ax[2] * s + n[2] * o, ax[0] ? w : dp, h, ax[0] ? dp : w, mm, .010);
     /* a point at side s, height y, and o out from the wall; and a flat piece from three of them that looks back at nr */
     const pt = (s, y, o) => [q[0] + ax[0] * s + n[0] * o, y0 + y, q[2] + ax[2] * s + n[2] * o], flat = (A, B, C, nr, mm) => this.o.rect(A, B.map((v, i) => v - A[i]), C.map((v, i) => v - A[i]), nr, mm);
@@ -153,10 +153,13 @@ Object.assign(RoomKit.prototype, {
 });
 let _atw = 1;
 
-function buildLeaf(style, w, h, half) {
+/* doors that are not one of the ordinary ones: (b, w, h, halves) => draws into b */
+const SKIN = {};
+function buildLeaf(style, w, h, half, skin) {
   const two = half === undefined ? [0, 1] : [half];
   const b = new MB(), hw = w / 2, wd = S(0x4a2d1a, P.wood, .45), wl = S(0x5a3822, P.wood, .42);
-  if (style === 'wood') { b.box(hw, 0, 0, w, h, .045, wd, .008); for (const s of [-1, 1]) for (const [y, q] of [[.16, .72], [1.02, .92]]) { b.box(hw - w * .22, y, s * .022, w * .34, q, .018, wl, .012); b.box(hw + w * .22, y, s * .022, w * .34, q, .018, wl, .012); } for (const s of [-1, 1]) { b.box(w - .09, .92, s * .026, .05, .20, .008, mats.brass, .003); b.ball(w - .09, 1.02, s * .065, .030, mats.brass, 10, 8); } }
+  if (skin) SKIN[skin](b, w, h, two);
+  else if (style === 'wood') { b.box(hw, 0, 0, w, h, .045, wd, .008); for (const s of [-1, 1]) for (const [y, q] of [[.16, .72], [1.02, .92]]) { b.box(hw - w * .22, y, s * .022, w * .34, q, .018, wl, .012); b.box(hw + w * .22, y, s * .022, w * .34, q, .018, wl, .012); } for (const s of [-1, 1]) { b.box(w - .09, .92, s * .026, .05, .20, .008, mats.brass, .003); b.ball(w - .09, 1.02, s * .065, .030, mats.brass, 10, 8); } }
   else if (style === 'steel') { b.box(hw, 0, 0, w, h, .055, S(0x4d554a, P.metal, .5, { m: .3 }), .008); for (const s of [-1, 1]) { b.box(hw, .06, s * .03, w - .06, .24, .008, mats.steel, .003); b.box(hw, .95, s * .03, w - .14, .035, .012, mats.steel, .004); b.rod([w - .24, 1.02, s * .055], [w - .06, 1.02, s * .055], .012, .012, mats.chrome, 7); b.box(hw - .1, 1.45, s * .029, .26, .34, .010, S(0x2a2f2a, P.smooth, .12), .004); } for (let i = 0; i < 6; i++) b.ball(.06, .3 + i * .32, .03, .012, mats.steel, 6, 4); }
   else if (style === 'double') { for (const k of two) { const x = k * hw + hw / 2; b.box(x, 0, 0, hw - .01, h, .05, S(0x3a1512, P.cloth, .8), .012); for (const s of [-1, 1]) { for (const X of [-1, 1]) b.box(x + X * (hw / 2 - .03), .02, s * .026, .035, h - .04, .012, mats.brass, .003); for (let r = 0; r < 6; r++) for (let c = 0; c < 3; c++) b.ball(x + (c - 1) * hw * .28, .3 + r * .34 + (c % 2) * .17, s * .027, .012, mats.brass, 6, 4); b.at(x, 1.62, s * .026, s > 0 ? 0 : PI, m => { m.loft([{ p: [0, 0, 0], r: [.15, .15], u: [1, 0, 0], v: [0, 1, 0], st: mats.brass }, { p: [0, 0, .014], r: [.14, .14], u: [1, 0, 0], v: [0, 1, 0], st: mats.brass }], 22, 2); m.loft([{ p: [0, 0, .012], r: [.115, .115], u: [1, 0, 0], v: [0, 1, 0], st: S(0x1b1a16, P.smooth, .1) }, { p: [0, 0, .017], r: [.115, .115], u: [1, 0, 0], v: [0, 1, 0], st: S(0x1b1a16, P.smooth, .1) }], 22, 2); }); b.box(k ? hw + .10 : hw - .10, .9, s * .032, .09, .34, .012, mats.brass, .004); } } }
   else if (style === 'glass') { for (const s of two) { const x = s * hw + hw / 2; for (const dx of [-1, 1]) b.box(x + dx * (hw / 2 - .05), 0, 0, .10, h, .06, mats.wood, .01); for (const y of [0, .86, h - .12]) b.box(x, y, 0, hw, .12, .06, mats.wood, .01); b.box(x, .12, 0, hw - .18, .74, .025, wl, .01); b.box(x, .98, 0, hw - .18, h - 1.1, .012, S(0x2a3440, P.smooth, .12, { e: .22 }), .002); b.rod([hw + (s ? .06 : -.06), 1.0, .07], [hw + (s ? .06 : -.06), 1.5, .07], .016, .016, mats.brass, 8); } }

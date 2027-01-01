@@ -98,7 +98,7 @@ const People = {
   },
   image(n) { return (this.tex[n] || (this.tex[n] = { p: this.image_(n) })).p; },
   async image_(n) {
-    await 0; const gl = R3.gl, E = this.tex[n], u = asset(n); if (!u) return; const B = new Blob([u], { type: 'image/webp' }), reel = n.startsWith('film'), lim = ([512, 1024, 2048, 4096][R3.level] || 2048) * (reel ? 2 : 1); let im; try { im = await createImageBitmap(B, { premultiplyAlpha: 'none', colorSpaceConversion: 'none' }); } catch (e) { im = new Image(); im.src = URL.createObjectURL(B); await im.decode(); }
+    await 0; const gl = R3.gl, E = this.tex[n], u = asset(n); if (!u) return; const B = new Blob([u], { type: 'image/webp' }), reel = n.startsWith('film'), lim = ([1024, 1536, 2048, 4096][R3.level] || 2048) * (reel ? 2 : 1); let im; try { im = await createImageBitmap(B, { premultiplyAlpha: 'none', colorSpaceConversion: 'none' }); } catch (e) { im = new Image(); im.src = URL.createObjectURL(B); await im.decode(); }
     if (im.width > lim) { const h = Math.round(im.height * lim / im.width); try { const b = await createImageBitmap(im, { resizeWidth: lim, resizeHeight: h, resizeQuality: 'high', premultiplyAlpha: 'none', colorSpaceConversion: 'none' }); im = b; } catch (e) { /* the full size does no harm */ } }
     const t = gl.createTexture(); gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, t); gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false); gl.texImage2D(gl.TEXTURE_2D, 0, reel ? gl.R8 : gl.RGBA, reel ? gl.RED : gl.RGBA, gl.UNSIGNED_BYTE, im); gl.generateMipmap(gl.TEXTURE_2D); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR); const a = gl.getExtension('EXT_texture_filter_anisotropic'); if (a) gl.texParameterf(gl.TEXTURE_2D, a.TEXTURE_MAX_ANISOTROPY_EXT, 8); if (im.close) im.close(); E.t = t;
   },
@@ -127,10 +127,10 @@ const People = {
       for (let i = 0; i < T.tri.length; i += 3) { const a = [T.tri[i], T.tri[i + 1], T.tri[i + 2]]; if (!a.some(j => sd(T.vi[j]) > 0)) continue; for (const j of a) { if (!mp.has(j)) { mp.set(j, vs.length); vs.push(j); } tri.push(mp.get(j)); } } if (!tri.length) continue;
       S.push({ p, vs, tri, m: vs.length, part: { a: p.x, b: p.n, k: 'layer', hc, two: 1, ns: U ? 1 : 0, g: U ? .010 : .017 }, fill: (v, o, i, q) => { const a = q * 3; for (let e = 0; e < 3; e++) { v[o + e] = P[a + e] + N[a + e] * Y.off; v[o + 3 + e] = N[a + e]; v[o + 6 + e] = c[e]; } v[o + 9] = this.bleed(W, P[a], P[a + 1], P[a + 2]); v[o + 10] = U ? 40 : 39; v[o + 11] = U ? .9 : Y.c[1]; v[o + 12] = sd(q); v[o + 13] = lerp(p.ao[q] / 255, 1, .4); }, uv: U && (q => { const a = q * 3, s = (P[a] - Y.x0) / Y.w; return [lerp(U[0], U[2], Y.bk ? .5 - s : .5 + s), lerp(U[1], U[3], .5 - (P[a + 1] - Y.y0) / H_)]; }) });
     }
-    if (dead) this.waxes(k, D, L.filter(p => p.k === 'skin' || p.k === 'cloth'), S, hc);
+    if (dead) { this.waxes(k, D, L.filter(p => p.k === 'skin' || p.k === 'cloth'), S, hc); NightPrint.mask(k,D,sk,S,hc); }
     let M = 0, K = 0; for (const s of S) { s.m0 = M; M += s.m; K += s.tri.length; } const v = new Float32Array(M * VS), ix = new Uint32Array(K), parts = [], far = []; let k0 = 0;
     for (const s of S) { const T = s.p.T; for (let j = 0; j < s.m; j++) { const i = s.vs ? s.vs[j] : j, q = T.vi[i], o = (s.m0 + j) * VS; s.fill(v, o, i, q); if (s.bone) s.bone(v, o); else this.bone(v, o, T.bk, T.bw, q); if (s.uv) { const w = s.uv(q); v[o + 17] = w[0]; v[o + 18] = w[1]; } else { v[o + 17] = T.uv[i * 2] / 65535; v[o + 18] = 1 - T.uv[i * 2 + 1] / 65535; } } if (s.part) parts.push(Object.assign(s.part, { o: k0, n: 0 })); const p = parts[parts.length - 1]; for (let i = 0; i < s.tri.length; i++) ix[k0++] = s.tri[i] + s.m0; p.n = k0 - p.o; }
-    return this.pack(v, ix, M, parts, far);
+    return NightPrint.refine(this.pack(v, ix, M, parts, far));
   },
   /* every piece also gets a coarse outline, for shadows and for people across the room: the same points, fewer of them */
   pack(v, ix, M, parts) {
@@ -140,7 +140,13 @@ const People = {
   /* tallow: it comes through at the neck and shoulders first, and it runs */
   growth(k) {
     const id = this.id(k), D = this.data[id], e = D.eye, rg = mulberry([...k].reduce((s, c) => s * 37 + c.charCodeAt(0) | 0, 5)), s = rg() < .5 ? 1 : -1, L = [];
-    if (id === 'wick') return L; L.push([s * .060, D.chin - .003, e[2] - .10, .055 + rg() * .02, .016 + rg() * .008, 2], [s * .13, 1.455, .0, .085 + rg() * .03, .022 + rg() * .010, 1.8]); if (rg() < .75) L.push([-s * .15, 1.40, .03, .07, .018, 2]); if (rg() < .6) L.push([s * .055, e[1] + .035, e[2] - .045, .036, .011, 2.6]); if (rg() < .6) L.push([(rg() - .5) * .16, 1.24 + rg() * .1, .13, .075, .018, 2.4]); if (id === 'loper') L.push([0, 1.40, -.12, .16, .040, 1.2], [s * .1, 1.2, -.12, .11, .03, 1.4]); if (id === 'loper') for (let i = 0; i < 6; i++) L.push([(i % 2 - .5) * .012, 1.42 - i * .066, -.14, .040, .034 - i * .003, .9]); return L;
+    if (id === 'wick') return L;
+    if(!['soldier','soldierB','kept'].includes(id)) {
+      L.push([s*.037,e[1]+.044,e[2]-.008,.046,.0086,2.15,[[s*e[0],e[1],e[2],.016,.011]]],
+        [s*.047,e[1]-.029,e[2]-.006,.029,.010,2.5],
+        [-s*.157,1.432,-.043,.086,.024,2.3]);
+    }
+    L.push([s * .060, D.chin - .003, e[2] - .10, .055 + rg() * .02, .016 + rg() * .008, 2], [s * .13, 1.455, .0, .085 + rg() * .03, .022 + rg() * .010, 1.8]); if (rg() < .75) L.push([-s * .15, 1.40, .03, .07, .018, 2]); if (rg() < .6) L.push([s * .055, e[1] + .035, e[2] - .045, .036, .011, 2.6]); if (rg() < .6) L.push([(rg() - .5) * .16, 1.24 + rg() * .1, .13, .075, .018, 2.4]); if (id === 'loper') L.push([0, 1.40, -.12, .16, .040, 1.2], [s * .1, 1.2, -.12, .11, .03, 1.4]); if (id === 'loper') for (let i = 0; i < 6; i++) L.push([(i % 2 - .5) * .012, 1.42 - i * .066, -.14, .040, .034 - i * .003, .9]); return L;
   },
   under(D, p) { const [, ey, ez] = D.eye, P = p.P.slice(); for (let a = 0; a < P.length; a += 3) { const w = .085 * smooth(ey + .030, ey + .065, P[a + 1]); P[a] -= P[a] * w; P[a + 1] -= (P[a + 1] - ey - .02) * w * 1.15; P[a + 2] -= (P[a + 2] - ez + .095) * w; } return Object.assign({}, p, { P }); },
   /* loose hair along the lower edge of whatever somebody has on their head, so that it never ends in a line. On the dead it hangs */
@@ -149,7 +155,7 @@ const People = {
     for (let q = 0; q < n; q++) if (rad(q) > .045) { const s = sec(q); lo[s] = Math.min(lo[s], P[q * 3 + 1]); } const Lo = lo.map((v, i) => Math.min(v, lo[(i + 1) % K], lo[(i + K - 1) % K])), out = new Float32Array(K); for (let q = 0; q < n; q++) { const s = sec(q); if (P[q * 3 + 1] < Lo[s] + .05) out[s] = Math.max(out[s], rad(q)); }
     const C_ = []; for (let i = 0; i < T.m; i++) { const q = T.vi[i], s = sec(q), h = P[q * 3 + 1] - Lo[s]; if (Lo[s] < 9 && h > .012 && h < .050 && rad(q) > out[s] * .90) C_.push(i); } if (C_.length < 12) return null;
     const sh = []; for (let q = 0; q < sk.P.length / 3; q++) { const a = q * 3; if (sk.P[a + 1] > D.chin - .03) sh.push(a); } const skin = (x, y, z) => { let d = 9, r = 0; for (const a of sh) { const e = (sk.P[a] - x) ** 2 + (sk.P[a + 1] - y) ** 2 + (sk.P[a + 2] - z) ** 2; if (e < d) { d = e; r = a; } } return r; };
-    const M = dead ? 190 : 120, G = 5, vs = [], tri = [], V_ = [], X = new Map();
+    const M = dead ? 152 : 208, G = 7, vs = [], tri = [], V_ = [], X = new Map();
     for (let i = 0; i < M; i++) {
       const v = C_[Math.floor(rg() * C_.length)], q = T.vi[v] * 3, fr = P[q + 2] > ez - .05; if (fr && !dead && rg() < .95) continue; const L = (dead ? lerp(.030, .070, rg()) * (rg() < .22 ? 1.9 : 1) : lerp(.018, .036, rg())) * (fr && !dead ? .8 : 1), w = lerp(.00055, .0017, rg() * rg()) * (dead ? 1.1 : fr ? .5 : .8); let a = [P[q], P[q + 1], P[q + 2]], nn = [N[q], N[q + 1] * .4, N[q + 2]]; { const l = Math.hypot(...nn) || 1; nn = nn.map(c => c / l); a = a.map((c, e) => c - nn[e] * .0022); }
       const sw = [(rg() - .5) * .9, (rg() - .5) * .9], cu = (rg() - .5) * (dead ? 26 : 34), b0 = V_.length; let d = [nn[0] * .42 + nn[2] * sw[0], -1, nn[2] * .42 - nn[0] * sw[0]];
@@ -163,7 +169,7 @@ const People = {
     for (let q = 0; q < n; q++) {
       const a = q * 3, x = Math.abs(P[a]), y = P[a + 1], z = P[a + 2], f = n3(P[a] * 30 + o_, y * 30, z * 30); if (y < c - .14) { rot[q] = clamp(.30 + (f - .5) * .9, 0, 1); continue; }
       const de = Math.hypot(x - ex, y - ey), lid = smooth(.0120, .0185, de), ck = B(x - ex - .013, y - m - .013, z - ez + .030, .017, .020, .034), tm = B(x - .066, y - ey - .020, z - ez + .060, .016, .019, .028), un = lid * B(x - ex, y - ey + .0195, z - ez, .016, .0085, .030);
-      let d = -.0075 * ck - .0050 * tm - .0040 * un - .0028 * lid * B(x - ex + .002, y - ey - .0125, z - ez, .016, .0055, .030) + .0030 * B(x - ex - .020, y - ey + .030, z - ez + .018, .012, .0075, .024) + .0016 * B(x - ex, y - ey - .0235, z - ez, .020, .0055, .030);
+      let d = -.0106 * ck - .0070 * tm - .0058 * un - .0028 * lid * B(x - ex + .002, y - ey - .0125, z - ez, .016, .0055, .030) + .0030 * B(x - ex - .020, y - ey + .030, z - ez + .018, .012, .0075, .024) + .0016 * B(x - ex, y - ey - .0235, z - ez, .020, .0055, .030);
       { const w = smooth(c - .135, c - .09, y) * smooth(c + .004, c - .016, y), an = Math.atan2(x, z - ez + .095), t = clamp((c - y) / .11, 0, 1), rd = Math.exp(-(((an - lerp(1.85, .34, t)) * .050 / .0080) ** 2)); d += w * (-.0034 + .0062 * rd); }
       const up = B(x, y - m - .0075, z - ez - .030, .024, .0065, .034) * .0020 * lp + B(P[a] * sd - .015, y - m - .0060, z - ez - .024, .012, .0090, .034) * .0048 * lp, dn = B(x, y - m + .0075, z - ez - .028, .022, .0060, .034) * .0016;
       for (let e = 0; e < 3; e++) Q[a + e] += N0[a + e] * d * go; Q[a + 1] += up - dn; Q[a + 2] -= (up + dn) * .45;
@@ -239,7 +245,7 @@ const People = {
   face(a, dt, time, dead) {
     const F = a.rig.face || (a.rig.face = { jaw: 0, lid: 0, x: 0, y: 0 }), R = Math.random; F.nb = (F.nb ?? R() * 3) - dt; F.ns = (F.ns ?? 0) - dt; const sick = clamp((a.fever || 0) / 100, 0, 1), st = a.st; let jaw = 0, lid = .03 + .16 * sick;
     if (F.nb < -.17) F.nb = 1.6 + R() * 3.6; if (F.ns < 0) { F.ns = .5 + R() * 2.4; F.gx = (R() - .5) * .42; F.gy = (R() - .5) * .16; }
-    if (dead) { jaw = .15 + .05 * Math.sin(time * 1.3 + (a.id || 0) * 1.7); lid = .10; F.gx *= .4; if (st === 'chase' || st === 'bang') jaw = .24 + .08 * Math.sin(time * 5 + (a.id || 0)); if (st === 'wind' || st === 'grab' || st === 'strike') jaw = .46; if (st === 'tear') jaw = a.t < 1.15 ? .10 : .62; if (st === 'dead') { jaw = .22; lid = .16; } if (st === 'seat') { jaw = .04; lid = .30; } if (a.ty === 'loper') { jaw = jaw * 1.45 + .06; lid = -.04; } }
+    if (dead) { jaw = .22 + .13 * Math.sin(time * 1.3 + (a.id || 0) * 1.7); lid = .10; F.gx *= .4; if (st === 'chase' || st === 'bang') jaw = .36 + .13 * Math.sin(time * 4.2 + (a.id || 0)); if (st === 'wind' || st === 'grab' || st === 'strike') jaw = .58; if (st === 'tear') jaw = a.t < 1.15 ? .10 : .62; if (st === 'dead') { jaw = .22; lid = .16; } if (st === 'seat') { jaw = .04; lid = .30; } if (a.ty === 'loper') { jaw = jaw * 1.45 + .06; lid = -.04; } }
     else { if (a.sayT > 0 || a.talkT > 0) { a.talkT -= dt; jaw = .03 + .17 * Math.abs(Math.sin(time * 11.3) * Math.sin(time * 4.1 + 1)); } if (st === 'hurt' || st === 'held') { jaw = .24; lid = .22; } if (st === 'down') { jaw = .07; lid = .22; } if (st === 'slumped') { jaw = Math.max(jaw, .03); lid = Math.max(lid, .30 + .14 * Math.sin(time * .5)); } if (F.nb < 0) lid = Math.max(lid, .62 * Math.sin(clamp(-F.nb / .17, 0, 1) * PI)); }
     F.jaw = damp(F.jaw, jaw, 18, dt); F.lid = F.nb < 0 && !dead ? lid : damp(F.lid, lid, 12, dt); F.x = damp(F.x, F.gx || 0, 26, dt); F.y = damp(F.y, F.gy || 0, 26, dt);
   },

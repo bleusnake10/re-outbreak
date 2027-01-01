@@ -3,7 +3,7 @@ const Stage = {
   cache: {}, leaves: {},
   get(id) {
     if (this.cache[id]) return this.cache[id];
-    const R = ROOMS[id], k = new RoomKit(id, R); R.build(k); k.dress(); k.frames();
+    const R = ROOMS[id], k = new RoomKit(id, R); R.build(k); k.dress(); k.frames(); NightPrint.decorate(k,id);
     const S_ = this.cache[id] = { id, R, kit: k, solids: k.solids, round: k.round, steam: k.steam, solid: { mesh: null, noShadow: false }, W: R.size[0], D: R.size[1] };
     this.nav(S_); return S_;
   },

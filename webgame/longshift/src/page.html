@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <meta name="color-scheme" content="dark">
-<title>The Long Shift</title>
+<title>The Long Shift · HD</title>
 <meta name="claude:search" content="The Long Shift, a playable third-person survival horror game in one page. Eight ordinary people on the late shift try to live through one night in 1999 while the dead get up coated in wax: a cinema, a public baths, a secret army laboratory and a dam. An over-the-shoulder camera, a rising fever, a small bag that never pauses, partners who help, improvised weapons and hands-on puzzles. Play it with keyboard, controller or touch, alone with computer partners. Dark, realistic 3D, in the manner of early 2000s co-operative survival horror.">
 <style>
 /*FONTS*/
@@ -12,6 +12,13 @@
 </style>
 </head>
 <body>
+<svg width="0" height="0" style="position:absolute" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+<defs><filter id="wear-print" color-interpolation-filters="sRGB" x="-5%" width="110%" y="-10%" height="120%">
+<feTurbulence type="fractalNoise" baseFrequency=".18 .27" numOctaves="3" seed="68" result="scratches"/>
+<feColorMatrix type="matrix" in="scratches" values="0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 7 1 0 0 -2.43" result="wear"/>
+<feComposite in="SourceGraphic" in2="wear" operator="in"/>
+</filter></defs></svg>
+<!--NEGATIVES-->
 <canvas id="cv"></canvas>
 <p id="fail" hidden>This game draws with WebGL2, and this browser or graphics driver has it switched off. Try a current version of Chrome, Edge, Firefox or Safari with hardware acceleration on.</p>
 <div class="bars" aria-hidden="true"><i></i><i></i></div>
@@ -56,17 +63,23 @@
 </div>
 <div id="touchT"><button class="tb" data-t="pause">Pause</button><button class="tb" data-t="bag">Bag</button><button class="tb" data-t="call">Call</button><button class="tb" data-t="heal">Heal</button><button class="tb" data-t="lamp">Lamp</button></div>
 
-<section class="screen black" id="s-boot"><p class="type">Putting the lights on</p></section>
+<section class="screen black" id="s-boot"><div class="tl">
+  <h1><span class="smallThe">THE </span><span class="longshift">LONG SHIFT</span></h1>
+  <p class="lead">Halloway <i></i> November 1999</p>
+  </div><div class="strike"><i></i>Starting projector</div></section>
 
 <section class="screen" id="s-title" hidden>
   <div class="shr corner"><claude-people></claude-people><claude-comment></claude-comment><claude-share></claude-share></div>
-  <div class="tl"><h1>The Long<br>Shift</h1><p class="lead">Halloway, November 1999. Eight people were still at work.</p></div>
+  <div class="tl">
+  <h1><span class="smallThe">THE </span><span class="longshift">LONG SHIFT</span></h1>
+  <p class="lead">Halloway <i></i> November 1999</p>
+  </div>
   <nav class="rows">
-    <button id="b-cont" class="pri" hidden><i>In</i>Go back to your last doorway</button>
-    <button id="b-new" class="pri"><i>In</i>Start a night</button>
-    <button id="b-join"><i>In</i>Join someone’s night</button>
+    <button id="b-cont" class="pri" hidden><i>In</i>Continue</button>
+    <button id="b-new" class="pri"><i>In</i>New game</button>
+    <button id="b-join"><i>In</i>Join a game</button>
     <button id="b-how"><i>–</i>How to play</button>
-    <button id="b-rec"><i>–</i>Record</button>
+    <button id="b-rec"><i>–</i>Records</button>
     <button id="b-set"><i>–</i>Settings</button>
   </nav>
 </section>
@@ -155,7 +168,7 @@
       <label><span>Music</span><input type="range" id="o-music" min="0" max="1" step=".05"></label>
       <label><span>Effects</span><input type="range" id="o-fx" min="0" max="1.4" step=".05"></label>
       <label><span>Brightness</span><input type="range" id="o-bright" min=".7" max="2" step=".05"></label>
-      <label><span>Picture</span><select id="o-quality"><option value="auto">Automatic</option><option value="low">Light</option><option value="medium">Medium</option><option value="high">High</option><option value="ultra">Ultra (strong graphics card)</option></select></label>
+      <label><span>Picture</span><select id="o-quality"><option value="auto">Adaptive HD</option><option value="low">Performance</option><option value="medium">Balanced · up to 1080p</option><option value="high">High · up to 1440p</option><option value="ultra">Ultra · up to 4K</option></select></label>
       <label><span>Look speed</span><input type="range" id="o-sens" min=".3" max="2.6" step=".05"></label>
       <label class="ck"><input type="checkbox" id="o-inv"><span>Look up by pulling back</span></label>
       <label class="ck"><input type="checkbox" id="o-left"><span>Camera over the left shoulder</span></label>

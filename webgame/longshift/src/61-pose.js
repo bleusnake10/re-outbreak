@@ -10,6 +10,7 @@ const kneel = r => r.root(0, -.42, 0, .1).r(J.tL, -1.55).r(J.sL, 1.45).r(J.tR, -
 function posePerson(a, dt, time) {
   const r = a.rig.clear(), w = Bag.def(a), gun = w && w.type === 'gun', run = smooth(1.7, 3, a.sp), amp = smooth(0, .9, a.sp), br = Math.sin(time * 1.7 + a.i * 2), weak = a.hp < a.mhp * .2 ? 1 : a.hp < a.mhp * .45 ? .5 : 0, sick = smooth(60, 95, a.fever); let k = 14;
   r.r(J.aL, 0, 0, .10).r(J.aR, 0, 0, -.10).r(J.chest, .012 * br).r(J.neck, .02);
+  const m=Stride.track(a,dt,time,false);
   const two = gun && w.heavy, big = w && (w.foam || w.steam), low = () => { if (big) { if (w.steam) r.r(J.chest, .03, -.40).r(J.neck, 0, .38).r(J.aR, -.12, .56, -.06).r(J.fR, -.34).r(J.aL, -.5, -.4).r(J.fL, -.5); else { armSwing(r, a.ph, amp * .4, run * .5); r.r(J.aR, -.02, 0, -.10).r(J.fR, -.16); } } else if (w && w.type === 'throw' && a.st !== 'out') { armSwing(r, a.ph, amp * .6, run); r.r(J.aR, -.10, .10).r(J.fR, -1.02); } else if (gun) { r.r(J.aR, -.55, .35).r(J.fR, -.75).r(J.aL, -.62, -.42).r(J.fL, -.85); } else if (w && w.type === 'melee' && w.reach > 1.85) { r.r(J.aR, -.12, 0, -.06).r(J.fR, -.62).r(J.hR, .35); } else { armSwing(r, a.ph, amp, run); if (w && w.type === 'melee') r.r(J.fR, -.35); } };
   const legs = () => { const c = a.aim ? 0 : a.crp || 0; walkPose(r, a.ph, amp * (1 - .16 * c), run); r.r(J.spine, .03 + .15 * run * amp); /* low, and looking up from under it */ if (c > .01) r.root(0, -.125 * c, -.015 * c, .05 * c).r(J.tL, -.58 * c, 0, .05 * c).r(J.tR, -.58 * c, 0, -.05 * c).r(J.sL, 1.02 * c).r(J.sR, 1.02 * c).r(J.ftL, -.42 * c).r(J.ftR, -.42 * c).r(J.spine, .22 * c).r(J.chest, .08 * c).r(J.neck, -.24 * c).r(J.aL, -.10 * c, 0, .10 * c).r(J.aR, -.10 * c, 0, -.10 * c).r(J.fL, -.42 * c).r(J.fR, -.42 * c); /* the feet one way and the gun another */ const q = a.str || 0; if (a.aim && Math.abs(q) > .01) r.r(J.hips, 0, q * .74).r(J.spine, 0, -q * .40).r(J.chest, 0, -q * .34); };
   switch (a.st) {
@@ -22,7 +23,7 @@ function posePerson(a, dt, time) {
       if (lad && (T.p || T.sw) && s < (d.k === 'up' ? .47 : .56)) { /* hand over hand */ const c = a.y * PI / .32, S1 = Math.sin(c), q = .5 + .5 * S1; a.clm = 1; k = 18; r.r(J.aL, -2.15 - .45 * S1, -.12).r(J.aR, -2.15 + .45 * S1, .12).r(J.fL, -.75 + .45 * S1).r(J.fR, -.75 - .45 * S1).r(J.hL, -.3).r(J.hR, -.3).r(J.tL, -.55 - .75 * (1 - q), 0, .06).r(J.tR, -.55 - .75 * q, 0, -.06).r(J.sL, .75 + .85 * (1 - q)).r(J.sR, .75 + .85 * q).r(J.spine, .10).r(J.neck, -.18, .1 * S1); break; }
       legs(); low(); /* the flat of a hand on it, and the arm left behind as you go by */
       if (d && T.p && !T.sw && !NOLEAF(T.L) && !Pass.lifts(T.L)) { const e = smooth(-.42, -.04, s) * smooth(1.0, .7, s); if (gun || w && w.reach > 1.85 || big) r.r(J.aL, -.62 * e, .15 * e).r(J.fL, .30 * e).r(J.hL, -.8 * e); else r.r(J.aR, -1.22 * e, -.12 * e).r(J.fR, -.25 * e).r(J.hR, -.8 * e); r.r(J.spine, .10 * e).r(J.chest, 0, (gun ? -.12 : .16) * e); } break; }
-    case 'swing': { const t = a.t / a.dur; k = 24; r.r(J.tL, -.32).r(J.tR, .28).r(J.sL, .2).r(J.sR, .15); if (a.side || (w && w.heavy)) { r.r(J.aR, kf(t, [[0, -.6], [.3, -2.75], [.5, -.75], [.75, -.5], [1, -.5]]), kf(t, [[0, 0], [.5, .25], [1, .1]])).r(J.fR, kf(t, [[0, -.6], [.3, -.95], [.5, -.12], [1, -.6]])).r(J.aL, kf(t, [[0, -.5], [.3, -2.5], [.5, -.8], [1, -.5]]), -.4).r(J.fL, -.7).r(J.chest, kf(t, [[0, 0], [.3, -.22], [.5, .42], [1, .1]]), kf(t, [[0, 0], [.3, -.3], [.5, .3], [1, 0]])); } else { r.r(J.aR, -1.25, kf(t, [[0, -.2], [.3, -1.35], [.52, 1.05], [1, .2]])).r(J.fR, kf(t, [[0, -.6], [.3, -.8], [.5, -.15], [1, -.6]])).r(J.hR, .2).r(J.aL, -.5, -.3, .3).r(J.fL, -.9).r(J.chest, .12, kf(t, [[0, 0], [.3, -.65], [.52, .6], [1, 0]])).r(J.hips, 0, kf(t, [[0, 0], [.3, -.2], [.52, .25], [1, 0]])); } break; }
+    case 'swing': break; // Stride.swing supplies the full body and the wrist path.
     case 'toss': { const t = a.t / a.dur; k = 26; r.r(J.aR, kf(t, [[0, -1.6], [.35, -2.9], [.55, -.9], [1, -.4]]), 0, -.2).r(J.fR, kf(t, [[0, -.9], [.35, -1.2], [.55, -.1], [1, -.4]])).r(J.aL, kf(t, [[0, -.5], [.35, -1.3], [1, -.2]]), -.1).r(J.chest, 0, kf(t, [[0, 0], [.35, -.6], [.6, .5], [1, 0]])).r(J.tL, -.35).r(J.tR, .3).r(J.spine, kf(t, [[0, 0], [.35, -.15], [.6, .3], [1, 0]])); break; }
     case 'shove': { const t = a.t / a.dur, e = kf(t, [[0, 0], [.18, -.4], [.36, 1], [.6, .9], [1, 0]]); k = 26; r.r(J.aL, -1.25 - .2 * e, -.15).r(J.aR, -1.25 - .2 * e, .15).r(J.fL, -1.2 * (1 - Math.max(0, e))).r(J.fR, -1.2 * (1 - Math.max(0, e))).r(J.hL, -.9).r(J.hR, -.9).r(J.spine, .28 * e).r(J.tL, -.55 * e).r(J.sL, .45 * Math.max(0, e)).r(J.tR, .35 * e).root(0, -.05); break; }
     case 'charge': k = 22; walkPose(r, a.ph * 1.3, 1, 1); r.r(J.spine, .55, -.5).r(J.aR, -.5, .6, -.2).r(J.fR, -1.6).r(J.aL, .4).r(J.fL, -1.1).r(J.neck, -.3, .3).root(0, -.12); break;
@@ -66,7 +67,11 @@ function posePerson(a, dt, time) {
   /* the head goes where the eye goes, and the shoulders some of the way with it */
   if (!a.look && !a.npc && ['free', 'cross', 'reload'].includes(a.st) && (a.lk || a.lp)) { const y = a.lk || 0, u = a.aim ? 0 : a.lp || 0; r.r(J.spine, 0, y * .07).r(J.chest, 0, y * .17).r(J.neck, -u * .36, y * .36).r(J.head, -u * .30, y * .30); }
   if (a.look && a.st === 'free' && !a.aim) { const y = clamp(angDiff(a.yaw, Math.atan2(a.look.x - a.x, a.look.z - a.z)), -1.1, 1.1); r.r(J.neck, 0, y * .4).r(J.head, 0, y * .35); }
-  a.rig.solve(k, dt, a.x, a.y, a.z, a.yaw); if (a.rig.s !== 1 && a.st === 'man' && a.pose !== 'talk') a.rig.level(a.x, a.y, a.z); if (a.st === 'man' && (HANDY[a.pose] || (Post.def(a.stn) || {}).tap)) handsOn(a, time); grips(a, dt); if (a.rig.HB || People.on(a.id)) People.face(a, dt, time, 0);
+  k=Stride.human(a,m,w,dt,time,k);
+  a.rig.solve(k, dt, a.x, a.y, a.z, a.yaw);
+  Stride.ground(a,m,dt);
+  Stride.weapon(a,m,w,dt,time);
+  Stride.follow(a,J.aR,dt); if (a.rig.s !== 1 && a.st === 'man' && a.pose !== 'talk') a.rig.level(a.x, a.y, a.z); if (a.st === 'man' && (HANDY[a.pose] || (Post.def(a.stn) || {}).tap)) handsOn(a, time); grips(a, dt); if (a.rig.HB || People.on(a.id)) People.face(a, dt, time, 0);
 }
 /* how fast a handle goes round: the arm and the handle both read this. And how a receiver sits against a face */
 const CRKV = 5.6, HANDY = { crank: 1, phone: 1 }, axes_ = (X, Y, p) => { const n = v => { const l = Math.hypot(...v); return v.map(q => q / l); }; X = n(X); const k = X[0] * Y[0] + X[1] * Y[1] + X[2] * Y[2]; Y = n(Y.map((v, i) => v - X[i] * k)); return new Float32Array([...X, 0, ...Y, 0, X[1] * Y[2] - X[2] * Y[1], X[2] * Y[0] - X[0] * Y[2], X[0] * Y[1] - X[1] * Y[0], 0, ...p, 1]); };
@@ -83,10 +88,12 @@ function handsOn(a, time) {
 const EMPTY = new Set(['down', 'gone', 'help', 'held', 'work', 'hold', 'hide', 'sit', 'slumped', 'out', 'man', 'lean']), PALM = new Set(['help', 'held', 'hold', 'shove', 'work', 'down', 'duck']), _open = { open: 1 };
 function grips(a, dt) {
   const it = Bag.cur(a), k = it && !a.npc && !a.lean && !EMPTY.has(a.st) && !(a.clm && a.st === 'cross') && IM[it.k] ? it.k : null, h = k ? HOLD[k] : null, L = h && h.L, D = k && ITEMS[k], W = a.rig.W[J.hR], weak = a.hp < a.mhp * .2 && !a.aim; let on = 0;
-  if (L && !weak && !(a.wave > 0) && (a.st === 'free' || a.st === 'swing')) on = L.gun || L.all ? !(a.bleed && !a.aim) : D.type === 'melee' ? a.st === 'swing' : a.aim; if (L) a.lh = L; const u = a.lw = damp(a.lw || 0, on ? 1 : 0, on ? 13 : 9, dt), q = a.lh;
+  if (L && !weak && !(a.wave > 0) && (a.st === 'free' || a.st === 'swing')) on = L.gun || L.all ? !(a.bleed && !a.aim) : D.type === 'melee' ? a.st === 'swing' : a.aim; if (L) a.lh = L; const u = a.lw = damp(a.lw || 0, on ? 1 : 0, on ? a.st==='swing'?23:18 : a.st==='reload'?32:18, dt), q = a.lh;
   if (q && u > .02) { let H; if (q.gun) { const e = h || HOLD.pistol; H = M4.mul(W, M4.trs(.0275 + e.w * 2 + .020, .010, -.020, 0, -.10, 0)); }
     else { const n = v => { const l = Math.hypot(...v) || 1; return v.map(x => x / l); }, dot = (x, y) => x[0] * y[0] + x[1] * y[1] + x[2] * y[2], cr = (x, y) => [x[1] * y[2] - x[2] * y[1], x[2] * y[0] - x[0] * y[2], x[0] * y[1] - x[1] * y[0]], b = n(M4.dir(W, ...q.ax)), Q = M4.pt(W, ...q.p), e = a.rig.W[6]; let y = n([e[12] - Q[0], e[13] - Q[1], e[14] - Q[2]]); if (q.up) { const X = n(M4.dir(W, 1, 0, 0)), U = n(M4.dir(W, ...q.up)); y = n([0, 1, 2].map(i => X[i] * .8 - U[i] * .5 - b[i] * .5)); } const t = dot(y, b), p = n(y.map((v, i) => v - b[i] * t)); y = n(p.map((v, i) => lerp(v, y[i], .35))); const zt = dot(b, y), z = n(b.map((v, i) => v - y[i] * zt)), x = cr(y, z), R = Math.max(.0190, q.w + .0090) + .0055, s = a.rig.s; H = new Float32Array([...x, 0, ...y, 0, ...z, 0, ...Q.map((v, i) => v + (x[i] * R + y[i] * .066) * s), 1]); }
     a.rig.reach(H, u); }
+  Stride.support(a,k,dt);
+  Stride.follow(a,J.aL,dt);
   a.inH = k; a.qR = h ? h.q : PALM.has(a.st) ? _open : null; a.qL = q && u > .5 ? q.q : PALM.has(a.st) ? _open : null; a.mz = k && MZ[k] ? M4.pt(W, ...MZ[k]) : null;
 }
 const _claw = { claw: 1 }, _lamp = { w: .019 }, _pole = { w: .0155 };
@@ -127,6 +134,7 @@ function poseTorn(f, r, time) {
 function poseFoe(f, dt, time) {
   if (f.ty === 'mother') return; if (f.ty === 'lurcher') return poseHound(f, dt, time);
   if (f.st === 'seat') f.sit = 1; else if (f.st !== 'rise') f.sit = 0;
+  const m=(f.ty==='walker'||f.ty==='wick')?Stride.track(f,dt,time,true):null;
   const r = f.rig.clear(), id = f.id, B = FOE[f.ty].boss, amp = smooth(0, .5, f.sp), s = Math.sin(time * 1.1 + id), lop = (id % 3 - 1) * .16; let k = 8;
   const lie = () => { const u = f.fall || 1; if (u === 2) return r.root(0, -.80, 0, 0, 0, 1.50).r(J.tL, -1.15, 0, .05).r(J.tR, -.72, 0, .10).r(J.sL, 1.35).r(J.sR, 1.05).r(J.spine, .28).r(J.chest, .22, .12).r(J.neck, .30, .1, -.12).r(J.aL, -.95, 0, -.10).r(J.aR, -.55, 0, -.20).r(J.fL, -1.25).r(J.fR, -.95).r(J.hL, .3).r(J.hR, .3); r.root(0, u > 0 ? -.83 : -.82, 0, u > 0 ? -PI / 2 : PI / 2).r(J.aL, u > 0 ? .1 : -.1, 0, .75).r(J.aR, -.1, 0, -.95).r(J.fL, -.35 * u).r(J.fR, -.6 * u).r(J.tL, -.12, 0, .16).r(J.tR, .05, 0, -.10).r(J.sR, .3).r(J.neck, 0, .5); };
   if (f.ty === 'loper' && f.st !== 'dead' && f.st !== 'down') { /* on all fours, folded wrong. What carries it stays where it was put down: hands and feet are set on the floor, and the body goes along over them */
@@ -166,5 +174,6 @@ function poseFoe(f, dt, time) {
   if (f.ty === 'walker' && f.lean > .02 && !f.crawl && ['chase', 'idle', 'wind', 'strike', 'cross'].includes(f.st)) { /* to attention, or what is left of it */ const q = f.lean, T = r.tgt; for (let i = 0; i < T.length; i++) T[i] *= 1 - q; r.r(J.spine, .03 * q).r(J.chest, -.02 * q).r(J.neck, .58 * q, 0, .05 * q * Math.sin(id)).r(J.head, .36 * q).r(J.aL, .03 * q, 0, .07 * q).r(J.aR, .03 * q, 0, -.07 * q).r(J.fL, -.10 * q).r(J.fR, -.10 * q); k = 7; }
   /* looking at you. It lets go of that when it has something better to do */
   if (f.hk > .01) { if (!['dead', 'down', 'seat', 'slump', 'idle', 'cross'].includes(f.st)) f.hk = Math.max(0, f.hk - dt * 1.6); const T = r.tgt, q = f.hk; for (const [j, a, b] of [[J.neck, .5, .55], [J.head, .5, .45]]) { T[j * 3] = lerp(T[j * 3], f.hv * a, q); T[j * 3 + 1] = lerp(T[j * 3 + 1], f.hu * b, q); T[j * 3 + 2] *= 1 - q; } }
-  if (B) stoop(f, dt); f.rig.solve(k, dt, f.x, f.y, f.z, f.yaw); if (f.ty === 'porter') Porter.hands(f); People.face(f, dt, time, 1);
+  if(m)k=Stride.infected(f,m,dt,time,k);
+  if (B) stoop(f, dt); f.rig.solve(k, dt, f.x, f.y, f.z, f.yaw); if(m)Stride.ground(f,m,dt); if (f.ty === 'porter') Porter.hands(f); People.face(f, dt, time, 1);
 }

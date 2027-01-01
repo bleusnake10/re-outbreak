@@ -4,7 +4,7 @@ SIGNS.push(({ label, txt, box, F, SER, frame, g }) => {
   /* a machine into step, in three pictures: the wheel, the needle, the switch */
   label('d_step', 420, 150, '#d6cda9', (w, h) => {
     frame(w, h, '#3a3020', 5, 3); g.lineCap = g.lineJoin = 'round'; for (const x of [140, 280]) L('#a8986c', 2, x, 16, x, h - 16); O(70, 80, 32, I, 0, 7); for (let i = 0; i < 5; i++) L(I, 5, 70, 80, 70 + Math.cos(i * TAU / 5) * 30, 80 + Math.sin(i * TAU / 5) * 30); g.strokeStyle = R; g.lineWidth = 5; g.beginPath(); g.arc(70, 80, 46, -2.3, -.9); g.stroke(); tip(70 + Math.cos(-.84) * 46, 80 + Math.sin(-.84) * 46, .75, R);
-    O(210, 82, 44, '#ece6d2', 1); O(210, 82, 44, I, 0, 4); g.strokeStyle = '#3f7a45'; g.lineWidth = 10; g.beginPath(); g.arc(210, 82, 36, -PI / 2 - .5, -PI / 2 + .5); g.stroke(); L(I, 7, 210, 92, 210, 50); O(210, 82, 6, I, 1); L(I, 6, 336, 122, 336, 104); L(I, 6, 336, 52, 336, 34); L(R, 8, 336, 104, 376, 66); O(376, 66, 8, R, 1); g.strokeStyle = R; g.lineWidth = 4; g.beginPath(); g.arc(336, 104, 54, -.62, -1.35); g.stroke(); g.beginPath(); g.arc(336, 104, 54, -1.30, -.66); g.stroke(); tip(350, 52, PI + .25, R, 11);
+    O(210, 82, 44, '#ece6d2', 1); O(210, 82, 44, I, 0, 4); g.strokeStyle = '#3f7a45'; g.lineWidth = 10; g.beginPath(); g.arc(210, 82, 36, -PI / 2 - .5, -PI / 2 + .5); g.stroke(); L(I, 7, 210, 92, 210, 50); O(210, 82, 6, I, 1); L(I, 6, 336, 122, 336, 104); L(I, 6, 336, 52, 336, 34); L(R, 8, 336, 104, 376, 66); O(376, 66, 8, R, 1); g.strokeStyle = R; g.lineWidth = 4; g.beginPath(); g.arc(336, 104, 54, -1.30, -.66); g.stroke(); tip(350, 52, PI + .25, R, 11);
   }, .6);
   /* the flood door, in two */
   label('d_hang', 300, 170, '#d6cda9', (w, h) => {

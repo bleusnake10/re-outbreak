@@ -143,7 +143,7 @@ SCN.lab = {
     const V = G.v, alt = a => a[Math.floor(rg() * a.length)], am = n => Math.max(1, Math.round(n * D.loot)), W = (ty, r, x, z, o) => newFoe(ty, r, x, z, o), m = mob(); for (let i = 0; i < 3; i++) rg();
     Object.assign(V, { exit: 'l_adit', temp: .18, rage: .74, nh: [-99, -99], tro: ['l_ward', -1.6, .2, 0, 0], kn: 9, boy: 0 });
     newNpc('marsh', 'l_office', -.15, -1.52, .0, 'sit'); newNpc('leung', 'l_kennel', 3.98, .25, -PI / 2, 'slumped', { rest: 'slumped' });
-    put('l_works', 4.35, -4.1, 'rounds', am(10), 1.06); put('l_works', -.95, 2.0, 'aspirin', 1, .75); put('l_works', -1.33, 4.36, 'planks', 2, .56); put('l_works', -3.1, 4.3, 'pipe', 26); put('l_works', 2.5, 3.3, 'bandage'); if (D.set < 2) put('l_works', 3.9, -4.05, 'tonic', 1, 1.06);
+    put('l_works', 4.35, -4.1, 'rounds', am(10), 1.06); put('l_works', -.95, 2.0, 'aspirin', 1, .75); put('l_works', -1.33, 4.36, 'planks', 2, .535); put('l_works', -3.1, 4.3, 'pipe', 26); put('l_works', 2.5, 3.3, 'bandage'); if (D.set < 2) put('l_works', 3.9, -4.05, 'tonic', 1, 1.06);
     put('l_four', 1.5, 3.4, 'cleaver', 18, .745); put('l_four', 2.0, 3.25, 'bandage', 1, .745); put('l_four', 4.9, 3.1, 'mop', 14); put('l_four', 2.2, -2.95, 'lime', 1, .58);
     put('l_gate', -2.9, .42, 'battery', 1, 1.06); put('l_gate', 3.3, -1.4, 'shells', am(4), .56); put('l_gate', -3.3, 2.6, 'bottle'); if (D.set < 3) put('l_gate', -2.3, .42, 'pistol', am(8), 1.06);
     put('l_spine', -2.5, 4.9, 'clean', 1, .48); put('l_spine', 2.35, -9.5, 'shells', am(4), .48); put('l_spine', -2.3, -5.1, 'bottle'); put('l_spine', 2.3, 5.8, 'rounds', am(8)); put('l_spine', -2.2, 8.0, 'aspirin');

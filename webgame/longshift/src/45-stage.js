@@ -81,6 +81,8 @@ for (const L of LINKS) for (const [e, f] of [['a', 'b'], ['b', 'a']]) { const p 
 const doorOf = (room, L) => DOORS[room].find(d => d.L === L);
 const routeTo = (from, to, open) => { if (from === to) return null; const prev = { [from]: 1 }, q = [from]; while (q.length) { const c = q.shift(); for (const d of DOORS[c]) { if (prev[d.to] || !open(d.L)) continue; prev[d.to] = [c, d]; if (d.to === to) { let k = to; while (prev[k][0] !== from) k = prev[k][0]; return prev[k][1]; } q.push(d.to); } } return null; };
 
+/* how a place has been kept: paint gone, damp, soot and hands, and how far frozen. A room may say otherwise */
+const WEAR_ = { reel: [.45, .35, .5, 0], water: [.5, .7, .4, 0], dam: [.5, .55, .45, 0], lab: [.32, .3, .35, 0] };
 /* compose the renderer's scene for a room. Whoever asks says where from */
 function roomScene(id, time, flags) {
   const s = Stage.mesh(id), R = s.R, on = l => !(l.on && !flags[l.on]) && !(l.off && flags[l.off]);
@@ -88,6 +90,6 @@ function roomScene(id, time, flags) {
   const lights = R.lights.filter(on).map((l, i) => { let k = 1; if (l.film) k = film; else if (l.fl) { const n = Math.sin(time * 23 + i * 7) * Math.sin(time * 7.3 + i) * Math.sin(time * 1.7 + i * 3); k = n > .28 * (1.6 - l.fl) ? .25 : 1; } if (l.pulse) k *= .62 + .38 * Math.sin(time * 3.2 * l.pulse + i * 2) * Math.sin(time * 1.3 * l.pulse + i); return { x: l.x, y: l.y, z: l.z, r: l.r, h: l.h, c: l.c.map(v => v * k) }; });
   const still = R.lights.filter(on).map(l => ({ x: l.x, y: l.y, z: l.z, r: l.r, c: l.film ? l.c.map(v => v * .7) : l.c })), F = R.ht ? R.ht(0, 0) : 0;
   const K = R.key, kd = [K.t[0] - K.p[0], K.t[1] - K.p[1], K.t[2] - K.p[2]], kl = Math.hypot(...kd), lit = R.ambOn && flags[R.dark], amb = lit ? R.ambOn : R.amb, kk = R.key.on === 'film' ? .82 * Film.shut(time) : 1;
-  const sc = { eye: [0, 1.6, R.size[1] / 2], target: [0, 1, 0], roll: 0, fov: .85, time, lights, spots: [{ on: on(K), p: K.p, d: kd.map(v => v / kl), c: K.c.map(v => v * kk), in: K.in, out: K.out, range: K.range }, null, null], ambT: amb[0].slice(), ambB: amb[1].slice(), fog: R.fog.slice(), wet: R.wet || 0, refl: R.refl, reflY: R.reflY || 0, caustic: 0, out: R.out ? 1 : 0, walls: s.walls, items: [s.item, ...Object.values(s.walls), ...(s.back ? [s.back] : [])], trans: [], grade: R.grade, still, rain: R.out ? 1 : 0, probe: R.probe || [0, F + Math.min(R.h * .5, 1.7), 0], box: [R.size[0] / 2, R.h / 2, R.size[1] / 2], pk: id + lights.length + on(K) + lit };
+  const sc = { eye: [0, 1.6, R.size[1] / 2], target: [0, 1, 0], roll: 0, fov: .85, time, lights, spots: [{ on: on(K), p: K.p, d: kd.map(v => v / kl), c: K.c.map(v => v * kk), in: K.in, out: K.out, range: K.range }, null, null], ambT: amb[0].slice(), ambB: amb[1].slice(), fog: R.fog.slice(), wet: R.wet || 0, refl: R.refl, reflY: R.reflY || 0, caustic: 0, out: R.out ? 1 : 0, walls: s.walls, items: [s.item, ...Object.values(s.walls), ...(s.back ? [s.back] : [])], trans: [], grade: R.grade, wear: R.wear || WEAR_[R.scn], still, rain: R.out ? 1 : 0, probe: R.probe || [0, F + Math.min(R.h * .5, 1.7), 0], box: [R.size[0] / 2, R.h / 2, R.size[1] / 2], pk: id + lights.length + on(K) + lit };
   if (R.air) sc.air = R.air; if (s.cones) sc.trans.push(s.cones); if (s.glass) sc.trans.push(s.glass); return sc;
 }

@@ -4,6 +4,8 @@
 const P = { plain: 0, tile: 1, plank: 2, concrete: 3, metal: 4, cloth: 5, crust: 6, skin: 7, wood: 8, smooth: 9, water: 10, terrazzo: 11, slab: 12, sea: 14, deck: 15, wall: 16, falls: 17, sky: 18, spill: 19, atlas: 20, cone: 21, glass: 22, soft: 23, skin2: 24, wax: 25, brick: 26, carpet: 27, film: 28, hair: 29, tool: 30 };
 const S = (c, p = 0, r = .7, o) => Object.assign({ c, p, r, e: 0, m: 0, a: 1 }, o);
 const VS = 19;
+/* stuff that wears at its edges: the faces of a box made of it carry their own size */
+const EDGED = { 2: 1, 3: 1, 4: 1, 8: 1, 9: 1, 15: 1, 16: 1 };
 class MB {
   constructor() { this.v = []; this.i = []; this.n = 0; this.m = null; this.stack = []; this.b = [0, 0, 1]; this.k = 1; }
   push(m) { this.stack.push(this.m); this.m = this.m ? M4.mul(this.m, m) : m; return this; }
@@ -34,13 +36,13 @@ class MB {
   /* bevelled box centred on x,z, standing on y */
   box(x, y, z, w, h, d, st, bev = .012) {
     const cx = x, cy = y + h / 2, cz = z, hw = w / 2, hh = h / 2, hd = d / 2; bev = Math.min(bev, hw * .9, hh * .9, hd * .9);
-    const id = {};
+    const id = {}, on = EDGED[st.p], K = v => on ? 4 * clamp(Math.round(v * 200), 1, 1600) + 1 : 0, kw = K(w), kh = K(h), kd = K(d), T = s => on && s > 0 ? 1 : 0;
     for (const sx of [-1, 1]) for (const sy of [-1, 1]) for (const sz of [-1, 1]) {
       const k = sx + ',' + sy + ',' + sz;
       id[k] = [
-        this.vert([cx + sx * hw, cy + sy * (hh - bev), cz + sz * (hd - bev)], [sx, 0, 0], st),
-        this.vert([cx + sx * (hw - bev), cy + sy * hh, cz + sz * (hd - bev)], [0, sy, 0], st),
-        this.vert([cx + sx * (hw - bev), cy + sy * (hh - bev), cz + sz * hd], [0, 0, sz], st)];
+        this.vert([cx + sx * hw, cy + sy * (hh - bev), cz + sz * (hd - bev)], [sx, 0, 0], st, kd + T(sz), kh + T(sy)),
+        this.vert([cx + sx * (hw - bev), cy + sy * hh, cz + sz * (hd - bev)], [0, sy, 0], st, kw + T(sx), kd + T(sz)),
+        this.vert([cx + sx * (hw - bev), cy + sy * (hh - bev), cz + sz * hd], [0, 0, sz], st, kw + T(sx), kh + T(sy))];
     }
     const g = (a, b, c) => id[a + ',' + b + ',' + c];
     for (const s of [-1, 1]) {

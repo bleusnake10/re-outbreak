@@ -78,10 +78,9 @@ Object.assign(DONE, {
   burst(p, id) { const A = Post.all(); for (const k in A) if (A[k].bar === id) { const w = Post.wedged(k); if (w) { if (w.k !== 'doorbar') drop(A[k].room, A[k].x, A[k].z, w.k, w.n); delete G.v.wedge[k]; sfx('clank', p, 1.4); } } },
   unlock(p, id, key, pry) { if (key && !(SCN[G.scn].locks[LINKS.find(l => l.id === id).lock] || {}).keep && !spend(p, key)) return; unlock(id); sfx(pry ? 'crack' : 'unlock', p); if (pry) noiseAt(p, 8); tell(p, pry ? 'It gives.' : 'Unlocked.', 2); if (!key && !pry) mark('picked'); Script.on('unlock', p, id); }
 });
-/* sheets of paper and keypads belong to whoever is holding them */
+/* a sheet of paper belongs to whoever is holding it */
 const openNote = (p, k) => p === G.me ? UI.note(SCN[G.scn].notes[k].t, noteText(k)) : p.ctl === 'net' && Net.ev('n', p.i, k, noteText(k));
 const noteText = k => { const b = SCN[G.scn].notes[k].b; return typeof b === 'function' ? b() : b; };
-const openPad = (p, k) => p === G.me ? UI.pad(k) : p.ctl === 'net' && Net.ev('d', p.i, k);
 
 /* ---------- what is in reach of somebody: worked out by whoever runs the world ---------- */
 /* alone, there is nobody to help you up. So you do it yourself, once or twice in a night */
@@ -106,5 +105,4 @@ const Cmd = {
   drop(p, i) { const it = p.inv[i]; if (!it || !alive(p)) return; Bag.take(p, i); drop(p.room, p.x + Math.sin(p.yaw) * .4, p.z + Math.cos(p.yaw) * .4, it.k, it.n).t = -30; sfx('ui', p); },
   give(p, i, b) { Bag.give(p, i, G.party[b]); }, ask(p, b, i) { const o = G.party[b]; if (o) Bag.ask(p, o, i); }, treat(p, i, b) { const it = p.inv[i], o = G.party[b]; if (!it || !o || o.room !== p.room || dist2(p, o) > 2.2 || ITEMS[it.k].type !== 'heal') return tell(p, 'Get closer.'); Bag.heal(p, o, it); Bag.take(p, i); if (o.ctl === 'ai') Talk.say(o, 'thanks', 1); },
   heal(p) { if (!['free', 'down'].includes(p.st)) return; const need = p.mhp - p.hp, fv = p.fever > 45 && p.hold <= 0; let b = -1, bs = -1; p.inv.forEach((i, n) => { if (!i || ITEMS[i.k].type !== 'heal') return; const D = ITEMS[i.k]; let s = -1; if (D.hp && (need > 12 || p.bleed || p.st === 'down')) s = 100 - Math.abs(D.hp - need) + (p.bleed && D.blood ? 40 : 0); if (fv && (D.fv || D.hold) && need < 40 && !p.bleed) s = Math.max(s, 60); if (p.tox && D.tox) s = Math.max(s, 90); if (s > bs) { bs = s; b = n; } }); if (b < 0) return tell(p, need > 12 || p.bleed ? 'Nothing in your bag for that.' : 'You do not need it yet.', 2); Bag.use(p, b); },
-  pad(p, k, v) { const ok = SCN[G.scn].pads[k](p, v); if (!ok) { sfx('locked', p); tell(p, 'Nothing happens.', 1.6); } }
 };

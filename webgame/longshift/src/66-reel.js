@@ -83,7 +83,7 @@ SCN.reel = {
     officekey: { key: 'officekey', keep: 1, pick: 5, msg: 'Locked. Mr. Ambrose never goes anywhere without his keys.' }, boothkey: { key: 'boothkey', pick: 9, msg: 'Locked. A brass plate says the key is kept in the office safe.' },
     hatch: { when: () => G.flags.hatch, msg: 'An electric catch, and no current. The board is down in the cellar.' }, fireescape: { when: () => G.flags.signdown, msg: 'Two hundred of them down there, packed to the walls. Something would have to move them first.' }
   },
-  pads: {},
+ 
   posts: {
     safe: benchPost('safe', { room: 'r_office', x: 1.50, z: -1.60, yaw: PI / 2, r: 1.15, ok: F => !F.safe, show: F => !F.safe, label: () => 'Work the lock of the safe', pose: 'use',
       alt: (F, V, p) => [p.own.k === 'picks' ? ['picks', 'Feel for the gaps'] : 0, Bag.find(p, 'crowbar') >= 0 ? ['bar', 'Force it with the crowbar'] : 0],

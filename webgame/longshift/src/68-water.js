@@ -114,7 +114,7 @@ SCN.water = {
     poolbar: { when: () => G.flags.poolopen, msg: 'Barred on the other side. There is another way round, through the changing rooms.' },
     waxseal: { when: () => G.flags.waxgone, msg: () => G.flags.steam ? 'Wax, a hand thick, all the way round. The steam is up. There was a lance in the Turkish bath.' : 'Wax, a hand thick, all the way round the frame. There are fingers in it. It would take live steam to shift.' }
   },
-  pads: {},
+ 
   posts: {
     /* the pool, and the wall of pipes. One pair of hands each */
     drain: benchPost('drain', { room: 'w_pool', x: 9.52, z: .6, yaw: -PI / 2, r: 1.15, brave: 1.4, snd: 'dry', name: 'The pool drain', pose: 'use', ok: F => F.keyed && !F.plugged, show: () => 1, label: () => 'Work the pool drain', on(a) { G.v.dr0 = G.t; if (a.ctl !== 'ai') goal('Fill the pool: the float in the glass goes between the rings'); }, want: () => true }),

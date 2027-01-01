@@ -205,10 +205,6 @@ textarea{width:100%;background:#efe4c2;border:1.5px solid #6b553499;padding:6px 
 .link{display:block;text-align:left;font:400 16px/1.3 var(--type);padding:5px 0;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:4px}.link:hover{color:var(--red)}
 .paper{margin:auto;width:min(520px,100%);background:linear-gradient(172deg,#ece2c6,#d3c5a0);color:#2a2218;padding:34px 38px 28px;box-shadow:0 20px 70px #000d,inset 0 0 90px #8a6f3a3a;transform:rotate(-.8deg)}
 .paper h3{font-size:23px;margin-bottom:16px}.paper p{font:400 17px/1.62 var(--type);white-space:pre-line;margin-bottom:24px}
-.padbox{margin:auto;width:270px;background:linear-gradient(#4a4f4c,#2c302e);padding:20px;box-shadow:0 20px 60px #000d,inset 0 1px 0 #8a908a}
-#kn{font-size:16px;color:#c9c6b4;margin-bottom:9px}
-#kv{background:#0c110c;color:#a8c878;font:400 30px/1 var(--type);text-align:center;padding:15px 0 9px;margin-bottom:12px;letter-spacing:.08em}
-#keys{display:grid;grid-template-columns:repeat(3,1fr);gap:7px}#keys button{height:54px;background:linear-gradient(#cfc8b0,#a9a289);color:#1c1812;font:400 21px var(--type);box-shadow:0 3px 0 #5d5846}#keys button:active{transform:translateY(3px);box-shadow:none}#keys .txt{font:600 17px var(--ui)}
 .over{overflow:visible}.card.over{width:min(1180px,100%);padding-bottom:0}.over .bio{min-height:0;margin-bottom:14px}.over .cols{grid-template-columns:minmax(400px,5fr) minmax(0,7fr);gap:34px}
 .over .ft{position:sticky;bottom:-24px;margin:10px -26px 0;padding:14px 26px 16px;background:linear-gradient(#cdba8b00,#cdba8b 26%)}
 .rank{font:400 30px/1 var(--type);color:var(--red);border:3px solid currentColor;padding:12px 16px 6px;transform:rotate(-5deg);margin:4px 24px 4px 0;white-space:nowrap}
@@ -251,26 +247,6 @@ textarea{width:100%;background:#efe4c2;border:1.5px solid #6b553499;padding:6px 
 .po button.at,.po button:hover:not(:disabled){background:#d8c79a26;border-left-color:var(--lamp);color:#fff}
 .gauge{position:relative;height:15px;margin-top:13px;background:#0a0806;box-shadow:inset 0 1px 4px #000,0 0 0 1px #6b5a3c}.gauge u{position:absolute;top:0;bottom:0;background:#6b8a4a}.gauge u.bad{background:#8e2a1c}.gauge i{position:absolute;top:-5px;bottom:-5px;width:3px;margin-left:-1px;background:#f6ecd0;box-shadow:0 0 7px #f6ecd099}.gl{display:block;font-size:15px;color:#a99c7c;margin-top:6px}
 
-/* the keypad: pressed steel, worn keys */
-#panel[data-k=pad]{width:min(286px,92vw);background:linear-gradient(172deg,#525856,#343938 34%,#2a2e2d);border-color:#15181799;box-shadow:0 18px 60px #000d,inset 0 1px 0 #9aa19c,inset 0 -2px 0 #0008}
-#panel[data-k=pad] h3{color:#eceadb;text-shadow:0 1px 0 #0009}#panel[data-k=pad] .pb{color:#d3d1c1;font-size:14.5px}
-.kv{background:#0a100b;color:#a9cc78;font:400 31px/1 var(--type);text-align:center;padding:15px 0 9px;margin:13px 0 12px;letter-spacing:.06em;text-shadow:0 0 12px #8fbf5a88;box-shadow:inset 0 2px 9px #000,0 0 0 1px #15181799}
-.kg{display:grid;grid-template-columns:repeat(3,1fr);gap:7px}.kg button{height:49px;background:linear-gradient(#d3ccb5,#a8a18a);color:#1c1812;font:400 21px var(--type);box-shadow:0 3px 0 #5b5644,0 5px 9px #0007;text-shadow:0 1px 0 #fff6}.kg button:active{transform:translateY(3px);box-shadow:0 0 0 #0000}.kg .txt{font:600 16.5px var(--ui)}.kg button.at{outline:2px solid var(--lamp);outline-offset:1px}
-
-/* the breaker panel: slate, brass and porcelain */
-#panel[data-k=board]{width:min(566px,95vw);background:linear-gradient(174deg,#34383a,#212527 42%,#1a1d1f);border:7px solid #4c3621;box-shadow:0 22px 70px #000e,inset 0 0 0 1px #0009,inset 0 0 70px #000a}
-.sws{display:grid;grid-template-columns:repeat(6,1fr);gap:9px;margin-top:15px}
-.sw{position:relative;height:178px;background:linear-gradient(90deg,#dfd9c8,#f0ebdd 22%,#d9d2bf 78%,#b9b19c);color:#221c14;box-shadow:0 4px 11px #000b,inset 0 0 0 1px #fff5;padding:0;display:block}
-.sw::before,.sw::after{content:"";position:absolute;left:50%;width:15px;height:15px;margin-left:-7.5px;border-radius:50%;background:radial-gradient(circle at 34% 30%,#fbe7a8,#b98a32 46%,#5e4214)}.sw::before{top:29px}.sw::after{bottom:44px}
-.sw em{position:absolute;top:5px;left:0;right:0;text-align:center;font:400 17px/1 var(--type)}
-.sw .lv{position:absolute;left:50%;top:36px;width:22px;height:92px;margin-left:-11px;background:linear-gradient(90deg,#7d5a1e,#e6c06a 34%,#a97c2c 70%,#5f4316);transform-origin:50% 100%;transform:perspective(260px) rotateX(64deg);transition:transform .11s cubic-bezier(.3,1.6,.6,1);box-shadow:0 3px 7px #0008}
-.sw .lv::after{content:"";position:absolute;left:-9px;right:-9px;top:-11px;height:32px;border-radius:7px 7px 5px 5px;background:linear-gradient(90deg,#0d0c0b,#4b4744 34%,#1a1817 72%,#090808);box-shadow:0 2px 6px #000a}
-.sw.on .lv{transform:perspective(260px) rotateX(0)}
-.sw .lp{position:absolute;right:5px;top:5px;width:10px;height:10px;border-radius:50%;background:#4a1812;box-shadow:inset 0 0 3px #000}.sw.on .lp{background:#ffb347;box-shadow:0 0 11px #ff9a2a,inset 0 0 3px #fff}
-.sw b{position:absolute;left:4px;right:4px;bottom:5px;min-height:31px;display:grid;place-items:center;font:600 13.5px/1.08 var(--ui);background:#f4e8bd;color:#33270f;transform:rotate(-1.2deg);box-shadow:0 1px 3px #0006;padding:1px 2px}.sw b.no{background:none;box-shadow:none;color:#8a7f68;font-weight:500}
-.sw.at{outline:2px solid var(--lamp);outline-offset:3px}.sw:hover em{color:var(--red)}
-.load{display:flex;align-items:center;gap:7px;margin-top:14px;font-size:16px;color:#c9c3b0}.load i{width:46px;height:9px;background:#0b0d0e;box-shadow:inset 0 1px 3px #000}.load i.y{background:#e2a23c;box-shadow:0 0 10px #e2a23c88}
-.lv2{margin-top:11px;padding:6px 14px 7px;background:#ffffff12;color:#e9dfc2;font-size:17px}.lv2.at,.lv2:hover{background:#d8c79a33}
 /* the bench: the thing itself fills the picture, and this is all that is written under it */
 #panel[data-k=bench]{right:auto;left:calc(50% + 112px);bottom:max(18px,env(safe-area-inset-bottom));transform:translateX(-50%);width:max-content;max-width:min(800px,calc(100vw - 270px));display:flex;align-items:center;gap:22px;padding:11px 12px 11px 20px;background:linear-gradient(178deg,#1c1711e8,#110d09ee);border-color:#6b5a3c88;box-shadow:0 12px 40px #000b,inset 0 1px 0 #ffffff12}
 .bt{min-width:0}#panel[data-k=bench] h3{font-size:16px;color:#d9b46a}.bt p{font:400 17px/1.35 var(--type);color:#f1e6c6;margin-top:3px;text-wrap:balance}.bt p:empty{display:none}.bt small{display:block;margin-top:4px;font-size:15px;line-height:1.3;color:#a99c7c}
@@ -278,9 +254,12 @@ textarea{width:100%;background:#efe4c2;border:1.5px solid #6b553499;padding:6px 
 body.benched:not(.bagging) #low{bottom:auto;top:max(14px,env(safe-area-inset-top));width:min(720px,70vw)}.playing.benched #goal.on{opacity:0}
 @media (max-height:560px){#panel[data-k=bench]{padding:7px 8px 7px 14px;gap:14px;bottom:max(8px,env(safe-area-inset-bottom))}#panel[data-k=bench] h3{font-size:13.5px}.bt p{font-size:14.5px;margin-top:1px}.bt small{font-size:13px;margin-top:1px}.bb{gap:3px}.bb button{font-size:14px;padding:5px 10px 4px 8px}}
 .panelled #right,.panelled #ret{opacity:0}.touch.panelled #touchL,.touch.panelled #touchR,.touch.panelled #touchT{display:none}
-.benched #cv{touch-action:none}
-@media (max-width:820px){#panel{right:50%;transform:translateX(50%);bottom:max(12px,env(safe-area-inset-bottom))}.sws{gap:5px}.sw{height:150px}.sw .lv{height:70px}.panelled #left{opacity:0}}
-@media (max-height:560px){#panel{bottom:7px;padding:8px 14px 9px;max-height:calc(100vh - 14px);overflow:auto}#panel[data-k=ask]{width:min(430px,56vw)}#panel h3{font-size:18px}#panel[data-k=pad] .kg button{height:36px}.kv{padding:9px 0 4px;margin:8px 0;font-size:24px}.po{gap:3px;margin-top:8px}.po button{padding:5px 10px;font-size:16.5px}.po button small{font-size:13.5px}.gauge{margin-top:10px;height:12px}.gl{position:absolute;top:9px;right:14px;margin:0;font-size:14px}.sw{height:128px}.sw .lv{height:52px}.pb{font-size:14px;line-height:1.38;margin-top:4px}}
+.benched #cv{touch-action:none}.touch .bb button{min-height:38px;padding-right:18px}
+@media (max-width:820px){#panel{right:50%;transform:translateX(50%);bottom:max(12px,env(safe-area-inset-bottom))}.panelled #left{opacity:0}}
+@media (max-height:560px){#panel{bottom:7px;padding:8px 14px 9px;max-height:calc(100vh - 14px);overflow:auto}#panel[data-k=ask]{width:min(430px,56vw)}#panel h3{font-size:18px}.po{gap:3px;margin-top:8px}.po button{padding:5px 10px;font-size:16.5px}.po button small{font-size:13.5px}.gauge{margin-top:10px;height:12px}.gl{position:absolute;top:9px;right:14px;margin:0;font-size:14px}.pb{font-size:14px;line-height:1.38;margin-top:4px}}
+/* a narrow window: the strip goes right across, and in an upright one the buttons go under the words */
+@media (max-width:820px){#panel[data-k=bench]{left:50%;max-width:calc(100vw - 16px);gap:14px}}
+@media (max-width:600px){#panel[data-k=bench]{width:calc(100vw - 16px);flex-direction:column;align-items:stretch;gap:9px;padding:10px 12px 11px 14px}.bb{flex-flow:row wrap}body.benched:not(.bagging) #low{width:calc(100vw - 28px)}}
 .ldb{width:180px;height:3px;margin:18px auto 0;background:#1b1a17;overflow:hidden}.ldb i{display:block;height:100%;width:0;background:#cfa45a;transition:width .25s}
 /* a small window, or a pane at the side of something else, with a keyboard */
 @media (max-width:820px){body:not(.touch):not(.bagging) #low{bottom:150px;width:min(560px,92vw)}body:not(.touch) #goal{max-width:64vw;font-size:15.5px}body:not(.touch).panelled:not(.bagging) #low{bottom:auto;top:84px}}

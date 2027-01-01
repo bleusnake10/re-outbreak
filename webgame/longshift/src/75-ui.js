@@ -45,8 +45,6 @@ const UI = {
     go('b-new', () => Select.start()); go('b-cont', () => Save.load()); go('b-join', () => Select.start(1)); for (const f of ['title', 'pause']) { const q = f === 'title' ? '' : 'p'; go('b-' + q + 'how', () => this.show('how', f)); go('b-' + q + 'set', () => this.show('set', f)); } go('b-rec', () => { this.records(); this.show('rec', 'title'); });
     go('b-resume', () => this.show(null)); go('b-quit', () => Game.leave()); for (const b of document.querySelectorAll('[data-back]')) b.onclick = () => { Snd.play('ui'); this.show(this.from || null); }; go('b-again', () => Select.start()); go('b-otitle', () => Game.leave()); go('b-retry', () => Save.load()); go('b-noteok', () => this.show(null)); $('b-skip').onclick = () => Intro.skip(); $('b-wleave').onclick = () => Game.leave();
     const S_ = (id, key, fn) => { const e = $(id); if (e.type === 'checkbox') e.checked = Opt[key]; else e.value = Opt[key]; e.oninput = () => { Opt[key] = e.type === 'checkbox' ? e.checked : e.type === 'range' ? +e.value : e.value; Store.set('opt', Opt); fn && fn(); }; }; const vol = () => { Snd.vol = { master: Opt.master, music: Opt.music, fx: Opt.fx }; Snd.apply(); }; S_('o-master', 'master', vol); S_('o-music', 'music', vol); S_('o-fx', 'fx', vol); S_('o-bright', 'bright'); S_('o-quality', 'quality', () => Game.quality()); for (const k of ['tank', 'shake', 'quick', 'hud', 'grain', 'stun']) S_('o-' + k, k); vol();
-    const pad = $('keys'); for (const n of ['1', '2', '3', '4', '5', '6', '7', '8', '9', 'Clear', '0', 'Leave']) { const b = el('button', n.length > 1 ? 'txt' : '', n); b.onclick = () => this.key(n); pad.append(b); }
-    addEventListener('keydown', e => { if (this.cur === 'pad') { if (/^\d$/.test(e.key)) this.key(e.key); if (e.key === 'Backspace') this.key('Clear'); } });
     tapped($('callb'), q => { const b = q.closest('button'); if (b) { this.call(false); Do('shout', +b.dataset.o); } });
   },
   show(id, from) {
@@ -67,7 +65,7 @@ const UI = {
     }
     if (In.take('act')) { if (a) a.click(); else this.menuFocus(); } In.take('atk');
   },
-  back() { if (this.cur === 'title') return; if (this.cur === 'select') return Game.leave(); if (this.cur === 'over') return; if (['pause', 'note', 'pad'].includes(this.cur)) return this.show(null); if (this.from) this.show(this.from); },
+  back() { if (this.cur === 'title') return; if (this.cur === 'select') return Game.leave(); if (this.cur === 'over') return; if (['pause', 'note'].includes(this.cur)) return this.show(null); if (this.from) this.show(this.from); },
   toast(m, t = 3) { if (!m) return; $('toast').textContent = m; $('toast').classList.add('on'); this.toastT = t + m.length * .03; },
   /* the name of the next room, typed on black */
   place(n) { this.pl = n; this.plT = 0; $('place').textContent = ''; },
@@ -76,8 +74,6 @@ const UI = {
   stamp(s) { const q = $('stamp'); q.textContent = s; q.classList.remove('go'); void q.offsetWidth; q.classList.add('go'); Snd.play('stamp', .8); },
   away() { this.toast('You are out. Watching the others.', 4); },
   note(t, b) { $('note-t').textContent = t; $('note-b').textContent = b; this.show('note'); },
-  pad(k) { this.pk = k; this.kv = ''; $('kv').textContent = '– – –'; $('kn').textContent = G.flags.ticket && k === 'safe' ? `The last ticket was No. 40${G.v.code}.` : 'Three figures.'; this.show('pad'); },
-  key(n) { if (n === 'Leave') return this.show(null); Snd.play('keypad'); if (n === 'Clear') this.kv = ''; else if (this.kv.length < 3) this.kv += n; $('kv').textContent = this.kv.padEnd(3, '–').split('').join(' '); if (this.kv.length === 3) { const v = this.kv; this.kv = ''; setTimeout(() => { Do('pad', this.pk, v); this.show(null); }, 160); } },
   /* plan of the place, drawn from the rooms themselves */
   map() {
     const S = SCN[G.scn]; if (!S) return; const F = G.flags, M = S.map, q0 = Game.focus(); let s = '', x0 = 99, y0 = 99, x1 = -99, y1 = -99; for (const r in M) { const [x, y, w, h] = M[r]; x0 = Math.min(x0, x); y0 = Math.min(y0, y); x1 = Math.max(x1, x + w); y1 = Math.max(y1, y + h); }

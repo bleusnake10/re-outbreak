@@ -4,7 +4,7 @@ const Story = { get: () => Store.get('story', {}), set(o) { Store.set('story', O
 /* a breather: nothing new is sent in for a while */
 const quiet = s => { G.v.quiet = Math.max(G.v.quiet || 0, s); };
 const val_ = (v, a) => typeof v === 'function' ? v(G.flags, G.v, a) : v;
-const low1 = k => k === 'belt' ? 'belt' : ITEMS[k].n.toLowerCase();
+const low1 = k => k === 'belt' ? 'belt' : k === 'doorbar' ? 'iron bar' : ITEMS[k].n.toLowerCase();
 /* anybody can take their belt off. It is not a crowbar, and it will not hold like one */
 const beltFor = P => P.slip ? clamp(P.slip * .38, 7, 22) : 16, jamMesh = w => w.k === 'belt' ? Dyn.belt() : itemMesh(w.k), JAM = (p, L) => L.find(k => Bag.find(p, k) >= 0) || 'belt';
 /* what partners say about posts, in the order: taking one, letting go of it, finding something, going to look */
@@ -66,7 +66,7 @@ const Post = {
   },
   tick(dt) {
     const V = G.v; for (const a of G.party) if (a.stn && a.st !== 'man') this.gone(a); if (V.quiet > 0) V.quiet -= dt; for (const n of G.npcs) Npc.step(n, dt); Lean.tick();
-    for (const id in V.wedge || {}) { const w = V.wedge[id], P = this.def(id), at = P && { room: P.room, x: P.x, z: P.z }, out = () => { delete V.wedge[id]; if (P && w.k !== 'belt') drop(P.room, P.x, P.z, w.k, w.n); }; if (!P || !this.live(id)) { out(); continue; } if (!w.t) continue; const o = w.t; w.t -= dt; const c_ = w.k === 'belt' ? 5 : 12; if (o > c_ && w.t <= c_) { sfx('clank', at, 1.4); tellAll(`${P.name || 'Something'}: the ${low1(w.k)} is starting to give.`, 4); } if (w.t <= 0) { out(); sfx('snap', at, 1.6); sfx('clank', at, 1.6); tellAll(`${P.name || 'Something'}: the ${low1(w.k)} has sprung out.`, 4); if (P.sprung) P.sprung(); } }
+    for (const id in V.wedge || {}) { const w = V.wedge[id], P = this.def(id), at = P && { room: P.room, x: P.x, z: P.z }, out = () => { delete V.wedge[id]; if (P && w.k !== 'belt' && w.k !== 'doorbar') drop(P.room, P.x, P.z, w.k, w.n); }; if (!P || !this.live(id)) { out(); continue; } if (!w.t) continue; const o = w.t; w.t -= dt; const c_ = w.k === 'belt' ? 5 : 12; if (o > c_ && w.t <= c_) { sfx('clank', at, 1.4); tellAll(`${P.name || 'Something'}: the ${low1(w.k)} is starting to give.`, 4); } if (w.t <= 0) { out(); sfx('snap', at, 1.6); sfx('clank', at, 1.6); tellAll(`${P.name || 'Something'}: the ${low1(w.k)} has sprung out.`, 4); if (P.sprung) P.sprung(); } }
     /* partners call out what they find, and leave it for somebody with room */
     if ((this.ft = (this.ft || 0) - dt) > 0) return; this.ft = .8; for (const a of G.party) if (a.ctl === 'ai' && a.st === 'free') { const i = G.items.find(i => i.room === a.room && !i.hide && !i.told && ITEMS[i.k].type === 'key' && dist2(a, i) < 5 && Stage.sight(Stage.get(a.room), a.x, a.z, i.x, i.z)); if (!i) continue; i.told = 1; if (humans().some(h => h.room === a.room)) continue; say(a, PSAY[a.id][2], 1.4); after(1.6, 'tellAll', `${a.c.short} has found something. ${ROOMS[a.room].name}: ${low1(i.k)}.`, 5); }
   }

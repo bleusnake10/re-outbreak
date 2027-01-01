@@ -75,7 +75,7 @@ Object.assign(DONE, {
   pick(p, id) { const it = G.items.find(i => i.id === id); if (!it) return; if (!Bag.pick(p, it)) { sfx('locked', p, .5); tell(p, 'Your bag is full.'); } },
   board(p, id) { const q = G.doors[id] || doorSt(LINKS.find(l => l.id === id)); if (q.br) return; q.bd++; q.hp += q.op ? 85 : 90; sfx('hammer', p); mark('board'); Script.on('board', p, id); },
   unboard(p, id) { const q = G.doors[id]; if (!q || !q.bd) return; q.bd--; q.hp = Math.max(40, q.hp - 60); if (!Bag.add(p, 'planks', 1)) drop(p.room, p.x, p.z, 'planks', 1); },
-  burst(p, id) { const A = Post.all(); for (const k in A) if (A[k].bar === id) { const w = Post.wedged(k); if (w) { drop(A[k].room, A[k].x, A[k].z, w.k, w.n); delete G.v.wedge[k]; sfx('clank', p, 1.4); } } },
+  burst(p, id) { const A = Post.all(); for (const k in A) if (A[k].bar === id) { const w = Post.wedged(k); if (w) { if (w.k !== 'doorbar') drop(A[k].room, A[k].x, A[k].z, w.k, w.n); delete G.v.wedge[k]; sfx('clank', p, 1.4); } } },
   unlock(p, id, key, pry) { if (key && !(SCN[G.scn].locks[LINKS.find(l => l.id === id).lock] || {}).keep && !spend(p, key)) return; unlock(id); sfx(pry ? 'crack' : 'unlock', p); if (pry) noiseAt(p, 8); tell(p, pry ? 'It gives.' : 'Unlocked.', 2); if (!key && !pry) mark('picked'); Script.on('unlock', p, id); }
 });
 /* sheets of paper and keypads belong to whoever is holding them */

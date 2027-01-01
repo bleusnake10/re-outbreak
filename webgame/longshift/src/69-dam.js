@@ -148,9 +148,9 @@ function turnKey(p, i, v) {
 }
 function release3(v) {
   const F = G.flags, V = G.v, at = { room: 'd_ctrl', x: 0, z: 0 }; mark('keys'); for (const k of ['ka', 'kb', 'phone', 'crank']) { const a = Post.who(k); if (a) Post.leave(a); } sfx('horn'); sfx('drain', null, 2); Fx.go('quake', 'd_ctrl', 1.4);
-  if (v === 'qtr') { F.quarter = 1; V.mot = [0, 0, 0]; V.jam = [0, 0, 0]; const n = G.party.filter(alive).length; V.jn = [0, 1, 2].map(i => n < 2 ? [.30 + i * .16] : [.16 + i * .10 + rnd() * .06, .56 + i * .11 + rnd() * .06]); V.clock = { t: [165, 150, 140, 130][DF().set] + (n < 2 ? 25 : 0), l: 'The clutches let go', n: '' }; V.quiet = 0; V.bn = 4; const L = npc('lund'); if (L && F.lundfix && L.st !== 'lean') after(2.5, 'lundGo');
+  if (v === 'qtr') { F.quarter = 1; V.mot = [0, 0, 0]; V.jam = [0, 0, 0]; const n = G.party.filter(alive).length; V.jn = [0, 1, 2].map(i => n < 2 ? [.30 + i * .16] : [.16 + i * .10 + rnd() * .06, .56 + i * .11 + rnd() * .06]); V.clock = { t: [165, 150, 140, 130][DF().set] + (n < 2 ? 25 : 0), l: 'The clutches let go', n: '' }; V.quiet = 0; V.comeT = 4; const L = npc('lund'); if (L && F.lundfix && L.st !== 'lean') after(2.5, 'lundGo');
     return Scene.play('quarter0', () => { goal('Out onto the crest. The motors wind the gates to a quarter, and a motor that jams must be cranked by hand'); tellAll('Three gates, three motors. They have not been asked to do this since 1953.', 4.5); }); }
-  F.open3 = 1; if (mama_()) F.broke = 1; V.clock = { t: F.broke ? 50 : F.siren ? 100 : 82, l: F.broke ? 'The wall goes' : 'The crest goes' }; V.bn = 1; Scene.play('gates', () => { tellAll(F.broke ? 'That noise is not the water. That noise is the wall.' : 'Under your feet, something the size of a street has begun to move.', 5); goal('Out by the crest door, and west to the road'); });
+  F.open3 = 1; if (mama_()) F.broke = 1; V.clock = { t: F.broke ? 50 : F.siren ? 100 : 82, l: F.broke ? 'The wall goes' : 'The crest goes' }; V.comeT = 1; Scene.play('gates', () => { tellAll(F.broke ? 'That noise is not the water. That noise is the wall.' : 'Under your feet, something the size of a street has begun to move.', 5); goal('Out by the crest door, and west to the road'); });
 }
 /* --- a quarter: three motors that have not turned in years, and everything that lives in the lake --- */
 function gatesStep(dt) {
@@ -169,8 +169,8 @@ Late.quarterDone = () => {
 /* out of the lake on one side, and up the face of the wall on the other */
 function crestStep(dt) {
   const F = G.flags, V = G.v; if (!(F.open3 || F.quarter) || F.gone || F.qdone) return; const n = G.party.filter(alive).length, m = mob();
-  V.bn = (V.bn || 1) - dt; if (V.bn <= 0) {
-    V.bn = (F.siren ? rr(3.0, 5.0) : rr(4.6, 7)) / ([.45, .52, .68, .84, .95][n] + m * .12); if (G.foes.filter(f => f.room === 'd_crest' && f.st !== 'dead').length < [2, 2, 3, 5, 6][n] + m) { const S_ = Stage.get('d_crest'); let x, z, k = 0; do { x = rr(-8.2, 7.6); z = rnd() < .55 ? 2.42 : -2.42; } while (k++ < 20 && Stage.blocked(S_, x, z, .3)); const f = newFoe(Script.beast('d_crest', .24), 'd_crest', x, z, { st: 'rise', hunt: 1, yaw: z > 0 ? PI : 0, pace: rr(.8, 1.12) }); if (z > 0) { sfx('splash', f, .8); Fx.go('splash', 'd_crest', x, .9, z + .3, [.3, .36, .38], 14); } }
+  V.comeT = (V.comeT || 1) - dt; if (V.comeT <= 0) {
+    V.comeT = (F.siren ? rr(3.0, 5.0) : rr(4.6, 7)) / ([.45, .52, .68, .84, .95][n] + m * .12); if (G.foes.filter(f => f.room === 'd_crest' && f.st !== 'dead').length < [2, 2, 3, 5, 6][n] + m) { const S_ = Stage.get('d_crest'); let x, z, k = 0; do { x = rr(-8.2, 7.6); z = rnd() < .55 ? 2.42 : -2.42; } while (k++ < 20 && Stage.blocked(S_, x, z, .3)); const f = newFoe(Script.beast('d_crest', .24), 'd_crest', x, z, { st: 'rise', hunt: 1, yaw: z > 0 ? PI : 0, pace: rr(.8, 1.12) }); if (z > 0) { sfx('splash', f, .8); Fx.go('splash', 'd_crest', x, .9, z + .3, [.3, .36, .38], 14); } }
   }
   if ((V.rm = (V.rm || 0) - dt) <= 0) { V.rm = rr(1.5, 3.5); Fx.go('quake', G.view, F.open3 ? .25 + .5 * (1 - clamp(V.clock ? V.clock.t / 90 : 0, 0, 1)) : .16); sfx('slam', null, F.open3 ? .25 : .12); }
 }

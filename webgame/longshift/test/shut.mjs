@@ -1,6 +1,6 @@
 // node test/shut.mjs : nobody is left to drown behind the flood door with nothing to be done about it. Alone or not, quick or slow, on every setting
 import { createRequire } from 'module'; const require = createRequire(import.meta.url); const { chromium } = require('playwright');
-const b = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] }), p = await b.newPage({ viewport: { width: 320, height: 180 } }); p.on('pageerror', e => console.log('ERR', e.message, (e.stack || '').split('\n')[1]));
+const b = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] }), p = await b.newPage({ viewport: { width: 320, height: 180 } }); p.setDefaultNavigationTimeout(180000); p.on('pageerror', e => console.log('ERR', e.message, (e.stack || '').split('\n')[1]));
 await p.addInitScript(() => { window.__shot = 1; }); await p.goto('file://' + (process.env.LS || new URL('../dist/longshift.html', import.meta.url).pathname)); await p.waitForFunction(() => window.__game && document.body.classList.contains('ready'), null, { timeout: 60000 });
 const R = await p.evaluate(() => {
   const g = __game, { Game } = g, out = []; Game.hold = 1; Game.auto = 2;

@@ -1,6 +1,6 @@
 // node test/endings.mjs : when a night is over, and whether it counts as getting out. Puts people in a state by hand and waits.
 import { createRequire } from 'module'; const require = createRequire(import.meta.url); const { chromium } = require('playwright');
-const b = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] }); const p = await b.newPage({ viewport: { width: 640, height: 360 } }); let bad = 0; p.on('pageerror', e => { bad++; console.log('PAGEERR', e.message.slice(0, 200)); });
+const b = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] }); const p = await b.newPage({ viewport: { width: 640, height: 360 } }); p.setDefaultNavigationTimeout(180000); let bad = 0; p.on('pageerror', e => { bad++; console.log('PAGEERR', e.message.slice(0, 200)); });
 await p.addInitScript(() => { window.__shot = 1; }); await p.goto('file://' + (process.env.LS || new URL('../dist/longshift.html', import.meta.url).pathname)); await p.waitForFunction(() => window.__game && document.body.classList.contains('ready'), null, { timeout: 60000 });
 const R = await p.evaluate(() => {
   const out = [], real = Game.finish;

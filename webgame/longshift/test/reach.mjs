@@ -1,6 +1,6 @@
 // node test/reach.mjs : can everything on the floor and every machine be reached, on every night, setting and six layouts of each
 import { createRequire } from 'module'; const require = createRequire(import.meta.url); const { chromium } = require('playwright');
-const b = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] }); const p = await b.newPage({ viewport: { width: 320, height: 180 } }); p.on('pageerror', e => console.log('ERR', e.message, (e.stack || '').split('\n')[1]));
+const b = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] }); const p = await b.newPage({ viewport: { width: 320, height: 180 } }); p.setDefaultNavigationTimeout(180000); p.on('pageerror', e => console.log('ERR', e.message, (e.stack || '').split('\n')[1]));
 await p.addInitScript(() => { window.__shot = 1; }); await p.goto('file://' + (process.env.LS || new URL('../dist/longshift.html', import.meta.url).pathname)); await p.waitForFunction(() => window.__game && document.body.classList.contains('ready'), null, { timeout: 60000 });
 console.log(await p.evaluate(() => {
   const g = __game, { Game, Stage, ROOMS, DOORS, SCN, Script } = g, out = []; Game.hold = 1; Game.auto = 2;

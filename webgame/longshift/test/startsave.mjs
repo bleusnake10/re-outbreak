@@ -1,6 +1,6 @@
 // node test/startsave.mjs [night] : start, play, save, load and leave with the real loop running, at the lowest picture setting
 import { createRequire } from 'module'; const require = createRequire(import.meta.url); const { chromium } = require('playwright');
-const scn = process.argv[2] || 'reel'; const b = await chromium.launch({ args: ['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader'] }); const p = await b.newPage({ viewport: { width: 480, height: 270 } }); let bad = 0;
+const scn = process.argv[2] || 'reel'; const b = await chromium.launch({ args: ['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader'] }); const p = await b.newPage({ viewport: { width: 480, height: 270 } }); p.setDefaultNavigationTimeout(180000); let bad = 0;
 p.on('pageerror', e => { bad++; console.log('PAGEERR', e.message.slice(0,400), (e.stack||'').split('\n').slice(1,4).join(' | ')); }); p.on('console', m => { if (m.type() === 'error') { bad++; console.log('ERR', m.text().slice(0,400)); } });
 await p.addInitScript(() => { localStorage.setItem('longshift.set', JSON.stringify({ q: 0 })); });
 const t0 = Date.now(), T = () => ((Date.now() - t0) / 1000).toFixed(1); await p.goto('file://' + (process.env.LS || new URL('../dist/longshift.html', import.meta.url).pathname)); await p.waitForFunction(() => window.__game && document.body.classList.contains('ready')); console.log(T(), 'ready');

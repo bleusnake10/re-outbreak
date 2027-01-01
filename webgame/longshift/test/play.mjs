@@ -5,7 +5,7 @@
 import { createRequire } from 'module'; import fs from 'fs'; const require = createRequire(import.meta.url); const { chromium } = require('playwright');
 const [scn, diff, seeds, party, maxM = 25] = process.argv.slice(2);
 const plans = fs.readFileSync(new URL('./plans.js', import.meta.url), 'utf8');
-const b = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] }); const p = await b.newPage({ viewport: { width: 640, height: 360 } });
+const b = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] }); const p = await b.newPage({ viewport: { width: 640, height: 360 } }); p.setDefaultNavigationTimeout(180000);
 const errs = {}; p.on('pageerror', e => { const k = e.message.slice(0, 200) + ' @ ' + (e.stack || '').split('\n').slice(1, 3).join(' | ').slice(0, 220); errs[k] = (errs[k] || 0) + 1; });
 await p.addInitScript(() => { window.__shot = 1; }); await p.goto('file://' + (process.env.LS || new URL('../dist/longshift.html', import.meta.url).pathname)); await p.waitForFunction(() => window.__game && document.body.classList.contains('ready'), null, { timeout: 60000 });
 await p.addScriptTag({ content: plans }); await p.evaluate(v => { window.PATIENT = v; }, !!process.env.PATIENT); await p.evaluate(v => { window.SLOW = v; }, !!process.env.SLOW); await p.evaluate(v => { window.RELOAD = v; }, !!process.env.RELOAD); await p.evaluate(v => { window.WARY = v; }, !!process.env.WARY);

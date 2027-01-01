@@ -1,7 +1,7 @@
 // node test/doors.mjs [night] : through every door, both ways, from several places, walking and running. Nobody may jump (except in the dark, from one side of it to the other),
 // nobody may go through a leaf, a frame or anything solid, and everybody must be standing free on the other side
 import { createRequire } from 'module'; const require = createRequire(import.meta.url); const { chromium } = require('playwright');
-const b = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] }); const p = await b.newPage({ viewport: { width: 320, height: 180 } }); p.on('pageerror', e => console.log('ERR', e.message, (e.stack || '').split('\n')[1]));
+const b = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] }); const p = await b.newPage({ viewport: { width: 320, height: 180 } }); p.setDefaultNavigationTimeout(180000); p.on('pageerror', e => console.log('ERR', e.message, (e.stack || '').split('\n')[1]));
 await p.addInitScript(() => { window.__shot = 1; }); await p.goto('file://' + (process.env.LS || new URL('../dist/longshift.html', import.meta.url).pathname)); await p.waitForFunction(() => window.__game && document.body.classList.contains('ready'), null, { timeout: 60000 });
 const out = await p.evaluate(only => {
   const g = __game, { Game, Stage, ROOMS, DOORS, SCN, LINKS, Pass, Act, In } = g, bad = [], times = []; Game.hold = 1; Game.auto = 2; let n = 0;

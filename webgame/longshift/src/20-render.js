@@ -193,7 +193,7 @@ void main(){
   else if(p==6){vec4 k=texture(uNz,(vO.xy+vO.zy)*2.1);float cc=k.g;c*=.35+1.1*cc;G=ng(u*2.1,KG)*.020;r=.55+.4*cc;em*=smoothstep(.25,.9,cc)*(.7+.3*sin(uT*2.+vO.y*7.));}
   else if(p==8){float ew=edg();bool sw=vB.x>3.5&&floor(vB.y*.25)>floor(vB.x*.25);vec2 g_=sw?u.yx:u;float pd=floor(dot(vO,normalize(vON))*9.+.4);vec4 F=mx(g_/vec2(1.6,.4)+vec2(h2(vec2(pd,1.)),h2(vec2(pd,2.))),5.),K=mx(u*.9+.4,4.);c*=(.62+.50*F.a)*(1.-.36*F.b)*(.84+.26*n.r);float wr=smoothstep(.5,.75,n.r),W=uWr.x,e1=smoothstep(.015,.0,ew+(m.r-.5)*.018)*(.30+.70*W);c=mix(c,mix(c*1.7,vec3(.185,.130,.074),.5),e1*.62);c=mix(c,c*1.5+.008,K.a*.30);c*=1.-.20*wr;c*=1.-.24*uWr.z*K.b*K.b;r+=.20*(F.b-.35)+.14*wr+.16*K.a+.10*(K.b-.5);r=mix(r,.86,e1);vec2 gs=sl(F);G=(sw?gs.yx:gs)*.85+ng(u*1.3,KR)*.0006;COAT=.06*(1.-wr)*(1.-e1);}
   /* block ice: clear where it is thin, a white heart of air further in, and sheets of cracking that catch the light. Six looks into it, one behind the other */
-  else if(p==13){vec3 rd=refract(-V,N,.76);float T=1.,S_=0.;for(int i=0;i<6;i++){float z_=float(i),s=(.018+.040*z_*(1.+.35*z_))*(.6+mt);vec3 w=vO+rd*s;vec2 k=a.y>.6?w.xz:(a.x>a.z?w.zy:w.xy);vec4 t=texture(uNz,k*.83+z_*.137),t2=texture(uNz,k*2.9+z_*.31);float co=smoothstep(.02,.34,s),sh_=smoothstep(.026,.0,abs(t.r-.47-.03*z_))*smoothstep(.35,.62,t2.g),b=co*(.10+.62*smoothstep(.46,.72,t.r*.6+t2.r*.4))+.55*sh_+.5*co*smoothstep(.70,.80,t2.g)*smoothstep(.5,.6,t.g);S_+=T*b;T*=exp(-b*1.15);}
+  else if(p==13){vec3 rd=refract(-V,N,.76);float T=1.,S_=0.,cl_=mix(.26,1.,smoothstep(.16,.38,al));for(int i=0;i<6;i++){float z_=float(i),s=(.018+.040*z_*(1.+.35*z_))*(.6+mt);vec3 w=vO+rd*s;vec2 k=a.y>.6?w.xz:(a.x>a.z?w.zy:w.xy);vec4 t=texture(uNz,k*.83+z_*.137),t2=texture(uNz,k*2.9+z_*.31);float co=smoothstep(.02,.34,s),sh_=smoothstep(.026,.0,abs(t.r-.47-.03*z_))*smoothstep(.35,.62,t2.g),b=co*(.10+.62*smoothstep(.46,.72,t.r*.6+t2.r*.4))+.55*sh_+.5*co*smoothstep(.70,.80,t2.g)*smoothstep(.5,.6,t.g);b*=cl_;S_+=T*b;T*=exp(-b*1.15);}
     c=mix(c*vec3(.20,.42,.50),vec3(.52,.60,.64),clamp(S_*.95,0.,1.));al=clamp(.10+S_*.80,0.,.97)*mix(1.,al,.35);r=.045+.05*m.r;mt=0.;WR=vec3(.45,.65,.80);G=ng(u*.55+.1,KR)*.030+ng(u*1.9,KR)*.0035;}
   else if(p==17){float t=uT,tb=vM.z;vec2 q=vB.xy*vM.y*2.5;q.x+=(texture(uNz,vec2(q.y*.043-t*.09,q.x*.13)).r-.5)*.42;float s1=texture(uNz,vec2(q.y*.080-t*.27,q.x*.47)).a,s2=texture(uNz,vec2(q.y*.170-t*.55,q.x*1.37+.3)).a,s3=texture(uNz,vec2(q.y*.27-t*.62,q.x*.8)).r,s4=texture(uNz,vec2(q.y*.9-t*1.6,q.x*3.1)).r,d=s1*.42+s2*.38+s3*.32+(s4-.5)*.22;al=clamp(al,0.,1.);al=al*smoothstep(.70-.52*al,.98-.42*al,d+.16);if(tb>.5)al*=smoothstep(.04,.62,abs(dot(N,V)));if(al<.004)discard;c*=.34+.80*s2+.42*s4;mt=0.;r=.46;WR=vec3(.55);COAT=.03;N=normalize(N+vec3(s1-.5,s4-.5,s2-.5)*.7);}
   /* spilt on the floor: blood (vM.z 0), wax (1), soot (2). Thin at the edge, deep in the middle, with a lip that catches the light and a few drops thrown clear */
@@ -309,6 +309,7 @@ void main(){ vec2 px=1./vec2(textureSize(uX,0)); float d0=z(v),c0=abs(coc(d0)),R
 const CFRAG = `#version 300 es
 precision highp float; in vec2 v; uniform sampler2D uX,uB1,uV,uD; uniform vec4 uPj,uG; uniform vec4 uH; uniform vec3 uGa,uGb; uniform float uT,uAO,uVo,uFw; out vec4 o;
 vec3 aces(vec3 x){return clamp((x*(2.51*x+.03))/(x*(2.43*x+.59)+.14),0.,1.);}
+float h2(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);} float n2(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h2(i),h2(i+vec2(1.,0.)),f.x),mix(h2(i+vec2(0.,1.)),h2(i+1.),f.x),f.y);}
 float zz(vec2 u){vec2 s=vec2(textureSize(uD,0));float d=textureLod(uD,(floor(u*s-.25)+.5)/s,0.).r*2.-1.;return uPj.y/(d+uPj.x);}
 vec4 bl_(vec2 u,float z0){vec2 s=vec2(textureSize(uV,0)),y=u*s-.5,b=floor(y),f=y-b;float W=0.;vec4 a=vec4(0.);
   for(int j=0;j<2;j++)for(int i=0;i<2;i++){vec2 q=(b+vec2(i,j)+.5)/s;float w=((i==0?1.-f.x:f.x)+.01)*((j==0?1.-f.y:f.y)+.01)*(exp(-abs(zz(q)-z0)/z0*60.)+1e-5);a+=textureLod(uV,q,0.)*w;W+=w;}
@@ -328,7 +329,9 @@ void main(){ vec2 u=v,c=u-.5; float e=dot(c,c);
   x*=mix(uGa,uGb,smoothstep(0.,.75,l)); x=mix(vec3(l),x,uG.z*(1.-uH.x*.75));
   x*=1.-smoothstep(.12,.62,e)*uG.w; 
   float inf=uH.y*smoothstep(.1,.48,e+.04*sin(uT*1.6)); x=mix(x,x*vec3(1.05,.42,.36)+vec3(.05,.004,.0),inf*.75);
-  x=mix(x,vec3(.55,.05,.03)*(.35+l),uH.z*smoothstep(.0,.5,e+.08)*.8);
+  /* hurt: it comes in from the edges, dark and wet, the way it runs into an eye. The middle stays clear: you still have to see what did it */
+  if(uH.z>.004){float n=n2(u*vec2(6.,4.)+2.3)*.55+n2(u*vec2(17.,11.)+7.1)*.30+n2(u*vec2(49.,33.))*.15,k=sqrt(e)*1.414+(n-.5)*.46,a=1.06-.66*uH.z,b=smoothstep(a,a+.30,k),w=smoothstep(a-.03,a+.06,k)*(1.-smoothstep(a+.06,a+.24,k));
+    x=mix(x,x*vec3(.30,.045,.035)+vec3(.085,.005,.003)*(.35+.9*n),b*.94);x+=vec3(.10,.008,.004)*w*(.3+l)*uH.z;x=mix(x,vec3(l)*vec3(1.05,.93,.90),.30*uH.z);}
   x*=uH.w; o=vec4(pow(x,vec3(1./2.2)),l); }`;
 const FFRAG = `#version 300 es
 precision highp float; in vec2 v; uniform sampler2D uX; uniform vec2 uPx; uniform float uT,uGr,uShp; out vec4 o;

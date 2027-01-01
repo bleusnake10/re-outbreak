@@ -108,6 +108,8 @@ class MB {
   }
   cyl(x, y, z, r, h, st, seg = 16, r1 = r) { return this.rod([x, y, z], [x, y + h, z], r, r1, st, seg); }
   /* pipe along a polyline */
+  /* one round skin through all the points, with no joints in it: cable, hose, rope */
+  hose(pts, r, st, seg = 9) { const U = v => { const l = Math.hypot(...v) || 1; return v.map(x => x / l); }, X = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]]; let u = null; return this.loft(pts.map((p, i) => { const a = pts[Math.max(0, i - 1)], c = pts[Math.min(pts.length - 1, i + 1)], t = U(c.map((v, k) => v - a[k])); if (!u) u = U(X(t, Math.abs(t[1]) < .9 ? [0, 1, 0] : [1, 0, 0])); const k = u[0] * t[0] + u[1] * t[1] + u[2] * t[2]; u = U(u.map((v, j) => v - t[j] * k)); const q = Array.isArray(r) ? r[i] : r; return { p, r: [q, q], u, v: X(t, u), st }; }), seg); }
   pipe(pts, r, st, seg = 8) { for (let i = 0; i < pts.length - 1; i++) this.rod(pts[i], pts[i + 1], r, r, st, seg); for (let i = 1; i < pts.length - 1; i++) this.ball(...pts[i], r * 1.25, st, 8, 6); return this; }
   ball(x, y, z, r, st, seg = 12, rows = 8, sy = 1, sz = 1) {
     const rings = []; for (let i = 0; i <= rows; i++) { const a = -PI / 2 + PI * i / rows, c = Math.max(.002, Math.cos(a)); rings.push({ p: [x, y + Math.sin(a) * r * sy, z], r: [c * r, c * r * sz], st, b: this.b.slice() }); }

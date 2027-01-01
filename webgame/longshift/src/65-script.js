@@ -60,7 +60,7 @@ const Script = {
   /* has everybody finished, one way or another? */
   over(dt) {
     const V = G.v, H = G.party.filter(a => a.ctl !== 'ai'), left = H.filter(a => alive(a)), walking = H.some(a => a.fi && G.foes.some(f => f.pc === a.i)), S = SCN[G.scn]; if (S.waits && G.party.some(a => a.saved) && !left.length && !walking && S.waits(G.flags, V)) { V.wait = 0; return; } if (G.party.some(a => a.saved) && !left.length && !walking) { const waiting = G.party.some(a => a.ctl === 'ai' && able(a) && a.room === V.exit && !(V.clock && V.clock.t <= 0)); V.wait = (V.wait || 0) + dt; if (!waiting && V.wait > 1.5 || V.wait > 9) return Game.finish(true); return; } V.wait = 0;
-    if (!left.length && !walking) { V.fail = (V.fail || 0) + dt; if (V.fail > 2.5) Game.finish(false, H.some(a => a.left) ? 'left' : 'turned'); return; }
+    if (!left.length && !walking) { V.fail = (V.fail || 0) + dt; if (V.fail > 2.5) Game.finish(false, H.some(a => a.left) ? 'left' : H.every(a => a.put) ? 'kept' : 'turned'); return; }
     const up = G.party.some(a => able(a)), self = left.some(a => a.inv.some(i => i && ITEMS[i.k].hp) || grit(a)); V.fail = !up && !self ? (V.fail || 0) + dt : 0; if (V.fail > 7) Game.finish(G.party.some(a => a.saved), 'down');
   },
   step(dt) {

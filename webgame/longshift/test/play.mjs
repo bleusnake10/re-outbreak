@@ -1,4 +1,4 @@
-// node test/play.mjs <reel|water|dam> <gentle|normal|hard|grim> <seeds, comma> <party, comma> [most minutes]
+// node test/play.mjs <reel|water|lab|dam> <gentle|normal|hard|grim> <seeds, comma> <party, comma> [most minutes]
 // The computer plays whole nights by the plans in plans.js, without drawing. The first of the party is the player, the rest are partners.
 // SLOW=1 stops 14 to 40 seconds after every step, like somebody reading and looking round. PATIENT=1 looks for everything first.
 // RELOAD=1 saves and loads again at every doorway and lists anything that came back different. LS=<file> tests another build.

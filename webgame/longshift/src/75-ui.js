@@ -67,7 +67,7 @@ const UI = {
     tapped($('callb'), q => { const b = q.closest('button'); if (b) { this.call(false); Do('shout', +b.dataset.o); } });
   },
   show(id, from) {
-    if (from) this.from = from; else if (!['set', 'how', 'rec'].includes(id)) this.from = null; if (id === null && G && G.mode === 'title') id = 'title'; if (id === null && G && G.mode === 'over') id = 'over'; this.cur = id; for (const s of document.querySelectorAll('.screen')) s.hidden = s.id !== 's-' + id; document.body.classList.toggle('playing', !!G && G.mode === 'play' && !id); if (id) { this.bag(false); this.call(false); In.tAim = false; document.querySelector('.tb.aim').classList.remove('on'); } if (id === 'pause') this.map(); if (id === 'title') $('b-cont').hidden = !Store.get('save');
+    if (from) this.from = from; else if (!['set', 'how', 'rec'].includes(id)) this.from = null; if (id === null && G && G.mode === 'title') id = 'title'; if (id === null && G && G.mode === 'over') id = 'over'; this.cur = id; for (const s of document.querySelectorAll('.screen')) s.hidden = s.id !== 's-' + id; document.body.classList.toggle('playing', !!G && G.mode === 'play' && !id); if (id) { this.bag(false); this.call(false); In.tAim = false; document.querySelector('.tb.aim').classList.remove('on'); } if (id === 'set') $('o-now').textContent = R3.says(); if (id === 'pause') this.map(); if (id === 'title') $('b-cont').hidden = !Store.get('save');
     const f = id && ($('s-' + id).querySelector('button.pri:not([hidden])') || $('s-' + id).querySelector('button:not([hidden])')); if (f && !In.touch) f.focus({ preventScroll: true }); In.flush(); In.k = {};
   },
   /* of these, the nearest one that way */

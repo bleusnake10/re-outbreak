@@ -135,8 +135,8 @@ const Fx = {
     };
     for (const z of G.zones) if (z.room === room) { if (z.k === 'fire') lay(z.x, z.z, z.r * 1.1, [.012, .010, .008], .95, 2, .9, z.id * .137 % 1); else lay(z.x, z.z, z.r * 1.15 * smooth(0, .4, z.t), [.46, .35, .17], .34, 1, .95 * Math.min(1, (z.l - z.t) * .4), z.id * .137 % 1); }
     for (const m of this.marks) if (m.room === room) { const o = smooth(15, 150, m.t); lay(m.x, m.z, m.r * smooth(0, .8, m.t), m.w ? [.42, .33, .17] : [.086 - .034 * o, .0075 - .001 * o, .0058], m.w ? .36 : .13 + .27 * o, m.w ? 1 : 0, .96, m.c); }
-    if (!n) return null; const gl = R3.gl; if (!this.pm) { const I = []; for (let q = 0; q < N; q++) for (let i = 0; i < 4; i++) { const a = q * 9 + (i >> 1) * 3 + (i & 1); I.push(a, a + 3, a + 4, a, a + 4, a + 1); } this.pm = R3.mesh({ n: N * 9, v: D, i: I }); }
-    gl.bindBuffer(gl.ARRAY_BUFFER, this.pm.vb); gl.bufferSubData(gl.ARRAY_BUFFER, 0, D.subarray(0, n * 9 * VS)); this.pm.n = n * 24; return this.pm;
+    if (!n) return null; const gl = R3.gl; if (!this.pm) { const I = []; for (let q = 0; q < N; q++) for (let i = 0; i < 4; i++) { const a = q * 9 + (i >> 1) * 3 + (i & 1); I.push(a, a + 3, a + 4, a, a + 4, a + 1); } for (let i = n * 9; i < N * 9; i++) D[i * VS + 10] = P.spill; this.pm = R3.mesh({ n: N * 9, v: D, i: I }); }
+    R3.refill(this.pm, D, n * 9, n * 24); return this.pm;
   },
   pack(room, extra) {
     const d = R3.pdata, S_ = Stage.get(room); let n = 0; const put = (x, y, z, s, c, a, vx, vy, vz, k) => { if (n >= 2990) return; const o = n++ * 12; d[o] = x; d[o + 1] = y; d[o + 2] = z; d[o + 3] = s; d[o + 4] = c[0]; d[o + 5] = c[1]; d[o + 6] = c[2]; d[o + 7] = a; d[o + 8] = vx; d[o + 9] = vy; d[o + 10] = vz; d[o + 11] = k; };

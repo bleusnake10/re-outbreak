@@ -3,8 +3,8 @@
    0 painted plaster, 1 painted steel, 2 concrete cast against boards, 3 a trodden floor, 4 dirt and scratches, 5 timber, 6 frost, 7 old glaze, 8 brick.
    Red and green are how the surface leans; blue is where it gives way first, or what lies deep; alpha is a second tale, a different one for each */
 const STUFF = { n: 9, size: [[2, 2], [1.2, 1.2], [2.4, 2.4], [3, 3], [1, 1], [1.6, .4], [1.5, 1.5], [.6, .6], [1.92, 1.968]] };
-const MFRAG = `#version 300 es
-precision highp float; in vec2 v; uniform int uLy; out vec4 o;
+const MFRAG = ly => `#version 300 es
+precision highp float; in vec2 v; const int uLy=${ly}; out vec4 o;
 float H(vec2 p,float s){p=fract((p+s*17.13)*vec2(.1031,.1030));p+=dot(p,p.yx+33.33);return fract((p.x+p.y)*p.x*43.7);}
 float vn(vec2 u,vec2 q,float s){vec2 p=u*q,i=floor(p),f=p-i;f=f*f*f*(f*(f*6.-15.)+10.);vec2 j=mod(i+1.,q);i=mod(i,q);return mix(mix(H(i,s),H(vec2(j.x,i.y),s),f.x),mix(H(vec2(i.x,j.y),s),H(j,s),f.x),f.y);}
 float fb(vec2 u,vec2 q,float s,int n){float f=0.,a=.5,w=0.;for(int i=0;i<n;i++){f+=a*vn(u,q,s+float(i)*3.7);w+=a;a*=.54;q*=2.;}return clamp((f/w-.5)*1.7+.5,0.,1.);}
@@ -64,14 +64,15 @@ void main(){ vec4 t=texture(uX,v); float s=.01*.5; vec2 g=vec2(texture(uX,v+vec2
   if(uLy==1){a=0.;for(int i=1;i<40;i++){float k=float(i)/40.,x=(texture(uX,vec2(v.x*2.+.3,v.y*.5+k*.2)).g-.5)*.012*k;for(int j=-1;j<=1;j++)a+=smoothstep(.735,.80,texture(uX,v+vec2(x+float(j)*(.0011+.0016*k),k*.26)).g)*pow(1.-k,1.6);}a=clamp(a*.075,0.,1.)*(.45+.85*texture(uX,vec2(v.x*3.,v.y*.06)).g);}
   o=vec4(clamp(g*.5+.50196,0.,1.),t.g,a); }`;
 Object.assign(R3, {
-  makeStuff() {
-    const gl = this.gl, N = this.soft ? 128 : window.__mt || (In.touch ? 512 : 1024), lv = Math.log2(N) + 1, t = gl.createTexture(), f = gl.createFramebuffer(), A = this.target(N, N, 1); gl.bindTexture(gl.TEXTURE_2D, A.t); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.REPEAT); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.REPEAT); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.NEAREST); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.NEAREST);
-    gl.activeTexture(gl.TEXTURE13); gl.bindTexture(gl.TEXTURE_2D_ARRAY, t); gl.texStorage3D(gl.TEXTURE_2D_ARRAY, lv, gl.RGBA8, N, N, STUFF.n); for (const [k, v] of [[gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR], [gl.TEXTURE_WRAP_S, gl.REPEAT], [gl.TEXTURE_WRAP_T, gl.REPEAT]]) gl.texParameteri(gl.TEXTURE_2D_ARRAY, k, v); const an = gl.getExtension('EXT_texture_filter_anisotropic'); if (an) gl.texParameterf(gl.TEXTURE_2D_ARRAY, an.TEXTURE_MAX_ANISOTROPY_EXT, 8);
-    gl.disable(gl.DEPTH_TEST); gl.disable(gl.BLEND); gl.viewport(0, 0, N, N); gl.bindVertexArray(this.empty); this.tex(11, A.t);
-    for (let i = 0; i < STUFF.n; i++) {
-      gl.useProgram(this.pM1.p); gl.uniform1i(this.pM1.u.uLy, i); gl.bindFramebuffer(gl.FRAMEBUFFER, A.f); gl.drawArrays(gl.TRIANGLES, 0, 3);
-      gl.useProgram(this.pM2.p); gl.uniform1i(this.pM2.u.uLy, i); gl.uniform2f(this.pM2.u.uPx, 1 / N, 1 / N); gl.uniform2f(this.pM2.u.uPh, STUFF.size[i][0] / N, STUFF.size[i][1] / N); gl.bindFramebuffer(gl.FRAMEBUFFER, f); gl.framebufferTextureLayer(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, t, 0, i); gl.drawArrays(gl.TRIANGLES, 0, 3);
-    }
-    gl.bindVertexArray(null); gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.deleteFramebuffer(f); this.free(A); gl.activeTexture(gl.TEXTURE13); gl.generateMipmap(gl.TEXTURE_2D_ARRAY); gl.activeTexture(gl.TEXTURE0); return t;
+  /* somewhere to put them */
+  oven() {
+    const gl = this.gl, N = this.soft ? 256 : window.__mt || (In.touch || Opt.quality === 'low' ? 512 : 1024), t = this.stuff = gl.createTexture(); gl.activeTexture(gl.TEXTURE13); gl.bindTexture(gl.TEXTURE_2D_ARRAY, t); gl.texStorage3D(gl.TEXTURE_2D_ARRAY, Math.log2(N) + 1, gl.RGBA8, N, N, STUFF.n); for (const [k, v] of [[gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR], [gl.TEXTURE_WRAP_S, gl.REPEAT], [gl.TEXTURE_WRAP_T, gl.REPEAT]]) gl.texParameteri(gl.TEXTURE_2D_ARRAY, k, v); this.slant(gl.TEXTURE_2D_ARRAY, 8); gl.activeTexture(gl.TEXTURE0); this.bk = { N, f: gl.createFramebuffer(), A: null, n: 0 };
+  },
+  /* one surface, whenever its program is done; the program is not wanted after that */
+  bake(M) {
+    const gl = this.gl, q = this.bk, N = q.N, i = M.bake, W = this.link(this.pM2); if (!q.A) { q.A = this.target(N, N, 1); gl.bindTexture(gl.TEXTURE_2D, q.A.t); for (const [k, v] of [[gl.TEXTURE_WRAP_S, gl.REPEAT], [gl.TEXTURE_WRAP_T, gl.REPEAT], [gl.TEXTURE_MIN_FILTER, gl.NEAREST], [gl.TEXTURE_MAG_FILTER, gl.NEAREST]]) gl.texParameteri(gl.TEXTURE_2D, k, v); }
+    gl.disable(gl.DEPTH_TEST); gl.disable(gl.BLEND); gl.disable(gl.CULL_FACE); gl.viewport(0, 0, N, N); gl.bindVertexArray(this.empty); this.tex(11, this.noise); gl.useProgram(M.p); gl.bindFramebuffer(gl.FRAMEBUFFER, q.A.f); gl.drawArrays(gl.TRIANGLES, 0, 3); this.tex(11, q.A.t);
+    gl.useProgram(W.p); gl.uniform1i(W.u.uLy, i); gl.uniform2f(W.u.uPx, 1 / N, 1 / N); gl.uniform2f(W.u.uPh, STUFF.size[i][0] / N, STUFF.size[i][1] / N); gl.bindFramebuffer(gl.FRAMEBUFFER, q.f); gl.framebufferTextureLayer(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, this.stuff, 0, i); gl.drawArrays(gl.TRIANGLES, 0, 3); gl.bindVertexArray(null); gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.deleteProgram(M.p); this.tex(11, this.noise);
+    if (++q.n < STUFF.n) return; gl.deleteFramebuffer(q.f); this.free(q.A); this.bk = null; gl.activeTexture(gl.TEXTURE13); gl.bindTexture(gl.TEXTURE_2D_ARRAY, this.stuff); gl.generateMipmap(gl.TEXTURE_2D_ARRAY); gl.activeTexture(gl.TEXTURE0); this.baked = 1;
   }
 });

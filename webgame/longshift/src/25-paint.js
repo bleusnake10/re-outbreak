@@ -102,7 +102,7 @@ const Paint = {
 const Looks = {
   have: new Set(), q: 0, budget: 22e6,
   need(ids) {
-    People.need(ids); ids = [...new Set(ids)].filter(i => LOOKS[i] && !People.on(i)); if (!ids.length) return;
+    this.ask = ids; People.need(ids); ids = [...new Set(ids)].filter(i => LOOKS[i] && !People.on(i)); if (!ids.length) return;
     if (ids.every(i => this.have.has(i)) && this.made === this.budget) return; for (const k in Mesh) if (k.startsWith('c_')) { if (R3.gl) R3.freeMesh(Mesh[k]); delete Mesh[k]; } this.made = this.budget; this.have = new Set(ids); if (!R3.gl) return;
     const cols = ids.length > 9 ? 3 : 2, rows = Math.ceil(ids.length / cols), lim = R3.gl.getParameter(R3.gl.MAX_TEXTURE_SIZE), q = Math.min(3, lim / (cols * 1152), lim / (rows * 256), Math.sqrt(this.budget / (ids.length * 1152 * 256))), c = document.createElement('canvas'); c.width = Math.floor(cols * 1152 * q); c.height = Math.floor(rows * 256 * q); const g = c.getContext('2d'), W = cols * 1152, H = rows * 256; g.scale(c.width / W, c.height / H); g.fillStyle = '#777'; g.fillRect(0, 0, W, H); this.q = q;
     ids.forEach((id, n) => { const o = LOOKS[id], rg = mulberry([...id].reduce((s, c) => s * 31 + c.charCodeAt(0) | 0, 7)), out = SK[id] = {}; let x = (n % cols) * 1152; const y = Math.floor(n / cols) * 256; for (const [k, w, h] of [['head', 384, 256], ['torso', 384, 256], ['leg', 256, 256], ['arm', 128, 256]]) { g.save(); g.translate(x, y); g.beginPath(); g.rect(0, 0, w, h); g.clip(); Paint[k](g, w, h, o, rg); g.restore(); out[k] = [(x + 1) / W, (y + 1) / H, (x + w - 1) / W, (y + h - 1) / H]; x += w; } }); R3.setAtlas(c, 'skins'); c.width = c.height = 1;

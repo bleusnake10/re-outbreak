@@ -46,6 +46,15 @@ Phones and tablets get buttons on the screen. "How to play" in the menu shows th
 
 The game saves at every doorway. A shared night is not saved.
 
+## If it runs slowly
+
+The game looks at what your graphics chip manages and sets itself: it starts plain, and adds shadows, reflections, rain and film grain one after another for as long as the picture stays smooth. *Settings, Picture* shows what it is doing, and can hold it at Low.
+
+* The first time it opens, the loading screen takes longest. The browser keeps the work for next time.
+* If the graphics chip has let go of the page once (a black screen, "The graphics chip dropped the game"), **close every window of the browser and open it again**. Some browsers go on without the chip after that until they are restarted.
+* The game now gets over it by itself where the browser lets it. If not, *Go on, plainer* starts again at your last doorway with a simpler picture.
+* On a laptop with two graphics chips, give the browser the stronger one in the system's graphics settings.
+
 ## Playing together
 
 Up to four people, each on their own machine. Whoever opens the night runs it for everybody, so that tab has to stay in front: if it goes to the background, everybody's night stops until it comes back. If somebody drops out for good, the computer walks on for them.

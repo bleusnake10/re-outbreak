@@ -194,6 +194,20 @@ only what their hands are doing.
 - **It is not a guess that both see the same night.** `test/coop.mjs` keeps every picture the host sent and compares the two worlds
   at the same moment, with no tolerance.
 
+## How it is drawn (`src/20-render.js`, `src/21-stuff.js`)
+
+* **One small program for each stuff.** Skin, tile, brick, water and so on are 49 programs of their own, and 72 with everything else. Before, one
+  program held them all. Windows browsers hand it to Microsoft's Direct3D compiler, which runs both sides of every `if` and lifts the picture reads
+  out of them; that one did not finish within nine minutes, and the browser gave up on the chip first. The longest of the new ones takes about a
+  second and a half with that same compiler. `KT` in the renderer says which stuffs a room needs, and only those are waited for.
+* **There is always something to look at.** A plain program that compiles at once draws everything until the proper ones are ready. It is also what very
+  weak machines stay on. Its light, frost and highlights have been measured against the full ones, room by room.
+* **It climbs a ladder.** Eleven rungs, from plain to everything. It starts low, goes up while pictures take less time than they may, and comes down at once
+  when they do not. Where it got to is kept for next time, under the name of the chip.
+* **Losing the chip is not the end.** The place is saved, everything on the chip is made again, one rung plainer, and the night goes on. If the browser does not
+  give the chip back, a button starts again from the last doorway, plainer.
+* Reflections of a room are drawn once, when you come in, with the plain program. `GLOW_` in `src/45-stage.js` makes up for the difference, room by room.
+
 ## The picture on the screen (`src/48-film.js`, `tools/film.mjs`)
 
 The film is a rule of the first night (while it runs, they sit still), so it has to be a film. *The Lantern Keeper*, its

@@ -52,14 +52,13 @@ const NightPrint = {
     gl.texParameteri(T,gl.TEXTURE_WRAP_T,gl.MIRRORED_REPEAT);
     gl.texParameteri(T,gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR);
     gl.texParameteri(T,gl.TEXTURE_MAG_FILTER,gl.LINEAR);
-    const af=gl.getExtension('EXT_texture_filter_anisotropic');
-    if(af && !R3.soft) gl.texParameterf(T,af.TEXTURE_MAX_ANISOTROPY_EXT,Math.min(4,gl.getParameter(af.MAX_TEXTURE_MAX_ANISOTROPY_EXT)));
+    R3.slant(T,4);
     gl.generateMipmap(T); gl.activeTexture(gl.TEXTURE0);
   },
   /* Phong subdivision on the close model only. Blend four influences at
      each shared edge and keep the original shadow and distance indices. */
   refine(m){
-    if(R3.level<1 || !m.pk) return m;
+    if(!(R3.level>1 || R3.rung>7) || !m.pk) return m;
     const v=m.v,I=m.i,parts=m.parts.filter(p=>p.k==='skin'||p.k==='eye'||(p.k==='cloth'&&R3.level>1)||p.k==='teeth');
     if(!parts.length)return m;
     let n=m.n,tot=0;
@@ -316,7 +315,7 @@ const NightPrint = {
       k.smear('k_hands','N',.076,1.38,.65,.64,'wet',{out:.057});
       k.smear('k_run','N',.114,.78,.43,.98,'wet',{out:.06});
       k.glass(.24,-2.59,.52,35,0x86aaa0,293);
-      k.tins(2.13,-2.84,4,194);
+      k.tins(3.12,-3.36,4,194);
     }else if(id==='l_works'){
       cable([-4.2,4.24,-.92],[1.76,4.25,-3.6],1.2,.016);
       cable([-.44,4.22,-3.6],[5.9,4.19,-3.56],1.58,.026);

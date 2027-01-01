@@ -98,9 +98,9 @@ const People = {
   },
   image(n) { return (this.tex[n] || (this.tex[n] = { p: this.image_(n) })).p; },
   async image_(n) {
-    await 0; const gl = R3.gl, E = this.tex[n], u = asset(n); if (!u) return; const B = new Blob([u], { type: 'image/webp' }), reel = n.startsWith('film'), lim = ([1024, 1536, 2048, 4096][R3.level] || 2048) * (reel ? 2 : 1); let im; try { im = await createImageBitmap(B, { premultiplyAlpha: 'none', colorSpaceConversion: 'none' }); } catch (e) { im = new Image(); im.src = URL.createObjectURL(B); await im.decode(); }
+    await 0; const gl = R3.gl, E = this.tex[n], u = asset(n); if (!u) return; const B = new Blob([u], { type: 'image/webp' }), reel = n.startsWith('film'), lim = (R3.L.tex || 1024) * (reel ? 2 : 1); let im; try { im = await createImageBitmap(B, { premultiplyAlpha: 'none', colorSpaceConversion: 'none' }); } catch (e) { im = new Image(); im.src = URL.createObjectURL(B); await im.decode(); }
     if (im.width > lim) { const h = Math.round(im.height * lim / im.width); try { const b = await createImageBitmap(im, { resizeWidth: lim, resizeHeight: h, resizeQuality: 'high', premultiplyAlpha: 'none', colorSpaceConversion: 'none' }); im = b; } catch (e) { /* the full size does no harm */ } }
-    const t = gl.createTexture(); gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, t); gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false); gl.texImage2D(gl.TEXTURE_2D, 0, reel ? gl.R8 : gl.RGBA, reel ? gl.RED : gl.RGBA, gl.UNSIGNED_BYTE, im); gl.generateMipmap(gl.TEXTURE_2D); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR); const a = gl.getExtension('EXT_texture_filter_anisotropic'); if (a) gl.texParameterf(gl.TEXTURE_2D, a.TEXTURE_MAX_ANISOTROPY_EXT, 8); if (im.close) im.close(); E.t = t;
+    const t = gl.createTexture(); gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, t); gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false); gl.texImage2D(gl.TEXTURE_2D, 0, reel ? gl.R8 : gl.RGBA, reel ? gl.RED : gl.RGBA, gl.UNSIGNED_BYTE, im); gl.generateMipmap(gl.TEXTURE_2D); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR); R3.slant(gl.TEXTURE_2D, R3.L.an || 4); if (im.close) im.close(); E.t = t;
   },
   tx(n) { return n && this.tex[n] && this.tex[n].t; },
 

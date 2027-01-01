@@ -1,6 +1,6 @@
 /* ---------- who they are and what the night does to them ---------- */
 const KIT = {
-  valerie: { hp: 100, fev: 2.2, own: ['axe', 0], inv: [], aim: 1.1, spc: 5, spn: 'Duck', skill: 'Ducks under a grab, and they lose track of her. Her climbing axe is always on her belt.' },
+  valerie: { hp: 100, fev: 2.2, own: ['climber', 0], inv: [], aim: 1.1, spc: 5, spn: 'Duck', skill: 'Ducks under a grab, and they lose track of her. Her climbing axe is always on her belt.' },
   theo: { hp: 110, fev: 1.8, own: ['pills', 1], inv: [], aim: .9, med: 1.5, spc: 18, spn: 'Tend', skill: 'Has people back on their feet in a second. Medicine goes further in his hands.' },
   marcus: { hp: 105, fev: 2.4, own: ['baton', 0], inv: [], aim: 1.5, spc: 10, spn: 'Steady shot', skill: 'Finds his aim at once, and his steady shot drops anything it hits.' },
   kira: { hp: 90, fev: 2.2, own: ['picks', 1], inv: [], aim: 1.2, spc: 4, spn: 'Slip', skill: 'Opens most small locks with no key. Slips back out of reach, and her next shot is a hard one.' },
@@ -51,7 +51,7 @@ function newFoe(ty, room, x, z, o = {}) {
   const d = FOE[ty], D = DF(), f = Object.assign({ foe: 1, ty, id: foeId++, room, x, y: 0, z, yaw: rnd() * TAU, hp: d.hp * (d.boss ? D.boss * (.55 + .45 * G.party.length / 3) * (G.party.length < 2 ? d.one || 1 : G.party.length < 3 ? d.two || 1 : 1) : D.foe * rr(.8, 1.2)), st: 'idle', t: 0, ph: rnd() * 9, sp: 0, v: 0, pace: rr(.55, 1.0) * (D.more > 1 ? 1.12 : 1), rises: 0, think: rnd(), cool: 0, hurtT: 0, kx: 0, kz: 0, poise: 0, moan: rr(1, 8), alert: 0, crawl: 0, burn: 0 }, o);
   f.mhp = o.mhp || f.hp; if (ty === 'walker' && !f.look) f.look = 'w_' + pick(SCN[G.scn].crowd); f.rig = foeRig(f); G.foes.push(f); return f;
 }
-function foeRig(f) { return f.ty === 'lurcher' ? new HoundRig(.96 + (f.id * 37 % 7) * .013) : new Rig(FOE[f.ty].sc || bodyScale(f.look || f.ty) * (.98 + (f.id * 37 % 7) * .007), bodyWide(f.ty === 'usher' ? 'usherB' : f.ty === 'chandler' ? 'chand' : f.look || f.ty)); }
+function foeRig(f) { return f.ty === 'lurcher' ? new HoundRig(.96 + (f.id * 37 % 7) * .013) : new Rig(FOE[f.ty].sc || bodyScale(f.look || f.ty) * (.98 + (f.id * 37 % 7) * .007), bodyWide(GIANT_[f.ty] || f.look || f.ty)); }
 const drop = (room, x, z, k, n = 1, o) => { const it = Object.assign({ room, x, y: 0, z, k, n, ry: rnd() * TAU, id: 'i' + (foeId++), t: 0 }, o); const s = Stage.get(room); if (!it.y) it.y = Stage.ht(s, x, z); G.items.push(it); return it; };
 /* named callbacks on game time: these survive a save */
 const Late = {}, after = (t, f, ...a) => G.later.push({ f, a, t: G.t + t });
@@ -189,14 +189,12 @@ const Act = {
   special(a) {
     if (a.st !== 'free' || a.spT > 0) { if (a.spT > 1.5 && a.ctl !== 'ai') tell(a, `${a.k.spn}: ${Math.ceil(a.spT)} s`, 1); return false; } const yw = a.I && a.I.vy !== undefined ? a.I.vy : a.yaw, f = [Math.sin(yw), Math.cos(yw)], go = (st, o) => { this.set(a, st, o); a.spT = a.k.spc; return true; };
     switch (a.id) {
-      case 'ines': { go('flash', { dur: .5 }); a.tyw = yw; Fx.go('flash', a.room, a.x + f[0] * .4, a.y + 1.3, a.z + f[1] * .4, 4); sfx('flashb', a); let n = 0; for (const o of G.foes) if (o.room === a.room && !['dead', 'down'].includes(o.st) && !Stage.apart(a, o) && dist2(a, o) < 5.5 && Math.abs(angDiff(yw, Math.atan2(o.x - a.x, o.z - a.z))) < 1) { if (o.grab) release(o); if (o.ty === 'porter') { Porter.dazzle(o, a); continue; } if (FOE[o.ty].boss && o.ty !== 'usher') { o.cool += 1; continue; } o.st = 'stagger'; o.t = 0; o.dur = o.ty === 'usher' ? 1.6 : rr(2.4, 3.4); n++; } return n; }
-      case 'dov': a.tyw = yw; return go('charge', { dur: .7, hitl: [] });
-      case 'ada': { const b = G.party.filter(b => b !== a && alive(b) && b.room === a.room && !Stage.apart(a, b) && dist2(a, b) < 1.9).sort((p, q) => p.hp / p.mhp - q.hp / q.mhp)[0]; const t = b && (b.st === 'down' || b.hp < b.mhp * .8 || b.bleed) ? b : a; go('help', { dur: .7, tend: 1, tg: t }); if (t !== a) this.face(a, t.x, t.z); return true; }
-      case 'cal': a.crit = 1.6; a.ifr = Math.max(a.ifr, .45); return go('slip', { dur: .42, dir: [-f[0] * 4.6, -f[1] * 4.6] });
-      case 'priya': a.ifr = Math.max(a.ifr, .95); a.unseen = 2.2; for (const o of G.foes) if (o.tg === a) { o.tg = null; o.think = 1.2; } return go('duck', { dur: .9 });
-      case 'tom': a.tyw = yw; return go('sweep', { dur: .7 });
-      case 'june': { const l = hyp(a.I.mx, a.I.mz), d = l > .2 ? [a.I.mx / l, a.I.mz / l] : [-f[0], -f[1]]; a.ifr = Math.max(a.ifr, .5); return go('roll', { dur: .5, dir: [d[0] * 5.2, d[1] * 5.2] }); }
-      case 'walt': { const D = Bag.def(a); if (!D || D.type !== 'gun') { tell(a, 'He wants a gun in his hand for that.'); return false; } a.sure = 1; a.steady = 1; a.spT = a.k.spc; tell(a, 'Steady. Fire when ready.', 1.4); return true; }
+      case 'mateo': a.tyw = yw; return go('charge', { dur: .7, hitl: [] });
+      case 'theo': { const b = G.party.filter(b => b !== a && alive(b) && b.room === a.room && !Stage.apart(a, b) && dist2(a, b) < 1.9).sort((p, q) => p.hp / p.mhp - q.hp / q.mhp)[0]; const t = b && (b.st === 'down' || b.hp < b.mhp * .8 || b.bleed) ? b : a; go('help', { dur: .7, tend: 1, tg: t }); if (t !== a) this.face(a, t.x, t.z); return true; }
+      case 'kira': a.crit = 1.6; a.ifr = Math.max(a.ifr, .45); return go('slip', { dur: .42, dir: [-f[0] * 4.6, -f[1] * 4.6] });
+      case 'valerie': a.ifr = Math.max(a.ifr, .95); a.unseen = 2.2; for (const o of G.foes) if (o.tg === a) { o.tg = null; o.think = 1.2; } return go('duck', { dur: .9 });
+      case 'elena': { const l = hyp(a.I.mx, a.I.mz), d = l > .2 ? [a.I.mx / l, a.I.mz / l] : [-f[0], -f[1]]; a.ifr = Math.max(a.ifr, .5); return go('roll', { dur: .5, dir: [d[0] * 5.2, d[1] * 5.2] }); }
+      case 'marcus': { const D = Bag.def(a); if (!D || D.type !== 'gun') { tell(a, 'He wants a gun in his hand for that.'); return false; } a.sure = 1; a.steady = 1; a.spT = a.k.spc; tell(a, 'Steady. Fire when ready.', 1.4); return true; }
     }
   }
 };
@@ -207,7 +205,7 @@ const nearestFoe = (a, r, ok) => { let b = null, bd = r; for (const f of G.foes)
 const meant = (a, r, ok) => { const v = a.I && a.I.vy; if (v === undefined) return nearestFoe(a, r, ok); let b = null, bs = 1e9; for (const f of G.foes) { if (f.room !== a.room || f.st === 'dead' || (ok && !ok(f)) || Stage.apart(a, f)) continue; const d = dist2(a, f) - FOE[f.ty].r * .5, q = Math.abs(angDiff(v, Math.atan2(f.x - a.x, f.z - a.z))); if (d > r || q > (d < .9 ? 2.3 : 1.25)) continue; const s = d + q * 1.1; if (s < bs) { bs = s; b = f; } } return b; };
 /* how fast they come round to it, in radians a second */
 const TURNS = { swing: 17, shove: 20, stomp: 16, charge: 20, sweep: 18, flash: 20, toss: 14, help: 12, work: 9 };
-const noiseAt = (a, r) => { Pack.noise(a.room, a.x, a.z, r, a.person ? a : null); if (typeof Porter !== 'undefined') Porter.noise(a, r); for (const f of G.foes) if (f.room === a.room && f.ty !== 'lurcher' && (f.st === 'idle' || f.st === 'slump') && dist2(a, f) < r) f.alert = Math.max(f.alert, .4 + rnd() * .8); };
+const noiseAt = (a, r) => { Pack.noise(a.room, a.x, a.z, r, a.person ? a : null); Hunt.noise(a, r); for (const f of G.foes) if (f.room === a.room && f.ty !== 'lurcher' && (f.st === 'idle' || f.st === 'slump') && dist2(a, f) < r) f.alert = Math.max(f.alert, .4 + rnd() * .8); };
 const threat = (a, r = 7) => G.foes.some(f => f.room === a.room && !['dead', 'down', 'idle', 'slump'].includes(f.st) && dist2(a, f) < r);
 /* the thing a gun or a throw will go for */
 function aimAt(p) {

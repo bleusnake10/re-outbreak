@@ -9,6 +9,9 @@ const ITEMS = {
   lance: { n: 'Steam lance', type: 'gun', mag: 60, ammo: 'none', dmg: 6, rate: .08, range: 4.2, steam: 1, d: 'Wet steam from the boiler main. Wax hates it.' },
   can: { n: 'Lacquer can', type: 'gun', mag: 26, ammo: 'none', dmg: 9, rate: .09, range: 3.6, flame: 1, d: 'Hairdresser’s size. With a lighter taped to the nozzle.' },
 
+  climber: { n: 'Climbing axe', type: 'melee', dmg: 30, reach: 1.38, dur: 0, rate: .56, blade: 1, d: 'Valerie’s. It has been up four mountains and into one bear.' },
+  baton: { n: 'Baton', type: 'melee', dmg: 27, reach: 1.45, dur: 0, rate: .50, d: 'Oakhaven Police Department. Signed for this afternoon.' },
+  knife9: { n: 'Field knife', type: 'melee', dmg: 29, reach: 1.25, dur: 0, rate: .42, blade: 1, d: 'Mateo’s. The leather has taken the shape of his hand.' },
   pin: { n: 'Rolling pin', type: 'melee', dmg: 26, reach: 1.35, dur: 0, rate: .56, d: 'Maple. Dov has had it twenty years.' },
   cosh: { n: 'Tyre iron', type: 'melee', dmg: 30, reach: 1.4, dur: 0, rate: .6, d: 'Lives under Cal’s seat.' },
   boning: { n: 'Boning knife', type: 'melee', dmg: 27, reach: 1.25, dur: 0, rate: .4, blade: 1, d: 'Six thin inches. Tomasz keeps an edge on it.' },

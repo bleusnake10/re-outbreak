@@ -163,8 +163,8 @@ const NightPrint = {
   light(sc,id,time) {
     if(!sc||!sc.grade||sc.hdDone)return;
     sc.hdDone=1;
-    const select=G.mode==='select', outdoor=!!sc.out, t=ROOMS[id]?.scn,
-      ice=t==='lab',flood=t==='water',dam=t==='dam',gold=t==='reel',
+    const select=G.mode==='select', outdoor=!!sc.out, t=ROOMS[id]&&famOf(ROOMS[id]),
+      ice=t==='lab',flood=t==='water',dam=t==='dam',gold=t==='reel'||t==='estate',
       blu=ice?[.45,.78,1]:flood?[.44,.94,.88]:[.48,.78,1],
       cold=ice?[.59,.88,1.30]:flood?[.60,1.09,1.12]:[.58,.96,1.32];
     const dim=ROOMS[id]?.dark&&!G.flags[ROOMS[id].dark],prod=(a,b,f=1)=>a.map((v,i)=>v*b[i]*f);
@@ -331,7 +331,7 @@ const NightPrint = {
       light(2.98,2.64,-3.42,.76,0x82d8f6);
       k.smear('k_hands','N',-1.29,1.42,.55,.65,'wet',{out:.016});
       k.prints([[.16,-3.24],[-.54,-2.54],[.96,-.93],[2.88,-1.04]],{c:'wet',step:.39,y:.009});
-    }else if(!R.out&&!R.calm&&R.h>=3.3&&R.h<6&&['lab','water','dam'].includes(R.scn)){
+    }else if(!R.out&&!R.calm&&R.h>=3.3&&R.h<6&&['lab','water','dam'].includes(famOf(R))){
       const Z=R.size[1]*.28,W=R.size[0]*.492,H=R.h-.07;
       cable([-W,H,-Z],[W,H,-Z+.06],.42+rand()*.45,.015);
       cable([-W,H-.01,-Z],[W,H-.08,-Z+.15],.36+rand()*.38,.008);
@@ -357,7 +357,7 @@ const NightPrint = {
   },
   vapour(put,r,R,t,h){
     if(R.out||R.scn==='menu')return;
-    const cold=R.scn==='lab',bath=R.scn==='water',steam=cold||bath;
+    const cold=famOf(R)==='lab',bath=famOf(R)==='water',steam=cold||bath;
     const floor=R.ht||(()=>0);
     for(let i=0;i<(steam?26:14);i++){
       const z=(h(i+225)-.5)*(R.size[1]-.5),x=(h(i+421)-.5)*(R.size[0]-1.8)+Math.sin(t*.19+i)*.71;

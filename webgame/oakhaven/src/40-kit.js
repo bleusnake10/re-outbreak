@@ -7,6 +7,8 @@ const mats = {
 };
 const LAMP = (c, e) => S(c, P.smooth, .5, { e });
 const LINKS = [], ROOMS = {};
+/* fam: which house a room was built for, and so how it has been kept. scn: the chapter that uses it, or several of them. The same room can be somewhere else in another chapter: see 44-oak.js */
+const famOf = R => R.fam || R.scn, inScn = (id, s) => [].concat(ROOMS[id].scn).includes(s);
 const V = (r, g, b, k = 1) => [r * k, g * k, b * k];
 /* colours of light used everywhere: bulb, old fluorescent, moon through sleet, fire, red alarm, film */
 const LC = { bulb: k => V(1, .68, .36, k), tube: k => V(.80, .92, .70, k), moon: k => V(.42, .55, .72, k), fire: k => V(1, .42, .12, k), red: k => V(1, .10, .05, k), film: k => V(.80, .86, .92, k), sod: k => V(1, .56, .20, k) };
@@ -32,7 +34,7 @@ class RoomKit {
   wall(side, st, opt = {}) {
     const [W, D] = this.R.size, H = opt.h || this.R.h, len = side === 'N' || side === 'S' ? W : D, n = { N: [0, 0, 1], S: [0, 0, -1], W: [1, 0, 0], E: [-1, 0, 0] }[side];
     const P2 = (s, y) => side === 'N' ? [s, y, -D / 2] : side === 'S' ? [s, y, D / 2] : side === 'W' ? [-W / 2, y, s] : [W / 2, y, s], ax = side === 'N' || side === 'S' ? [1, 0, 0] : [0, 0, 1];
-    const holes = [...this.doorsOn(side).filter(d => d.L.style !== 'ladder').map(d => ({ at: d.at, w: d.w, h: d.h, y0: 0 })), ...(opt.win || [])].sort((a, b) => a.at - b.at);
+    const foot = d => { if (!this.R.ht) return 0; const q = P2(d.at, 0); return Math.max(0, this.R.ht(q[0] + n[0] * .4, q[2] + n[2] * .4)); }, holes = [...this.doorsOn(side).filter(d => d.L.style !== 'ladder').map(d => ({ at: d.at, w: d.w, h: d.h, y0: foot(d) })), ...(opt.win || [])].sort((a, b) => a.at - b.at);
     const seg = (s0, s1, y0, y1, m) => { if (s1 - s0 < .005 || y1 - y0 < .005) return; this.o.rect(P2(s0, y0), ax.map(v => v * (s1 - s0)), [0, y1 - y0, 0], n, m); };
     const split = (y0, y1, m) => { let s = -len / 2; for (const h of holes) { const a = h.at - h.w / 2, b = h.at + h.w / 2, hy0 = h.y0, hy1 = h.y0 + h.h; seg(s, a, y0, y1, m); if (hy0 > y0) seg(a, b, y0, Math.min(y1, hy0), m); if (hy1 < y1) seg(a, b, Math.max(y0, hy1), y1, m); s = b; } seg(s, len / 2, y0, y1, m); };
     const wa = opt.wains; if (wa) { split(0, wa.h, wa.st); split(wa.h, H, st); } else split(0, H, st);

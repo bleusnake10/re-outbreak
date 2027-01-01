@@ -9,8 +9,12 @@ const low1 = k => k === 'belt' ? 'belt' : k === 'doorbar' ? 'iron bar' : ITEMS[k
 const beltFor = P => P.slip ? clamp(P.slip * .38, 7, 22) : 16, jamMesh = w => w.k === 'belt' ? Dyn.belt() : itemMesh(w.k), JAM = (p, L) => L.find(k => Bag.find(p, k) >= 0) || 'belt';
 /* what partners say about posts, in the order: taking one, letting go of it, finding something, going to look */
 const _post = {
-  ines: 'I’ve got it. Go.|I have to let go!|There’s something here. Come and look.|I’ll go and see what lights up. Listen for me.', dov: 'Mine. I have arms for this.|I can’t hold it! Letting go!|Hey. Somebody wants this, I think.|I’ll walk. I’ve a loud voice. You’ll hear.', ada: 'I have it. Do what you need to do.|I’m letting go, mind yourselves!|I’ve found something. Over here.|I’ll go and look. Give me a minute to get there.', cal: 'Right, I’m on it. Clock’s running.|That’s me off it! Sorry!|Lost property. Come and see.|I’ll go round and shout. You do the switches.',
-  priya: 'I’ve got this end.|Losing it, losing it!|Ooh. Found something.|I’ll spot. One at a time, please.', tom: 'I hold this. You go.|I must let go!|Here. This is a useful thing.|I go and look. You pull, I shout.', june: 'Got it, got it. Go go go!|Nope, can’t, letting go!|Er, is this the thing? I think this is the thing.|I’ll run up! I’m fast! Count to twenty!', walt: 'I’ll mind this post.|I’m obliged to let go!|I have found an item. For the record.|I shall go and observe, and report.'
+  valerie: 'I have it. Move.|Letting go!|Found something. Over here.|I’ll go and look. You work it.',
+  theo: 'Got it. Go on.|I can’t hold it. Letting go!|Val. You want to see this.|I’ll go and look. Shout if it bites.',
+  marcus: 'I’ve got it! Go ahead!|I have to let go!|I found something. I think it’s something.|I’ll go and check. Stay on the radio.',
+  kira: 'I have it. Don’t dawdle.|Letting go. Now.|Look at this. Somebody was careless.|I’ll have a look. Try not to break anything.',
+  elena: 'Got it, go!|Nope, can’t, letting go!|Hey. Is this the thing?|I’ll run and look. I’m quick.',
+  mateo: 'I hold it. Go.|I have to let go!|Here. This is useful.|I go and look. You work.'
 };
 const PSAY = {}; for (const k in _post) PSAY[k] = _post[k].split('|');
 

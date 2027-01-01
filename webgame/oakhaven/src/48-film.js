@@ -21,7 +21,7 @@ const Film = {
   shut(time) { const h = Math.sin(Math.floor(time * 18) * 91.7) * 43758.5; return .93 + .07 * (h - Math.floor(h)); },
   light(time) { const o = this.now(time); this.lv = this.lk === o.k + o.s + (o.a >> 5) ? damp(this.lv, o.l, 9, 1 / 40) : o.l; this.lk = o.k + o.s + (o.a >> 5); return (.62 + 1.30 * Math.min(.55, this.lv)) * this.shut(time); },
   sheet: (s, back) => mesh('film' + s + (back ? 'b' : ''), () => { const b = new MB(), z = back ? 2.885 : -9.53, x = back ? 5 : -5, st = S(0xffffff, P.film, .95, { e: back ? .22 : .55 }); b.rect([x, back ? 1.6 : 1.7, z], [-2 * x, 0, 0], [0, 5.2, 0], [0, 0, back ? -1 : 1], st, back ? [1, 0, 0, 1] : [0, 0, 1, 1]); b.parts = [{ o: 0, n: b.i.length, a: 'film' + s, k: 'film', hc: [0, 0, 0], g: 0 }]; return b; }),
-  keep: () => G && G.scn === 'reel' ? ['film0', 'film1'] : [],
+  keep: () => G && SCN[G.scn] && SCN[G.scn].film ? ['film0', 'film1'] : [],
   /* uGrow in the shader: 0 the picture, 1 the picture with the dot in the corner, 2 to 3 the film burning, 3 to 4 white and fading */
   show(r, sc, F, V, time) {
     const f = V && V.film, on = F.film ? 1 : 0, back = r === 'r_stage'; if (on) { this.was = time; this.loop = f && f.loop; this.pw = 1; } else if (this.was === undefined) return; const gone = time - this.was, o = on ? this.now(time) : this.o; if (!o || !on && (gone > (this.loop ? 3 : 1.4) || gone < 0 || !(F.proj && F.power))) return;

@@ -71,7 +71,7 @@ const Mother = {
   },
   /* ---- and out of the top of it, one of the big ones, three times over ----
      Her bones: 2 head, 3 jaw, 22 and 23 the two halves of the chest, 24 to 26 her left arm, 27 to 29 her right */
-  who2: 'usherB', K: 3.3,
+  who2: 'thornB', K: 3.3,
   frame() { return this.M0 || (this.M0 = M4.mul(M4.trs(0, 1.18, -.12, .22, 0, 0, this.K), M4.trs(0, -1.035, 0))); },
   HEART: [0, 1.262, .030],
   SLIT: { w: .019, y0: 1.045, y1: 1.430, at: y => .007 * Math.sin(y * 27) + .004 * Math.sin(y * 61 + 1), half(y) { const t = clamp((y - this.y0) / (this.y1 - this.y0), 0, 1); return this.w * Math.pow(Math.sin(Math.pow(t, .9) * PI), .6); } },

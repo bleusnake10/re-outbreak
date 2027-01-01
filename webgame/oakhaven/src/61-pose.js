@@ -158,6 +158,7 @@ function poseFoe(f, dt, time) {
   else if (f.crawl) { /* pulling itself along by the hands */
     const q = Math.sin(f.ph * 1.4) * (amp * .8 + .2); k = 10; r.root(0, -.80, 0, 1.45).r(J.spine, -.2).r(J.chest, -.15, q * .25).r(J.neck, -.6, .2 * s).r(J.head, -.3).r(J.aL, -2.5 - q * .5, 0, .2).r(J.aR, -2.5 + q * .5, 0, -.2).r(J.fL, -.6 + q * .5).r(J.fR, -.6 - q * .5).r(J.tL, .1, 0, .12).r(J.tR, .0, 0, -.2).r(J.sL, .1).r(J.sR, .3); if (f.st === 'grab') r.r(J.aL, -.3).r(J.aR, -.3); if (f.st === 'stagger') r.r(J.chest, -.3, .4).r(J.neck, .5); }
   else if (f.torn || f.st === 'tear') k = poseTorn(f, r, time);
+  else if (HUNT[f.ty]) k = poseHunter(f, r, time);
   else if (f.ty === 'porter') k = Porter.pose(f, r, time);
   else {
     walkPose(r, f.ph, amp * (B ? .8 : .72), 0, 1.6); if (!B) r.r(J.tL, -.05).r(J.sR, .14 * amp + .05).root(0, -.03, 0, 0, 0, .05 * Math.sin(f.ph) * amp);

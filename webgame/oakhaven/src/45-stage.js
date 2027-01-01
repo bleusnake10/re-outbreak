@@ -19,7 +19,7 @@ const Stage = {
   half(L) { const k = L.style + (L.w || 1.1) + (L.skin || '') + 'h'; if (!(k in this.leaves)) this.leaves[k] = [0, 1].map(i => R3.gl ? R3.mesh(buildLeaf(L.style, (L.w || 1.1) - .06, doorH(L), i, L.skin)) : null); return this.leaves[k]; },
   ht(s, x, z) { return s.R.ht ? s.R.ht(x, z) : 0; },
   /* throw away the meshes of a finished scenario */
-  drop(keep) { for (const k in this.cache) if (ROOMS[k].scn !== keep) { const s = this.cache[k]; if (s.up) for (const q of [s.item, s.glass, s.cones, s.back, ...Object.values(s.walls), ...s.R.live.flatMap(l => [l.mo, l.mt])]) if (q) R3.freeMesh(q.mesh); delete this.cache[k]; } },
+  drop(keep) { for (const k in this.cache) if (!inScn(k, keep)) { const s = this.cache[k]; if (s.up) for (const q of [s.item, s.glass, s.cones, s.back, ...Object.values(s.walls), ...s.R.live.flatMap(l => [l.mo, l.mt])]) if (q) R3.freeMesh(q.mesh); delete this.cache[k]; } },
   CELL: .25,
   nav(s) {
     const c = this.CELL, w = Math.ceil(s.W / c), h = Math.ceil(s.D / c), g = new Uint8Array(w * h);
@@ -104,7 +104,7 @@ const doorOf = (room, L) => DOORS[room].find(d => d.L === L);
 const routeTo = (from, to, open) => { if (from === to) return null; const prev = { [from]: 1 }, q = [from]; while (q.length) { const c = q.shift(); for (const d of DOORS[c]) { if (prev[d.to] || !open(d.L)) continue; prev[d.to] = [c, d]; if (d.to === to) { let k = to; while (prev[k][0] !== from) k = prev[k][0]; return prev[k][1]; } q.push(d.to); } } return null; };
 
 /* how a place has been kept: paint gone, damp, soot and hands, and how far frozen. A room may say otherwise */
-const WEAR_ = { reel: [.45, .35, .5, 0], water: [.5, .7, .4, 0], dam: [.5, .55, .45, 0], lab: [.32, .3, .35, 0] };
+const WEAR_ = { reel: [.45, .35, .5, 0], water: [.5, .7, .4, 0], dam: [.5, .55, .45, 0], lab: [.32, .3, .35, 0], estate: [.42, .42, .5, 0], police: [.4, .35, .4, 0], street: [.5, .6, .5, 0] };
 /* compose the renderer's scene for a room. Whoever asks says where from */
 function roomScene(id, time, flags) {
   const s = Stage.mesh(id), R = s.R, is = l => !(l.on && !flags[l.on]) && !(l.off && flags[l.off]), on = l => is(l) && !Dread.out(id, l.p ? l.p[0] : l.x, l.p ? l.p[2] : l.z, flags), am = Dread.amb(id, flags);
@@ -112,7 +112,7 @@ function roomScene(id, time, flags) {
   const lights = R.lights.filter(on).map((l, i) => { let k = 1; if (l.film) k = film; else if (l.fl) { const n = Math.sin(time * 23 + i * 7) * Math.sin(time * 7.3 + i) * Math.sin(time * 1.7 + i * 3); k = n > .28 * (1.6 - l.fl) ? .25 : 1; } if (l.pulse) k *= .62 + .38 * Math.sin(time * 3.2 * l.pulse + i * 2) * Math.sin(time * 1.3 * l.pulse + i); k *= Dread.lit(id, l.x, l.z); return { x: l.x, y: l.y, z: l.z, r: l.r, h: l.h, c: l.c.map(v => v * k) }; });
   const still = R.lights.filter(on).map(l => ({ x: l.x, y: l.y, z: l.z, r: l.r, c: l.film ? l.c.map(v => v * .7) : l.c })), F = R.ht ? R.ht(0, 0) : 0;
   const K = R.key, kd = [K.t[0] - K.p[0], K.t[1] - K.p[1], K.t[2] - K.p[2]], kl = Math.hypot(...kd), lit = R.ambOn && flags[R.dark], amb = lit ? R.ambOn : R.amb, kk = (R.key.on === 'film' ? .82 * Film.shut(time) : 1) * Dread.lit(id, K.p[0], K.p[2]);
-  const sc = { eye: [0, 1.6, R.size[1] / 2], target: [0, 1, 0], roll: 0, fov: .85, time, lights, spots: [{ on: on(K), p: K.p, d: kd.map(v => v / kl), c: K.c.map(v => v * kk), in: K.in, out: K.out, range: K.range, near: K.near || (kd[1] / kl < -.5 ? clamp(K.p[1] - 2.25, .15, 1.2) : .15) /* a lamp does not stand in its own light */ }, null, null], ambT: amb[0].map(v => v * am), ambB: amb[1].map(v => v * am), fog: R.fog.slice(), wet: R.wet || 0, refl: R.refl, reflY: R.reflY || 0, caustic: 0, out: R.out ? 1 : 0, walls: s.walls, items: [s.item, ...Object.values(s.walls), ...(s.back ? [s.back] : [])], trans: [], grade: R.grade, wear: R.wear || WEAR_[R.scn], still, rain: R.out ? 1 : 0, probe: R.probe || [0, F + Math.min(R.h * .5, 1.7), 0], glow: GLOW_[id] || 1, box: [R.size[0] / 2, R.h / 2, R.size[1] / 2], pk: id + lights.length + on(K) + lit + (am < .5) };
+  const sc = { eye: [0, 1.6, R.size[1] / 2], target: [0, 1, 0], roll: 0, fov: .85, time, lights, spots: [{ on: on(K), p: K.p, d: kd.map(v => v / kl), c: K.c.map(v => v * kk), in: K.in, out: K.out, range: K.range, near: K.near || (kd[1] / kl < -.5 ? clamp(K.p[1] - 2.25, .15, 1.2) : .15) /* a lamp does not stand in its own light */ }, null, null], ambT: amb[0].map(v => v * am), ambB: amb[1].map(v => v * am), fog: R.fog.slice(), wet: R.wet || 0, refl: R.refl, reflY: R.reflY || 0, caustic: 0, out: R.out ? 1 : 0, walls: s.walls, items: [s.item, ...Object.values(s.walls), ...(s.back ? [s.back] : [])], trans: [], grade: R.grade, wear: R.wear || WEAR_[famOf(R)], still, rain: R.out ? 1 : 0, probe: R.probe || [0, F + Math.min(R.h * .5, 1.7), 0], glow: GLOW_[id] || 1, box: [R.size[0] / 2, R.h / 2, R.size[1] / 2], pk: id + lights.length + on(K) + lit + (am < .5) };
   for (const l of R.live) if (is(l)) { if (l.mo) sc.items.push({ ...l.mo, live: 1, grow: l.lamp ? Dread.lit(id, ...l.lamp) : 1 }); if (l.mt) sc.trans.push(l.mt); }
   if (R.air) sc.air = R.air; if (s.cones) sc.trans.push(s.cones); if (s.glass) sc.trans.push(s.glass); return sc;
 }

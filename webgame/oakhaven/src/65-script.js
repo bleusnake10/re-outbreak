@@ -1,6 +1,6 @@
 /* ---------- what the four nights have in common ---------- */
-/* the nights, by the clock. It is one long night: nine in the evening comes before two in the morning */
-const NIGHTS = () => { const t = k => { const [h, m] = SCN[k].time.split(':').map(Number); return (h < 12 ? h + 24 : h) * 60 + m; }; return Object.keys(SCN).sort((a, b) => t(a) - t(b)); };
+/* the chapters, in the order they are told */
+const NIGHTS = () => Object.keys(SCN).filter(k => SCN[k].ord).sort((a, b) => SCN[a].ord - SCN[b].ord);
 const SCN = {};
 const _none = [];
 const goal = s => { if (G.v.goal === s) return; G.v.goal = s; Net.ev('g', s); UI.goal(s); };
@@ -49,7 +49,7 @@ const Script = {
   /* keeps the empty rooms from staying empty */
   direct(dt) {
     const D = DF(), S = SCN[G.scn], V = G.v; V.dir = (V.dir === undefined ? 40 : V.dir) - dt; if (V.dir > 0) return; V.dir = rr(38, 66) / Math.max(.6, D.pop) * [2, 2.2, 1.45, 1.15, 1][Math.min(4, G.party.filter(alive).length)] * clamp(1 + (G.kills - ([16, 9, 13][G.party.length] || 16)) * [.05, .035, .02, .01][D.set], 1, 2.6); if (V.quiet > 0 || (S.calm && S.calm())) return; const live = G.foes.filter(f => f.st !== 'dead'); const m = mob(); if (live.length > 11 + m * 3) return;
-    const H = humans(), occ = new Set(H.map(a => a.room)), cand = Object.keys(ROOMS).filter(r => ROOMS[r].scn === G.scn && !occ.has(r) && !ROOMS[r].calm && !(S.noSpawn || []).includes(r) && !(G.party.length < 2 && r === S.lone) && live.filter(f => f.room === r).length < 2 + m && H.some(h => routeLen(r, h.room) < 3)); if (!cand.length) return; const r = pick(cand), ty = pick(S.mix(D.set)), [x, z] = spot(r); if (ty === 'walker' && Dread.stands(cand)) return; const o = ty === 'lurcher' && rnd() < .5 ? { st: 'slump', sleep: 1 } : { hunt: rnd() < .35 + m * .1 && !full_() ? 1 : 0 }; if (ty === 'walker' && V.nxl) { o.look = V.nxl; V.nxl = 0; } newFoe(ty, r, x, z, o);
+    const H = humans(), occ = new Set(H.map(a => a.room)), cand = Object.keys(ROOMS).filter(r => inScn(r, G.scn) && !occ.has(r) && !ROOMS[r].calm && !(S.noSpawn || []).includes(r) && !(G.party.length < 2 && r === S.lone) && live.filter(f => f.room === r).length < 2 + m && H.some(h => routeLen(r, h.room) < 3)); if (!cand.length) return; const r = pick(cand), ty = pick(S.mix(D.set)), [x, z] = spot(r); if (ty === 'walker' && Dread.stands(cand)) return; const o = ty === 'lurcher' && rnd() < .5 ? { st: 'slump', sleep: 1 } : { hunt: rnd() < .35 + m * .1 && !full_() ? 1 : 0 }; if (ty === 'walker' && V.nxl) { o.look = V.nxl; V.nxl = 0; } newFoe(ty, r, x, z, o);
   },
   /* what comes over the wall: now and then something on four legs, and never more than a pair of dogs at a time */
   beast(room, p) { return rnd() >= p ? 'walker' : DF().set && rnd() < .45 || G.foes.filter(f => f.ty === 'lurcher' && f.room === room && f.st !== 'dead').length > 1 ? (DF().set ? 'loper' : 'walker') : 'lurcher'; },

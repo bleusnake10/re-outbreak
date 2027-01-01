@@ -2,7 +2,7 @@
 const AT = {}; /* name -> [u0,v0,u1,v1] */
 const SIGNS = []; /* more of them, drawn by whoever needs them */
 /* signs of a town that is not this one: nobody here has any use for them */
-const UNSIGNS = new Set('marquee w_keys w_water w_flit w_shelter w_id truck w_keyf d_g1 d_g2 d_g3 d_t3 l_no17'.split(' '));
+const UNSIGNS = new Set('marquee w_keys w_water w_flit w_shelter w_id truck w_keyf d_g1 d_g2 d_g3 d_t3 l_no17 s_mezz s_aud s_box s_booth s_kiosk s_wash s_office s_boil s_roof s_stage b_show b_change b_turk b_clin b_yard b_laun b_gall b_pool b_boil b_adm l_spine l_gate l_store l_four l_works l_plant l_office l_adit l_ward l_lab l_kennel d_board d_drain d_cable d_turb d_lift d_crew d_crest d_ctrl l_van p_salt p_lantern p_swim b_plaque'.split(' '));
 /* sizes are needed by the room builder even when there is no canvas, so the layout runs without drawing too */
 function buildAtlas(dry) {
   const N = 2048, H = 8192; let c = null, g = null; if (!dry) { c = document.createElement('canvas'); c.width = N; c.height = H; g = c.getContext('2d'); } const Q_ = [];
@@ -103,7 +103,8 @@ function buildAtlas(dry) {
   [['#ffc070', '#7a3c14'], ['#ffd08a', '#8a4a1c'], ['#f2b060', '#5a2a14'], ['#ffdca0', '#a86a30'], ['#d8e0c8', '#6a7a70'], ['#ffb85c', '#4a2010']].forEach(([a, b], i) => slot('win' + i, 64, 96, (w, h) => { const q = g.createRadialGradient(w * (i % 2 ? .35 : .62), h * .30, 3, w / 2, h * .42, h * .74); q.addColorStop(0, a); q.addColorStop(1, b); g.fillStyle = q; g.fillRect(0, 0, w, h); const cur = i === 4 ? '#5c6a62' : ['#8a3a20', '#7c5428', '#5e2c22', '#9a6a38', '', '#6e3418'][i]; if (i !== 2) for (const s of [0, 1]) for (let k = 0; k < 5; k++) { g.fillStyle = cur; g.globalAlpha = .55 + .1 * (k % 2) * 3; const cw = [9, 14, 0, 6, 11, 17][i] / 5; g.fillRect(s ? w - (k + 1) * cw : k * cw, 0, cw + .6, h); } g.globalAlpha = 1; if (i === 2) { g.fillStyle = '#b8803c'; g.fillRect(0, 0, w, h * .52); g.fillStyle = '#6a3c18'; g.fillRect(0, h * .52, w, 2); } if (i === 1 || i === 5) { g.fillStyle = 'rgba(28,12,6,.86)'; g.beginPath(); g.ellipse(w * .46, h * .52, 6.5, 8.5, 0, 0, TAU); g.fill(); g.beginPath(); g.ellipse(w * .46, h * .86, 14, 24, 0, 0, TAU); g.fill(); } g.fillStyle = '#17110c'; g.fillRect(0, h * .49, w, 4); g.fillRect(w / 2 - 1.5, 0, 3, h); }));
   for (const f of SIGNS) f({ slot, label, txt, box, frame, grime, develop, F, SER, SAN, g, rg });
   /* the tallest first, each on the first shelf that still has room for it */
-  const sh = []; let top = 4; for (const [name, w, h, draw] of Q_.slice().sort((a, b) => b[2] - a[2] || b[1] - a[1])) { let r = sh.find(r => r.x + w + 4 <= N && h <= r.h); if (!r) { r = { x: 4, y: top, h }; top += h + 6; sh.push(r); if (top > H) throw new Error('atlas full at ' + name); } const x = r.x, y = r.y; r.x += w + 6; if (g) { g.save(); g.translate(x, y); g.beginPath(); g.rect(0, 0, w, h); g.clip(); rs_ = mulberry([...name].reduce((q, c) => Math.imul(q ^ c.charCodeAt(0), 16777619), 2166136261) >>> 0); draw(w, h); g.restore(); } AT[name] = [x / N, y / H, (x + w) / N, (y + h) / H]; }
-  AT.end = [0, 0, 0, top / H];
+  slot('blank', 64, 64, (w, h) => { g.fillStyle = '#4a4636'; g.fillRect(0, 0, w, h); grime(w, h, .8); });
+  const sh = []; let top = 4; for (const [name, w, h, draw] of [...new Map(Q_.map(q => [q[0], q])).values()].sort((a, b) => b[2] - a[2] || b[1] - a[1])) { let r = sh.find(r => r.x + w + 4 <= N && h <= r.h); if (!r) { r = { x: 4, y: top, h }; top += h + 6; sh.push(r); if (top > H) throw new Error('atlas full at ' + name); } const x = r.x, y = r.y; r.x += w + 6; if (g) { g.save(); g.translate(x, y); g.beginPath(); g.rect(0, 0, w, h); g.clip(); rs_ = mulberry([...name].reduce((q, c) => Math.imul(q ^ c.charCodeAt(0), 16777619), 2166136261) >>> 0); draw(w, h); g.restore(); } AT[name] = [x / N, y / H, (x + w) / N, (y + h) / H]; }
+  AT.end = [0, 0, 0, top / H]; for (const k of UNSIGNS) AT[k] = AT.blank;
   _atw = N / H; return c;
 }

@@ -14,6 +14,7 @@ function stepFoe(f, dt) {
   if (f.st === 'dead') return; if (f.st === 'down') { if (f.t > f.dur) { f.st = 'rise'; f.t = 0; f.rises++; f.hp = f.mhp * .6; f.pace *= 1.15; if (rnd() < .3) f.crawl = 1; sfx('moan', f, 1.6); } return; } if (f.st === 'rise') { offSeat(f, dt); if (f.t > (f.crawl ? .5 : f.ty === 'lurcher' ? 1.1 : 1.5)) { f.st = 'chase'; f.t = 0; } return; } if (f.ty === 'lurcher') return Pack.step(f, dt, S_, ox, oz);
   /* somebody who turned, still at the wheel */
   if (f.pc !== undefined) return stepTurned(f, dt);
+  if (f.ty === 'walker') { f.lean = damp(f.lean || 0, f.lull > 0 ? 1 : 0, 4, dt); if (f.lull > 0) { f.lull -= dt; if (['chase', 'idle', 'wind', 'strike'].includes(f.st) && f.hurtT <= 0) { if (f.st !== 'idle') { f.st = 'chase'; f.t = 0; } f.yaw = turnTo(f.yaw, f.ly || 0, 1.7 * dt); return moveFoe(f, 0, dt, S_, ox, oz, 1.15); } } }
   if (f.think <= 0) { f.think = .35; let b = null, bs = 1e9; for (const a of G.party) { if (!senses(f, a)) continue; const d = dist2(a, f) * (a.st === 'down' ? 2.6 : 1) + (a.by && a.by !== f ? 3 : 0) + (a.ctl === 'ai' ? .4 : 0) + (Stage.apart(f, a) ? 6 : 0); if (d < bs) { bs = d; b = a; } } f.tg = b; for (const n of G.npcs) if (n.prey && n.room === f.room && n.st !== 'gone' && dist2(n, f) < bs) f.tg = n; }
   const T = f.tg && f.tg.room === f.room && (f.tg.npc ? f.tg.st !== 'gone' : senses(f, f.tg)) ? f.tg : null, d = T ? dist2(f, T) : 99; f.moan -= dt; if (f.moan <= 0) { f.moan = rr(5, 13); if (f.st !== 'seat') sfx(LP ? 'hiss' : 'moan', f, 1); }
   if (f.st === 'idle' || f.st === 'slump' || f.st === 'seat') { if (f.alert > 0) { f.alert -= dt; if (f.alert <= 0) f.wake = 1; } if (T && !f.sleep) { const see = Math.abs(angDiff(f.yaw, Math.atan2(T.x - f.x, T.z - f.z))) < 1.2; if (d < (f.st !== 'idle' ? 1.5 : see ? 6.5 : 2.6) && Stage.sight(S_, f.x, f.z, T.x, T.z)) f.wake = 1; } if (f.wake) wakeFoe(f); else if (f.hunt && !f.sleep && f.st === 'idle') { f.st = 'chase'; f.t = 0; } return f.sp = damp(f.sp, 0, 8, dt); }
@@ -36,7 +37,7 @@ function stepFoe(f, dt) {
     else { f.lost = (f.lost || 0) + dt; mv = wander(f, dt); if (f.lost > 9) { f.st = 'idle'; f.t = 0; f.lost = 0; } }
   }
   if (f.ty === 'wick' && f.lit !== 0 && mv > .4 && rnd() < dt * .16) zone('fire', f.room, f.x, f.z, .55, 4);
-  if (f.st !== 'grab') { moveFoe(f, mv, dt, S_, ox, oz, LP ? 1.5 : 1.15); } else f.sp = damp(f.sp, 0, 8, dt);
+  if (f.st !== 'grab') { moveFoe(f, mv, dt, S_, ox, oz, LP ? 1 : 1.15); } else f.sp = damp(f.sp, 0, 8, dt);
 }
 function moveFoe(f, mv, dt, S_, ox, oz, stride) {
   const D = FOE[f.ty]; if (mv) { f.x += Math.sin(f.yaw) * mv * dt; f.z += Math.cos(f.yaw) * mv * dt; } f.sp = damp(f.sp, mv, 8, dt); f.ph += f.sp * dt * TAU / stride;

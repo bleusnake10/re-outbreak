@@ -66,6 +66,7 @@ def build(id):
     for j in (13, 16): st.X[j][1, 1] = k; st.X[j][1, 3] = .085 - k * a
     for o, *f in L['wear']: dele[proxy(f'proxies/outfit_{o}.pack')['dele']] = True
     if 'bare' in L: dele[:NB][st(V, W26)[:NB, 1] > L['bare']] = False
+    if not L.get('shoes'): dele[:NB][st(V, W26)[:NB, 1] < .15] = False      # an outfit takes it for granted that there are shoes; who has none goes barefoot
     Q = st(V, W26); was = dele.copy()                                         # skin that shows in an open collar, pulled in a little so that it never comes through
     for o, *f in L['wear']:
         if o in OPEN: w_, y0 = OPEN[o]; dele[:NB][(np.abs(Q[:NB, 0]) < w_) & (Q[:NB, 1] > y0) & (Q[:NB, 1] < 1.52) & (Q[:NB, 2] > .02)] = False
@@ -77,6 +78,10 @@ def build(id):
         if m.any(): uvs.append(chart(ch, UV, mirror, 'bare' in L)); faces.append((F[m], U[m] + n0)); n0 += len(UV)
     chest = vis & (FISL == 0) & ~top & ~topR & ~hipish & np.isin(FJ[:, 0], (2, 3, 4, 17, 18, 19)) & ((1 - UV[FU][:, :, 1].min(1)) * 2048 < 500); add(vis & (FISL == 1), 'face'); add(vis & (FISL == 6), 'mouth'); add(chest, 'chest')
     lg = vis & (FISL == 0) & np.isin(FJ[:, 0], (11, 12, 13)); add(lg, 'leg'); add(vis & (FISL == 0) & np.isin(FJ[:, 0], (14, 15, 16)), 'leg', True)
+    if not L.get('shoes'):                                                     # feet lie in patches of their own on the original map: they get the skin of a shin
+        for i_ in (4, 5):
+            m = vis & (FISL == i_); b_ = UV[FU[m]].reshape(-1, 2); q = (UV - b_.min(0)) / (b_.max(0) - b_.min(0)); x_ = CH['leg'][0]
+            uvs.append(chart('leg', np.stack([(x_[0] + (x_[2] - x_[0]) * (.2 + .6 * q[:, 0])) / 2048, 1 - (x_[1] + (x_[3] - x_[1]) * (.55 + .35 * q[:, 1])) / 2048], 1))); faces.append((F[m], U[m] + n0)); n0 += len(UV)
     if 'bare' in L: add(vis & (FISL == 0) & ~top & ~topR & ~chest & ~lg & ~np.isin(FJ[:, 0], (14, 15, 16)), 'chest')
     stub = beard_mask(V); head = Part('skin', Q, np.concatenate([f[0] for f in faces]), np.concatenate([f[1] for f in faces]), np.concatenate(uvs), W26, 'skin_' + c['skin']); head.v = (stub[head.src] * 255).astype(np.uint8); parts.append(head)
     m = vis & top & (SIDE > 0); uvs, faces, n0 = [], [], 0; add(m & (FISL == 3), 'hand'); add(m & (FISL == 0), 'arm'); w = W26.copy(); arm = Part('arm', Q, np.concatenate([f[0] for f in faces]), np.concatenate([f[1] for f in faces]), np.concatenate(uvs), w, 'skin_' + c['skin'])

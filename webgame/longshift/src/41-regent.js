@@ -72,7 +72,7 @@ Object.assign(ROOMS, {
   },
   r_mezz: {
     scn: 'reel', name: 'Mezzanine café', size: [13, 7], h: 3.2, amb: [V(.036, .030, .024), V(.018, .012, .008)], fog: [.020, .015, .010, .022], grade: { exp: 1.2, ...GR },
-    key: { p: [-2.4, 3.0, .6], t: [-2.4, 0, .3], c: LC.bulb(4), in: .75, out: .3, range: 6 }, lights: [{ x: -2.4, y: 2.0, z: .6, r: 5, c: LC.bulb(1.5) }, { x: 3.4, y: 2.0, z: .4, r: 5, c: LC.bulb(1.4), fl: .5 }, { x: 1.4, y: 2.3, z: -3, r: 3, c: V(1, .15, .08, 1.6) }, { x: -5.6, y: 1.8, z: 1.4, r: 3.4, c: LC.bulb(.9) }, { x: 0, y: 1.6, z: 3.2, r: 4, c: LC.moon(.8) }],
+    key: { p: [-2.4, 3.0, .6], t: [-2.4, 0, .3], c: LC.bulb(4), in: .75, out: .3, near: .95, range: 6 }, lights: [{ x: -2.4, y: 2.0, z: .6, r: 5, c: LC.bulb(1.5) }, { x: 3.4, y: 2.0, z: .4, r: 5, c: LC.bulb(1.4), fl: .5 }, { x: 1.4, y: 2.3, z: -3, r: 3, c: V(1, .15, .08, 1.6) }, { x: -5.6, y: 1.8, z: 1.4, r: 3.4, c: LC.bulb(.9) }, { x: 0, y: 1.6, z: 3.2, r: 4, c: LC.moon(.8) }],
     build(k) {
       const o = k.o, win = [-3.4, 0, 3.4].map(x => ({ at: x, w: 1.9, h: 1.7, y0: .9 })); k.shell({ floor: RG.boards, ceil: RG.ceil, wall: RG.paper, wains: { h: 1.05, st: RG.dado, rail: mats.wood }, crown: mats.wood, S: { win } }); for (const w of win) k.window('S', w.at, .9, 1.9, 1.7, .3);
       o.rect([-6.5, .006, .5], [13, 0, 0], [0, 0, 1.6], [0, 1, 0], RG.carpet); k.pend(-2.4, .6, 2.1, 3.2, 6); k.pend(3.4, .4, 2.1, 3.2, 5); o.box(1.4, 2.4, -3.42, .22, .14, .1, S(0xff2010, P.smooth, .4, { e: 4 }), .02);

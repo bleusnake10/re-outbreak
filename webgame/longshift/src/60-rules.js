@@ -202,6 +202,8 @@ const Act = {
     }
   }
 };
+/* standing with its head down until somebody it knows has gone by */
+const bowed = f => f.ty === 'walker' && f.lean > .4;
 const nearestFoe = (a, r, ok) => { let b = null, bd = r; for (const f of G.foes) { if (f.room !== a.room || f.st === 'dead' || (ok && !ok(f)) || Stage.apart(a, f)) continue; const d = dist2(a, f) - FOE[f.ty].r * .5; if (d < bd) { bd = d; b = f; } } return b; };
 /* the one somebody means by it: near, and in front of where they are looking. At arm's length it need not be quite in front */
 const meant = (a, r, ok) => { const v = a.I && a.I.vy; if (v === undefined) return nearestFoe(a, r, ok); let b = null, bs = 1e9; for (const f of G.foes) { if (f.room !== a.room || f.st === 'dead' || (ok && !ok(f)) || Stage.apart(a, f)) continue; const d = dist2(a, f) - FOE[f.ty].r * .5, q = Math.abs(angDiff(v, Math.atan2(f.x - a.x, f.z - a.z))); if (d > r || q > (d < .9 ? 2.3 : 1.25)) continue; const s = d + q * 1.1; if (s < bs) { bs = s; b = f; } } return b; };

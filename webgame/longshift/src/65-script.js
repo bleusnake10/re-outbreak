@@ -1,4 +1,6 @@
-/* ---------- what the three nights have in common ---------- */
+/* ---------- what the four nights have in common ---------- */
+/* the nights, by the clock. It is one long night: nine in the evening comes before two in the morning */
+const NIGHTS = () => { const t = k => { const [h, m] = SCN[k].time.split(':').map(Number); return (h < 12 ? h + 24 : h) * 60 + m; }; return Object.keys(SCN).sort((a, b) => t(a) - t(b)); };
 const SCN = {};
 const _none = [];
 const goal = s => { if (G.v.goal === s) return; G.v.goal = s; Net.ev('g', s); UI.goal(s); };

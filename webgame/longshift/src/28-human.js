@@ -46,10 +46,10 @@ const DRESS = {
   chand: { skin: 0xa09c8b, iris: 0xb4b2a0, top: [0x181d16, .44], legs: [0x17150f, .92], shoe: [0x15110d, .5], s: 1.40, w: .060 },
   porter: { skin: 0x96a2a5, iris: 0xaab2b2, top: [0x4a514e, .40], legs: [0x12161a, .92], shoe: [0x0c0d0d, .34], s: 1.36, w: .054 },
   wick: { skin: 0x5a4a40, hair: 0x100c0a, top: [0x2a2622, .96], legs: [0x1c1a18, .96], shoe: [0x100e0c, .8], s: .99 },
-  kept: { skin: 0xc4ced2, hair: 0x86806c, iris: 0xa9bac2, top: [0x8e9aa0, .96], legs: [0x86929a, .96], s: 1.0 },
-  keptB: { skin: 0xbecacf, hair: 0x2c2620, iris: 0x8fa0a8, top: [0x949c9c, .96], legs: [0x8c9496, .96], s: .97 },
-  keptC: { skin: 0xc8cdcb, hair: 0x6e4226, iris: 0xa0b4a8, top: [0x8a9698, .96], legs: [0x828e92, .96], s: 1.03 },
-  davy: { skin: 0xc2cdd6, hair: 0x7a4520, iris: 0x8fa8b4, top: [0x8e9aa0, .96], legs: [0x86929a, .96], s: .97 },
+  kept: { wax: [0x5c605c, 0xa9aea6], skin: 0xc4ced2, hair: 0x7c786a, iris: 0xa9bac2, top: [0x8e9aa0, .96], legs: [0x86929a, .96], s: 1.0 },
+  keptB: { wax: [0x5c605c, 0xa9aea6], skin: 0xbecacf, hair: 0x2c2620, iris: 0x8fa0a8, top: [0x949c9c, .96], legs: [0x8c9496, .96], s: .97 },
+  keptC: { wax: [0x5c605c, 0xa9aea6], skin: 0xc2cbce, hair: 0x3e2c22, iris: 0xa0b4a8, top: [0x8a9698, .96], legs: [0x828e92, .96], s: 1.03 },
+  davy: { wax: [0x5c605c, 0xa9aea6], skin: 0xc2cdd6, hair: 0x4c3324, iris: 0x8fa8b4, top: [0x8e9aa0, .96], legs: [0x86929a, .96], s: .97 },
   marsh: { skin: 0xf2e4dc, hair: 0xb4b2ac, iris: 0x6f8894, top: [0x5b5546, .95], legs: [0x3c3a38, .94], sock: [0x6a5848, .85], shoe: [0x2c2018, .45], s: .935 },
   leung: { hair: 0x14110e, iris: 0x2a1c12, top: [0x4c513c, .92], legs: [0x474c38, .92], shirt: [0x3e4332, .94], shoe: [0x15130f, .4], stub: .3, s: .99 },
   soldierB: { hair: 0x181410, top: [0x50523e, .92], legs: [0x474a38, .92], shirt: [0x3e4332, .94], shoe: [0x15130f, .4], stub: .5, s: 1.04 }
@@ -141,7 +141,7 @@ const People = {
   swell: (g, P, q) => { const [cx, cy, cz, R, , run, holes] = g, x = P[q * 3] - cx, y = P[q * 3 + 1] - cy, z = P[q * 3 + 2] - cz, dn = y < 0 ? y / run : y; if (holes) for (const [a, b, c, u, w] of holes) { const d = Math.hypot((P[q * 3] - a) / u, (P[q * 3 + 1] - b) / w, (P[q * 3 + 2] - c) / u * .5); if (d < 1.25) return (d - 1) * .5; } if (Math.abs(x) > R * 1.8 || Math.abs(z) > R * 1.8 || Math.abs(dn) > R * 1.8) return -1; return 1 - Math.hypot(x, dn, z) / R - (n3(P[q * 3] * 34 + 7, P[q * 3 + 1] * 34 / (y < 0 ? 4 : 1), P[q * 3 + 2] * 34 + 3) - .5) * .70; },
   grease(L, P, q) { let m = -1; for (const g of L) m = Math.max(m, this.swell(g, P, q)); return smooth(-.62, .02, m); },
   waxes(k, D, L, S, hc) {
-    let first = 1; const lo = lin(0x6b5637), hi = lin(0xb8a884); for (const G_ of this.growth(k)) for (const p of L) {
+    let first = 1; const wc_ = (DRESS[this.id(k)] || {}).wax || [0x6b5637, 0xb8a884], lo = lin(wc_[0]), hi = lin(wc_[1]); for (const G_ of this.growth(k)) for (const p of L) {
       const H = G_[4], P = p.P, N = p.N, T = p.T, val = new Map(), f = q => { let r = val.get(q); if (r === undefined) val.set(q, r = this.swell(G_, P, q)); return r; }, mp = new Map(), vs = [], tri = [];
       for (let i = 0; i < T.tri.length; i += 3) { const a = [T.tri[i], T.tri[i + 1], T.tri[i + 2]]; if (!a.some(j => f(T.vi[j]) > -.16)) continue; for (const j of a) { if (!mp.has(j)) { mp.set(j, vs.length); vs.push(j); } tri.push(mp.get(j)); } } if (!tri.length) continue;
       const hgt = q => { const r = f(q), fr = p.k === 'cloth' ? .38 : 1, b = n3(P[q * 3] * 88 * fr, P[q * 3 + 1] * 17 * fr, P[q * 3 + 2] * 88 * fr), l = n3(P[q * 3] * 40 * fr + 5, P[q * 3 + 1] * 40 * fr, P[q * 3 + 2] * 40 * fr); let c = 1; if (G_[7]) for (const [a, d, e, u] of G_[7]) c *= 1 - .93 * Math.exp(-((P[q * 3] - a) ** 2 + (P[q * 3 + 1] - d) ** 2 + ((P[q * 3 + 2] - e) * .5) ** 2) / (u * u)); return .0007 + (r <= 0 ? 0 : c * H * (1 - Math.pow(1 - Math.min(1, r * 1.5), 2)) * (.30 + .85 * b + .40 * l)); }, W_ = new Map(), nm = {}; { const vi = vs.map(j => { const q = T.vi[j]; if (!W_.has(q)) W_.set(q, W_.size); return W_.get(q); }), Q = new Float32Array(W_.size * 3); vs.forEach((j, n) => { const q = T.vi[j] * 3, h = hgt(T.vi[j]); for (let e = 0; e < 3; e++) Q[vi[n] * 3 + e] = P[q + e] + N[q + e] * h - (e === 1 ? h * .35 : 0); }); nm.Q = Q; nm.N = this.normals(Q, { vi, tri }); }

@@ -74,7 +74,7 @@ function burst_(p) {
 }
 Late.burst = () => { sfx('smash', { room: 'd_drain', x: 2, z: -4.4 }, 1.5); sfx('splash', { room: 'd_drain', x: 2, z: -4.4 }, 1.8); Fx.go('quake', 'd_drain', 1.1); Scene.play('burst', () => { for (const p of humans()) tell(p, inPit(p) ? 'Something has come off the beam, out there, and the door is on its way down. Not fast. Go.' : p.room === 'd_drain' ? 'A weight jumps off the beam, and the door begins to sink. Hang it back.' : 'Under the floor, something lets go.', 4.5); }); };
 /* --- the telephone. He has an answer for anything that you could say to him. He has none for what you can show him --- */
-const EVK = ['film', 'book', 'letter', 'cab', 'order', 'list', 'lund', 'pollard', 'photo', 'env'];
+const EVK = ['film', 'book', 'letter', 'cab', 'order', 'list', 'lund', 'pollard', 'photo', 'env', 'ledger'];
 /* s: what you tell him while the light goes across it. r: what he says */
 const EVID = {
   film: { has: (F, S) => S.reel, s: 'There’s a film. The third of November, on Tenter Hill. You can read the number on the lorry.', r: '“That reel was destroyed,” he says. Then you hear him hear himself say it.' },
@@ -86,7 +86,8 @@ const EVID = {
   lund: { has: F => F.lun_low, s: 'Your night engineer has been counting their lights, all week. Thursday is still bin day.', r: '“They were told to go,” he says. “It was in the newspaper.”' },
   pollard: { has: F => F.note_pollard, s: 'Water’s what it grows in. Pollard drew it. It was the size of a football, and then it was the size of a van.', r: '“No,” he says. Then he says it again, and it is not to you.' },
   photo: { has: F => F.mine_walt, s: 'March 1953. They opened the relief channel, and the water went round them, and out by the docks. It only took a quarter.', r: '“That channel is closed.” “Who closed it?” says somebody else in the room with him, quite quietly.' },
-  env: { has: F => F.mine_june, n: 2, s: 'This one isn’t for you. It’s for Miss Arkwright, at the Exchange.', r: '“Oh,” says another voice altogether. “That’s mine. He sends them down with the girl on the bicycle.” You hear her pull her chair in. He has not noticed.' }
+  env: { has: F => F.mine_june, n: 2, s: 'This one isn’t for you. It’s for Miss Arkwright, at the Exchange.', r: '“Oh,” says another voice altogether. “That’s mine. He sends them down with the girl on the bicycle.” You hear her pull her chair in. He has not noticed.' },
+  ledger: { has: (F, S) => S.ledger, s: 'This is the army’s own book, from under the ice works. Forty-one names, in January of 1957. There is a column for when they went home, and it’s empty.', r: '“That establishment does not exist,” he says. There is a pause. “Is there a Davy in it?” says somebody behind him. “Davy Marsh?”' }
 };
 const VANE = [
   '“This is Control.” A man, tired, in a good coat by the sound of him. “That station is closed. It is very regrettable. It began on the nineteenth, and in seven days nobody could have done more than we have. The release goes at six.”',

@@ -217,6 +217,8 @@ SCN.lab = {
   blocks(r, F) {
     const V = G.v, o = []; if (r === V.tro[0] && !V.tro[4]) o.push(...Porter.box(V.tro)); if (r === 'l_kennel') o.push(F.leung ? [CAGE_[0] - .30, CAGE_[1] - 1.50, CAGE_[0] + .04, CAGE_[1] - .5] : [CAGE_[0] - .04, CAGE_[1] - .5, CAGE_[0] + .04, CAGE_[1] + .5]); if (r === 'l_store') { if (F.draw17 && !F.davyshut) { const q = drwAt(DAVY); o.push([-6.94, q.z - .60, -6.93 + DVL + .03, q.z + .60]); } if (F.alarm) for (const n of DRW_) if (F['dr' + n]) { const q = drwAt(n); o.push(q.s < 0 ? [-6.94, q.z - .58, -6.05, q.z + .58] : [6.05, q.z - .58, 6.94, q.z + .58]); } } return o;
   },
+  /* while the lamps are out the torches are no help either */
+  torch: (p, t) => { const q = G.v.pf; if (!q || p.room !== 'l_spine' || q < 4.3) return 1; const a = smooth(5.6, 7.4, q) * (1 - smooth(17.6, 18.4, q)); return 1 - a * (.90 + .10 * Math.sin(t * 23) * Math.sin(t * 7.1)); },
   hush: a => Porter.hush(a), mind: (a, dt) => Porter.mind(a, dt), bide: (a, d) => Porter.bide(a, d),
   objs(p, add, F, r) {
     const V = G.v;

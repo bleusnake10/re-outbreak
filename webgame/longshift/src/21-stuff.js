@@ -16,6 +16,8 @@ vec4 vo(vec2 u,vec2 q,float s){vec2 p=u*q,i=floor(p),f=p-i,mr=vec2(0.),mg=vec2(0
   cr_=mr;vec2 c=mod(i+mg,q);return vec4(sqrt(md),me,H(c,s+3.),H(c,s+5.));}
 /* scratches: one short, slightly bent stroke to a cell, each its own length, slant and weight; q cells across, w how wide in cells, t how many of them there are */
 float scr(vec2 u,float q,float s,float w,float t){vec2 p=u*q,i=floor(p),f=p-i;float m=0.;for(int y=-1;y<=1;y++)for(int x=-1;x<=1;x++){vec2 g=vec2(x,y),c=mod(i+g,q);if(H(c,s)>t)continue;float a=H(c,s+.3)*3.1416,l=.12+.80*pow(H(c,s+.6),2.);vec2 d=vec2(cos(a),sin(a)),r=f-g-vec2(H(c,s+.9),H(c,s+1.2));float k=clamp(dot(r,d),-l,l),b=(H(c,s+1.5)-.5)*.5*k*k,e=abs(dot(r,vec2(-d.y,d.x))-b),n=abs(dot(r,d))-l;e=n>0.?length(vec2(e,n)):e;m=max(m,smoothstep(w,w*.25,e*(1.+1.4*abs(k)/l))*(.35+.65*H(c,s+1.8)));}return m;}
+/* one frost flower: six arms, side arms on those, and short ones on the side arms. r from where it began, R how far it got, s from one side arm to the next, w how thick */
+float fern(vec2 r,float R,float s,float w){float k=1.0472,l=length(r),t=abs(mod(atan(r.y,r.x)+k*.5,k)-k*.5);vec2 p=l*vec2(cos(t),sin(t));float e=clamp(1.-l/R,0.,1.),m=smoothstep(w*(.5+1.3*e),0.,p.y),xb=p.x-p.y*.577,f=abs(fract(xb/s)-.5)*s*.866,y=p.y*1.155,L=max(R-xb,0.)*(.34+.34*H(vec2(floor(xb/s),s*91.),79.)),n=abs(fract(y/(s*.46))-.5)*s*.40,o=step(y,L)*step(0.,xb);m=max(m,.86*smoothstep(w*(.35+.9*(1.-y/max(L,.001))),0.,f)*o);m=max(m,.60*smoothstep(w*.62,0.,n)*smoothstep(s*.42,s*.10,f)*o);return m*smoothstep(0.,.28,e);}
 void main(){ vec2 u=v; float h=0.,b=0.,a=.5;
   if(uLy==0){
     vec2 w=u+(vec2(fb(u,vec2(14.),1.,4),fb(u,vec2(14.),2.,4))-.5)*.026;vec4 A=vo(w,vec2(17.),3.),B=vo(w,vec2(49.),4.);float lo=fb(u,vec2(4.),5.,5);
@@ -43,9 +45,9 @@ void main(){ vec2 u=v; float h=0.,b=0.,a=.5;
     vec4 K=vo(u,vec2(2.,1.),60.);float kn=step(.60,K.z)*smoothstep(.016,.006,length(cr_*vec2(.42,.40)));
     h=rg*.0005+fi*.00035-po*.00030;b=clamp(rg*.55+po*.65+kn*.9,0.,1.);a=clamp(.5+(fi-.5)*.55+(fb(u,vec2(3.,9.),61.,3)-.5)*.6-kn*.35,0.,1.);
   }else if(uLy==6){
-    vec2 w=u+(vec2(fb(u,vec2(6.),62.,4),fb(u,vec2(6.),63.,4))-.5)*.05;float f=0.,k=0.;
-    for(int i=0;i<3;i++){float q=i==0?8.:i==1?21.:55.;vec4 V=vo(w,vec2(q),64.+float(i)*4.);float an=V.z*6.2832,c=cos(an),s=sin(an);vec2 r=vec2(cr_.x*c-cr_.y*s,cr_.x*s+cr_.y*c);float ne=abs(fract(r.y*(i==0?15.:i==1?9.:5.)+abs(r.x)*(i==0?11.:6.))-.5)*2.,ri=smoothstep(.16,.0,V.y);f+=(ne*.55+ri*.6)*(i==0?.40:i==1?.34:.26);k=max(k,ri*(i==0?1.:.7));}
-    float lo=fb(u,vec2(4.),70.,5);h=f*.0030;b=clamp(.5+(lo-.5)*.75+(f-.5)*.45,0.,1.);a=f;
+    vec2 w=u+(vec2(fb(u,vec2(6.),62.,4),fb(u,vec2(6.),63.,4))-.5)*.035;float f=0.;
+    for(int i=0;i<3;i++){float q=i==0?5.:i==1?13.:31.;vec4 V=vo(w,vec2(q),64.+float(i)*4.);float an=V.z*6.2832,c=cos(an),s=sin(an),R=i==0?.34+.52*V.w:.40+.45*V.w;vec2 r=vec2(cr_.x*c-cr_.y*s,cr_.x*s+cr_.y*c);f=max(f,fern(r,R,i==0?.062:i==1?.115:.24,i==0?.0105:i==1?.021:.046)*(i==0?1.:i==1?.80:.62)*smoothstep(.0,.05,V.y));}
+    float lo=fb(u,vec2(4.),70.,5),gr=fb(u,vec2(170.),77.,3),cl=fb(u,vec2(26.),78.,5),gn=clamp(gr*.62+cl*.55-.10,0.,1.);f=max(f*(.60+.55*gr),gn*.62);h=f*.0019+gn*.0016;b=clamp(.5+(lo-.5)*.75+(f-.5)*.45,0.,1.);a=clamp(f*1.05,0.,1.);
   }else if(uLy==7){
     vec2 w=u+(vec2(fb(u,vec2(9.),71.,3),fb(u,vec2(9.),72.,3))-.5)*.05;vec4 A=vo(w,vec2(15.),73.),B=vo(w,vec2(41.),74.);float ln=max(smoothstep(.0020,.0004,A.y/15.),.55*smoothstep(.0016,.0004,B.y/41.));
     h=fb(u,vec2(8.),75.,3)*.0011-ln*.00012;b=.5+(fb(u,vec2(13.),76.,5)-.5)*.75+(A.z-.5)*.25;a=ln;

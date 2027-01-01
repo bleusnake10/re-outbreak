@@ -123,16 +123,26 @@ const Porter = {
   /* and how somebody behaves who has read the notice: out of his way while he works, and not a sound when he has heard something. null: as usual */
   mind(a, dt) {
     const f = this.me(); if (!f) return null; if (f.torn || G.flags.alarm) return this.mind2(a, f); const hunt = f.pm === 4 || f.pm === 5;
-    if (f.room !== a.room) { /* he is just the other side of this door: then not right up against it */ if (a.st !== 'free' || !hunt) return null; const d = DOORS[a.room].find(d => d.to === f.room); if (!d || hyp(a.x - d.ix, a.z - d.iz) > 1.7 || !this.bide(a, d) || G.foes.some(o => o.room === a.room && !['dead', 'down', 'slump', 'seat', 'idle'].includes(o.st) && !o.sleep)) return null; const b = AI.away(a, { x: d.x, z: d.z }); return { mx: b[0], mz: b[1], run: 0, slow: 1, aim: 0, tg: null }; }
+    if (f.room !== a.room) { /* he is just the other side of this door: then not right up against it */ if (a.st !== 'free' || !hunt) return null; const d = DOORS[a.room].find(d => d.to === f.room); if (!d || hyp(a.x - d.ix, a.z - d.iz) > 1.7 || !this.bide(a, d) || G.foes.some(o => o.room === a.room && !['dead', 'down', 'slump', 'seat', 'idle'].includes(o.st) && !o.sleep && !bowed(o))) return null; const b = AI.away(a, { x: d.x, z: d.z }); return { mx: b[0], mz: b[1], run: 0, slow: 1, aim: 0, tg: null }; }
     if (a.st !== 'free' || f.pm === 8 || ['down', 'rise', 'dead', 'stagger', 'wind'].includes(f.st) || f.st === 'strike' && f.t < .3) return null;
-    if (G.foes.some(o => o !== f && o.room === a.room && !['dead', 'down', 'slump', 'seat', 'idle'].includes(o.st) && !o.sleep && dist2(o, a) < 3.2) || G.party.some(b => b !== a && b.room === a.room && ['held', 'down'].includes(b.st))) return null;
+    if (G.foes.some(o => o !== f && o.room === a.room && !['dead', 'down', 'slump', 'seat', 'idle'].includes(o.st) && !o.sleep && !bowed(o) && dist2(o, a) < 3.2) || G.party.some(b => b !== a && b.room === a.room && ['held', 'down'].includes(b.st))) return null;
     const I = { mx: 0, mz: 0, run: 0, slow: 1, aim: 0, tg: null }, T = G.v.tro; if (hunt) { const d = dist2(a, f), q = f.pm === 4 ? hyp(a.x - f.hx, a.z - f.hz) : 9; a.look = f; if (d > 3.3 && q > 1.8) return I; const b = AI.evade(a, f, dt); if (d < 1.9) I.slow = 0; I.mx = b[0]; I.mz = b[1]; return I; }
     const c = T[4] ? 1.5 : .3, o = { x: f.x + Math.sin(f.yaw) * c, z: f.z + Math.cos(f.yaw) * c }; if ((T[4] || f.sp > .2) && hyp(a.x - o.x, a.z - o.z) < (T[4] ? 1.9 : 1.3)) { const b = AI.away(a, o); I.mx = b[0]; I.mz = b[1]; return I; } return null;
   },
   /* after the bell. He is at the door, and going out by it is going to him: away from it, let him come in, and then round him */
   mind2(a, f) {
-    if (a.st !== 'free' || f.room === a.room || ['down', 'dead'].includes(f.st)) return null; const d = DOORS[a.room].find(d => d.to === f.room), q = d && hyp(a.x - d.ix, a.z - d.iz); if (!d || q > 9 || !this.bide(a, d) || G.foes.some(o => o.room === a.room && !['dead', 'down', 'slump', 'seat', 'idle'].includes(o.st) && !o.sleep && dist2(o, a) < 3.2)) return null;
+    if (a.st !== 'free' || f.room === a.room || ['down', 'dead'].includes(f.st)) return null; const d = DOORS[a.room].find(d => d.to === f.room), q = d && hyp(a.x - d.ix, a.z - d.iz); if (!d || q > 9 || !this.bide(a, d) || G.foes.some(o => o.room === a.room && !['dead', 'down', 'slump', 'seat', 'idle'].includes(o.st) && !o.sleep && !bowed(o) && dist2(o, a) < 3.2)) return null;
     const I = { mx: 0, mz: 0, run: 0, aim: 0, tg: null }; if (q < 2.9) { const b = AI.away(a, { x: d.x, z: d.z }); I.mx = b[0]; I.mz = b[1]; return I; } const J = Script.job(a), P_ = AI.lead(a); return J ? J.room === a.room ? null : I : P_ !== a && P_.room === a.room ? null : I;
+  },
+  /* They know him. He has put every one of them to bed, every night, for forty-two years. When he is near they stop where they are and stand with their heads down until he has gone by. One that had hold of you lets go */
+  bow(f) {
+    const F = G.flags; if (f.torn || F.alarm || G.v.pf || ['down', 'rise', 'dead'].includes(f.st)) return;
+    for (const w of G.foes) {
+      if (w.ty !== 'walker' || w.tr || w.crawl || !/^w_(kept|davy)/.test(w.look || '') || !['chase', 'idle', 'wind', 'strike', 'grab', 'stagger'].includes(w.st)) continue; let q = null;
+      if (w.room === f.room) { if (dist2(w, f) < 6.5) q = f; } else { const d = DOORS[w.room].find(d => d.to === f.room), e = d && doorOf(f.room, d.L); if (e && hyp(f.x - e.x, f.z - e.z) < 3.2 && hyp(w.x - d.x, w.z - d.z) < 7) q = d; } if (!q) continue;
+      if (!(w.lull > 0) && w.st !== 'idle' && w.st !== 'stagger' && !F.bowed) for (const h of humans()) if (h.room === w.room && dist2(h, w) < 8) { F.bowed = 1; tell(h, 'It has stopped. It is standing with its head down and its arms at its sides, like somebody at the foot of a bed. It knows who is coming.', 5.5); }
+      if (w.st === 'grab') { release(w); w.st = 'chase'; w.t = 0; } w.lull = .7; w.ly = Math.atan2(q.x - w.x, q.z - w.z);
+    }
   },
   /* what the boy does: he lifts his head, he finds you, and then he tells */
   boy(f, dt) {
@@ -142,17 +152,21 @@ const Porter = {
   step(dt, F, V) {
     const f = this.me(); if (V.pf) this.show(dt, F, V, f); if (!f || f.st === 'dead') return; if (f.st === 'down' && V.tro[4]) this.park(f);
     if (f.tr) { const T = f.tr, d = doorOf(f.room, T.L); if (V.tro[4] && d) { /* the trolley goes first, so he starts from further back and comes in from further off */ if (!T.sw && T.p && Pass.s(f, d) > .45) T.o = Math.min(T.o, 1.1); if (T.sw && !T.far) { T.far = 1; Pass.put(f, d, -1.95, clamp(Pass.q(f, d), -T.w, T.w)); } } }
-    if (V.tro[4]) this.wheel(f, dt); this.boy(f, dt); if (V.pd > 0 && (V.pd -= dt) <= 0) this.arrive(f, V);
+    if (V.tro[4]) this.wheel(f, dt); this.bow(f); this.boy(f, dt); if (V.pd > 0 && (V.pd -= dt) <= 0) this.arrive(f, V);
   },
   /* ---------- the first time you see him ----------
      He is at the far end with his ear to the door. Then the lamps go out, one after another, towards you */
-  first(a) { const F = G.flags, V = G.v, f = this.me(); if (F.first || V.pf || !f || F.alarm) return; V.pf = .01; V.quiet = Math.max(V.quiet || 0, 22); Object.assign(f, { room: 'l_spine', x: 0, z: -12.42, yaw: PI, pm: 2, po: 4, pt: 1e6, open: 2, ear: 0, lean: 0, arr: 0, st: 'idle', sleep: 1, tr: null, path: null }); f.rig.first = true; V.tro = ['l_spine', -1.5, -10.6, PI, 0]; V.pn = 0; },
+  first(a) { const F = G.flags, V = G.v, f = this.me(); if (F.first || V.pf || !f || F.alarm) return; V.pf = .01; V.quiet = Math.max(V.quiet || 0, 25); Object.assign(f, { room: 'l_spine', x: .2, z: .7, yaw: PI, pm: 0, po: 4, pe: 1, pt: 1e6, open: 0, ear: 0, lean: 0, arr: 0, st: 'idle', sleep: 1, tr: null, path: null }); f.rig.first = true; V.tro = ['l_spine', .2, .7 - this.L, PI, 1]; V.pn = 0; sfx('trolley', f, .8); },
   show(dt, F, V, f) {
-    const H = humans().filter(h => h.room === 'l_spine'), t0 = V.pf; let t = V.pf += dt; const at = s => t0 < s && t >= s, near_ = f.room === 'l_spine' && H.some(h => dist2(h, f) < 6.5), lamp = (n, on) => { if (on) delete F['dark' + n]; else F['dark' + n] = 1; sfx('switch', { room: 'l_spine', x: 0, z: 10.4 - (n - 1) * 5.2 }, on ? .5 : .9); };
-    if (!H.length && t > 2.5) { for (let n = 1; n < 6; n++) delete F['dark' + n]; return this.off(F, V, f); } if (near_ && t < 4.2) t = V.pf = 4.2;
-    if (t > 2.2 && t < 9) { V.boyW = Math.min(1, V.boyW + dt * .8); V.boyA = damp(V.boyA, 0, 3, dt); } for (let i = 0; i < 5; i++) if (at(4.3 + i * .72)) lamp(5 - i, 0);
-    if (at(6.6)) { f.room = 'l_ward'; f.x = 4; f.z = .2; V.tro = ['l_ward', ...PST_[0].t, 0]; } if (t > 7.4 && t < 12.2) { const k = smooth(7.4, 12.2, t), z = lerp(-8, H[0] ? H[0].z - 3.2 : 8, k); V.pn -= dt; if (V.pn <= 0) { V.pn = .84; sfx('trolley', { room: 'l_spine', x: -.4, z }, .35 + .6 * k); } } if (at(13.4)) for (const h of H) { sfx('sniff', { room: h.room, x: h.x + .6, z: h.z - 1.4 }, .8); }
-    for (let i = 0; i < 5; i++) if (at(15.2 + i * .30)) lamp(i + 1, 1); if (at(15.3)) { const d = doorOf('l_spine', LINKS.find(l => l.id === 'l_ward')); f.dl = 'l_ward'; sfx('slam', { room: 'l_spine', x: d.x, z: d.z }, .5); for (const h of H) tell(h, 'There is nobody there. The double doors on the right are still moving.', 4); } if (t > 15.9) f.dl = 0; if (t > 16.8) this.off(F, V, f);
+    const H = humans().filter(h => h.room === 'l_spine'), t0 = V.pf; let t = V.pf += dt; const at = s => t0 < s && t >= s, d_ = f.room === 'l_spine' ? Math.min(99, ...H.map(h => dist2(h, f))) : 99, lamp = (n, on) => { if (on) delete F['dark' + n]; else F['dark' + n] = 1; sfx('switch', { room: 'l_spine', x: 0, z: n > 5 ? -12.3 : 10.4 - (n - 1) * 5.2 }, on ? .5 : .9); };
+    if (!H.length && t > 2.5) { for (let n = 1; n < 7; n++) delete F['dark' + n]; delete F.red6; return this.off(F, V, f); } if (d_ < 7 && t < 4.3) t = V.pf = 4.3; else if (d_ < 3.2 && t > 7.5 && t < 10.1) t = V.pf = 10.1;
+    /* the boy lifts his head first. The lamps go, from the far end to this one; he lets go of the bar and turns round. It is dark. Then the red one comes on, behind him */
+    if (t > 1.6 && t < 10) { V.boyW = Math.min(1, V.boyW + dt * .8); V.boyA = damp(V.boyA, 0, 3, dt); } for (const [s, n] of [[4.3, 5], [5.0, 4], [6.0, 3], [6.8, 2], [7.4, 1], [7.45, 6]]) if (at(s)) lamp(n, 0);
+    if (at(4.8)) { this.park(f); f.pm = 5; f.pt = 1e6; sfx('creak', f, .7); } if (f.room === 'l_spine' && t > 5.1 && H[0]) f.yaw = turnTo(f.yaw, Math.atan2(H[0].x - f.x, H[0].z - f.z), 1.9 * dt);
+    if (at(8.4)) { F.red6 = 1; sfx('power', { room: 'l_spine', x: 0, z: -2.7 }, .6); } if (at(9.2)) f.lean = 1;
+    if (at(10.1)) { delete F.red6; sfx('switch', { room: 'l_spine', x: 0, z: -2.7 }, .9); f.room = 'l_ward'; f.x = 4; f.z = .2; f.pm = 2; f.lean = 0; f.path = null; V.tro = ['l_ward', ...PST_[0].t, 0]; } if (at(11)) lamp(6, 1);
+    if (t > 11.2 && t < 15.2) { const k = smooth(11.2, 15.2, t), z = lerp(-4, H[0] ? H[0].z - 2.6 : 8, k); V.pn -= dt; if (V.pn <= 0) { V.pn = .84; sfx('trolley', { room: 'l_spine', x: -.4, z }, .35 + .65 * k); } } if (at(16.2)) for (const h of H) { sfx('sniff', { room: h.room, x: h.x + .6, z: h.z - 1.4 }, .8); }
+    for (let i = 0; i < 5; i++) if (at(18.0 + i * .30)) lamp(i + 1, 1); if (at(18.1)) { const d = doorOf('l_spine', LINKS.find(l => l.id === 'l_ward')); f.dl = 'l_ward'; sfx('slam', { room: 'l_spine', x: d.x, z: d.z }, .5); for (const h of H) tell(h, 'There is nobody there. The double doors on the right are still moving.', 4); } if (t > 18.7) f.dl = 0; if (t > 19.6) this.off(F, V, f);
   },
   off(F, V, f) { if (!F.first) for (const h of humans()) tell(h, 'To go on tiptoe: Z, or the stick pushed only a little way.', 7); const w = humans().some(h => h.room === 'l_ward'), s = PST_[w ? 3 : 0]; V.pf = 0; V.boyW = 0; F.first = 1; f.dl = 0; Object.assign(f, { room: s.r, x: s.at[0], z: s.at[1], yaw: s.at[2], pm: 2, po: w ? 3 : 0, pt: 7, open: s.o, tr: null, path: null, ear: 0, lean: 0, arr: 0 }); V.tro = [s.r, ...s.t, 0]; },
   /* the ring of square keys */
@@ -206,7 +220,7 @@ const Porter = {
     if (V.boy && V.boyP && V.boyP[0] === r) { const P_ = V.boyP; if (!this.lay) { this.lay = { foe: 1, id: 78, ty: 'walker', look: K.look, st: 'dead', fall: 2, t: 9, sp: 0, ph: 0, x: P_[1], y: 0, z: P_[2], yaw: P_[3], rig: new Rig(.94) }; poseFoe(this.lay, 1, 0); } People.put(sc, this.lay, K.look, { dead: 1, rime: .2, far: Game.far(sc, this.lay) }); add(Dyn.pchair(1), M4.trs(P_[1] + .5, .10, P_[2] + .2, 1.45, P_[3] + 1.1, .2, .94)); } else if (!V.boy) this.lay = null;
     if (!f || V.boy || f.torn || f.room !== r || f.st === 'dead') return; const W = f.rig.W, u = V.boyW, cry = V.boyS > 0 ? 1 : 0, j = Math.sin(f.ph) * smooth(0, .5, f.sp), dn = f.st === 'down' ? 1 : 0, A = clamp(V.boyA, -1.1, 1.1);
     K.st = cry ? 'wind' : u > .15 || dn ? 'chase' : 'seat'; K.x = f.x; K.z = f.z; g.clear().r(J.tL, -1.42 + .05 * j, 0, .10).r(J.tR, -1.38 - .05 * j, 0, -.12).r(J.sL, 1.22 - .10 * j).r(J.sR, 1.05 + .10 * j).r(J.ftL, .45).r(J.ftR, .5).r(J.spine, .10 - .10 * u).r(J.chest, .08 - .08 * u, A * .25 * u).r(J.neck, lerp(.62, -.12, u), A * .62 * u, lerp(.34, .10, u) + .05 * j).r(J.head, lerp(.18, -.06, u) - .16 * cry, A * .25 * u, .04 * Math.sin(time * 9) * cry).r(J.aL, -.42, -.30, .10).r(J.fL, -.95).r(J.aR, lerp(-.42, -1.50, cry), lerp(.30, -A, cry), -.10).r(J.fR, lerp(-.95, -.12, cry)).r(J.hR, lerp(0, -.15, cry)); g.solve(cry ? 12 : 6, dt, 0, 0, 0, 0); People.face(K, dt, time, 1);
-    const M = M4.mul(M4.mul(W[J.chest], M4.trs(0, -.305, -.335, .03, PI, 0, .672)), M4.trs(0, -.94, 0)); for (let i = 0; i < NJ; i++) { g.W[i] = M4.mul(M, g.W[i]); g.skin(i); } const n = sc.items.length; People.put(sc, K, K.look, { dead: 1, rime: .28 + (f.soft > 0 ? .5 : 0), far: Game.far(sc, K) }); add(Dyn.pchair(0), M); if (f.room === G.view && !(Intro.shot)) Game.thin(sc, n, Cam.fade(sc.eye, f));
+    const M = M4.mul(M4.mul(W[J.chest], M4.trs(0, -.305, -.335, .03, PI, 0, .672)), M4.trs(0, -.94, 0)); for (let i = 0; i < NJ; i++) { g.W[i] = M4.mul(M, g.W[i]); g.skin(i); } const n = sc.items.length; People.put(sc, K, K.look, { dead: 1, rime: .46 + (f.soft > 0 ? .4 : 0), far: Game.far(sc, K) }); add(Dyn.pchair(0), M); if (f.room === G.view && !(Intro.shot)) Game.thin(sc, n, Cam.fade(sc.eye, f));
   }
 };
 const _bar = { w: .017 }, _easy = { w: .034 };

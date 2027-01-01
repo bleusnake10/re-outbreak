@@ -53,7 +53,7 @@ class Fit {
   }
   /* ---- heads ---- */
   crown() { if (this.c.h) return this.c.h; const D = this.D, cz = D.eye[2] - .092; return this.c.h = this.tab(D.chin - .03, D.top + .012, 26, this.skull, cz, .010); }
-  ring(b, prof, st, T, o = {}) { const n = 40; this.sheet(b, prof.length - 1, n, (r, c) => { const [dr, y, k, s] = prof[Math.round(r * (prof.length - 1))], th = c * TAU, Y = typeof y === 'function' ? y(th) : y, R = Math.max(.0005, (o.base ? o.base(th) : T(th, Y)) * (s === undefined ? 1 : s) + (typeof dr === 'function' ? dr(th) : dr)); return [Math.sin(th) * R, Y, Math.cos(th) * R + T.cz, _one(4), k === undefined ? 1 : k]; }, st, { loop: 1, up: 1, one: 1, cz: T.cz, two: o.two }); }
+  ring(b, prof, st, T, o = {}) { const n = 40; this.sheet(b, prof.length - 1, n, (r, c) => { const [dr, y, k, s] = prof[Math.round(r * (prof.length - 1))], th = c * TAU, Y = typeof y === 'function' ? s < 1 ? lerp((y(0) + y(PI) + y(PI / 2) + y(-PI / 2)) / 4, y(th), s) : y(th) : y, R = Math.max(.0005, (o.base ? o.base(th) : T(th, Y)) * (s === undefined ? 1 : s) + (typeof dr === 'function' ? dr(th) : dr)); return [Math.sin(th) * R, Y, Math.cos(th) * R + T.cz, _one(4), k === undefined ? 1 : k]; }, st, { loop: 1, up: 1, one: 1, cz: T.cz, two: o.two }); }
   peaked(b, o) {
     const T = this.crown(), D = this.D, e = D.eye[1], top = D.top, y0 = th => e + .046 + .010 * Math.cos(th), base = th => T(th, e + .052), hi = Math.max(.066, top + .012 - e - .046), cl = S(o.c, P.cloth, .92), bd = S(o.band || o.c, P.cloth, .9), gl = S(0x0b0b0d, P.smooth, .20); const Y = d => th => y0(th) + d;
     this.ring(b, [[.0045, Y(-.002), .8], [.0065, Y(.004)], [.0065, Y(.034)], [.004, Y(.037), .7]], bd, T, { base }); this.ring(b, [[.005, Y(.034), .7], [.013, Y(hi * .62)], [th => .023 + .008 * Math.cos(th), Y(hi * .86)], [th => .027 + .010 * Math.cos(th), Y(hi * .93), .8], [th => .023 + .009 * Math.cos(th), Y(hi)], [.012, Y(hi + .008), 1, .92], [0, Y(hi + .006), .95, .60], [0, Y(hi + .004), .95, .02]], cl, T, { base });
@@ -114,6 +114,8 @@ const WEAR = {
 };
 /* pieces cut from the clothes themselves, a layer up: how far inside the edge each point is, in metres */
 const LAYER = {
+  june: [{ c: [0x24282e, .86], off: .0022, sd: (x, y, z, bone) => _ARMS.has(bone) ? .05 : (Math.abs(x) - .062) * .875 + (y - 1.462) * .484 }, { c: [0x8f9592, .42], off: .0028, sd: (x, y, z, bone, t) => _ARMS.has(bone) ? .013 - Math.abs(t - .21) : .013 - Math.abs(y - 1.118) }],
+  ada: [{ c: [0x25505a, .92], off: .0022, sd: (x, y, z, bone) => _ARMS.has(bone) || z < .02 ? -.05 : Math.min(.036 - Math.abs(x - .088), .041 - Math.abs(y - 1.292)) }],
   fitter: [{ c: [0xb4561e, .8], off: .006, sd: (x, y, z, bone) => _ARMS.has(bone) ? -.05 : Math.min(.178 - Math.abs(x), y - .965, 1.452 - y + (z < 0 ? .03 : 0), z > .02 && y > 1.16 ? Math.abs(x) - .012 - (y - 1.16) * .17 : 1, z > .02 ? Math.abs(x) - .004 : 1) }],
   volunteer: [{ c: [0xb9b4a0, .9], off: .006, sd: (x, y, z, bone) => _ARMS.has(bone) ? -.05 : Math.min(.150 - Math.abs(x) + (y > 1.30 ? 0 : .06), y - 1.02, 1.452 - y + (z < 0 ? .03 : 0)) }, { c: [0x8a2420, .85], off: .008, arm: 1, sd: (x, y, z, bone, t) => x > 0 && _ARMS.has(bone) ? .040 - Math.abs(t - .155) : -.05 }]
 };

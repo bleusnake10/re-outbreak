@@ -46,7 +46,7 @@ def isl_map(p, size, grow=10):     # which panel each texel belongs to (0 none)
     for _ in range(grow // 2):
         big = im.filter(ImageFilter.MaxFilter(5)); a = np.asarray(im); im = Image.fromarray(np.where(a > 0, a, np.asarray(big)))
     return g, np.asarray(im)
-FLAT = {'male_casualsuit06': [(560, 210, 800, 330), (940, 220, 1420, 420)], 'male_casualsuit02': [(960, 180, 1340, 500)]}    # places where the source has lettering, in 2048 px
+FLAT = {'male_casualsuit06': [(0, 0, 2048, 860)], 'male_casualsuit02': [(960, 180, 1340, 500)]}    # places where the source has lettering, in 2048 px
 def cloth(name, size, kind='outfits'):
     m = [e for e in CAT[kind] if e['id'] == name][0]['material']; p = proxy(f"proxies/{'outfit' if kind == 'outfits' else 'shoes'}_{name}.pack"); im = Image.open(TX + m['diffuse']).convert('RGB'); S = im.size[0]; g = np.asarray(im.convert('L'), float) / 255
     is_, M = isl_map(p, S); k = np.zeros(len(is_) + 2); mn = np.ones(len(is_) + 2) * .5

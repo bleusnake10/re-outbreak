@@ -74,7 +74,7 @@ LOOKS = {
  'oduya': dict(who='oduya', wear=[('aethelraed_flapper_dress',)], shoes='shoes03', socks=1, hair='', brow='010'),
  'lund': dict(who='lund', wear=[('male_casualsuit05',)], shoes='shoes01', hair='culturalibre_hair_02', brow='004'),
  'patronA': dict(who='m1', wear=[('male_elegantsuit01',)], shoes='shoes03', hair='short02', brow='001'),
- 'patronB': dict(who='f1', wear=[('female_elegantsuit01',)], shoes='shoes03', socks=1, hair='long01', brow='010', lash=2),
+ 'patronB': dict(who='f1', wear=[('female_elegantsuit01',)], shoes='shoes03', socks=1, hair='toigo_curled_under_bob', brow='010', lash=2),
  'patronC': dict(who='m5', wear=[('male_casualsuit05',)], shoes='shoes02', hair='short01', brow='004'),
  'usher': dict(who='m4', wear=[('toigo_male_double-breasted_suit',)], shoes='shoes03', hair='short02', brow='001'),
  'robe': dict(who='m3', wear=[('mindfront_kimono',)], shoes='shoes03', socks=1, hair='short04', brow='009'),

@@ -64,7 +64,7 @@ const SEAT_ = ['w_maid', 'w_cook', 'w_robe', 0, 'w_maid', 'w_robe', 'w_cook', 'w
 const MAST_ = [4.4, -4.4], PAD_ = [-4.3, .6], SKYL_ = [2.6, 4.6], DEEP_ = [[5.2, -1.5, .40], [2.4, 1.3, .34], [-.8, -1.6, .27], [-3.9, 1.1, .19]];
 
 SCN.estate = {
-  n: 'The Isolated Estate', ord: 1, act: 'Act I', nofev: 1, time: '22:40', place: 'Blackwood House', start: 'e_drive', exit: 'e_roof', d: 'Three days ago a scout team drove up to Blackwood House and stopped answering. You are the people who go and look.',
+  n: 'The Isolated Estate', ord: 1, act: 'Act I', page: 1, nofev: 1, time: '22:40', place: 'Blackwood House', start: 'e_drive', exit: 'e_roof', d: 'Three days ago a scout team drove up to Blackwood House and stopped answering. You are the people who go and look.',
   cast: ['valerie', 'theo'], keep: ['theo'], cover: ['e_hall', 0, 3.0, 0], carry: { valerie: [['pistol', 12], ['bandage', 1]], theo: [['revolver', 6], ['bandage', 1]] },
   crowd: ['w_maid', 'w_robe', 'w_cook', 'w_inmate', 'w_robe'], at: [[.6, 10.5, PI], [-.6, 10.9, PI]], fev: [0, 0, 0, 0], dmg: [.7, .9, 1, 1.15], noBoss: ['e_gate', 'e_study', 'e_hot', 'e_kennel'], noSpawn: ['e_drive', 'e_study', 'e_gate', 'e_lab', 'e_kennel', 'e_tank', 'e_roof', 'e_hot'], noRoam: ['e_drive', 'e_roof', 'e_tank'],
   looks: ['vance', 'moss', 'kane', 'ruth', 'w_scoutA', 'w_scoutB', 'w_maid', 'w_cook', 'w_robe', 'w_inmate', 'w_butler', 'w_keeper', 'w_fitter', 'w_docA', 'w_docB', 'loper'], also: ['apex'],

@@ -25,7 +25,7 @@ class RoomKit {
   bx(x, y, z, w, h, d, st, solid, bev) { this.o.box(x, y, z, w, h, d, st, bev); if (solid) this.solid(x, z, w, d, y + h); return this; }
   doorsOn(side) {
     const [W, D] = this.R.size, out = [];
-    for (const L of LINKS) for (const e of ['a', 'b']) if (L[e] === this.id) {
+    for (const L of LINKS) for (const e of ['a', 'b']) if (L[e] === this.id && !L[e + 'n']) { /* n: a way down in the middle of a floor. The room builds that itself */
       const p = L[e + 'p'], w = L.w || 1.1, on = Math.abs(p[0]) >= W / 2 - .01 ? (p[0] < 0 ? 'W' : 'E') : (p[1] < 0 ? 'N' : 'S'); if (on === side) out.push({ L, p, w, k: endKind(L, e), at: side === 'N' || side === 'S' ? p[0] : p[1], h: doorH(L) });
     }
     return out;

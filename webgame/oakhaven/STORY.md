@@ -66,22 +66,50 @@ Rooms (N = new): `e_drive` N forest drive and porch · `e_hall` N great hall, st
 
 Carried on: how Theo left, tags found, the film of Vance.
 
-### 2. The Precinct: Hale. 15 October 1999, 20:10. Marcus
-Oakhaven Police Department, in the old Museum of Natural Science. Chimera-T is in the water.
+### 2. The Precinct: Hale. 15 October 1999, 20:10. Marcus (and Kira)
+Oakhaven Police Department, in what was the Museum of Natural Science. Below it, older than it: **the Undercroft**, where the company works.
 
-Rooms: `w_yard` rear yard · `w_change` lockers · `p_hall` N rotunda with the great orrery · `p_squad` N squad room · `p_cells` N cells · `d_gate` armoury and
-evidence · `d_crew` break room (safe room) · `l_office` the chief's office · `d_lift` the lift nobody mentions · `d_drain` sewer · `d_cable` cable gallery ·
-the Nest: `l_works` freight hall · `l_spine` main corridor · `d_ctrl` control · `l_four` hanging store · `l_store` cold store · `l_adit` freight tunnel · `p_train` N the train.
+| Room | What it is | Made from |
+|---|---|---|
+| `p_yard` Motor yard | a patrol car on its side, the dog van, the staff door | `w_yard` |
+| `p_lock` Lockers | Marcus's first day, in a locker | `w_change` |
+| `p_hall` Rotunda | the orrery, the desk, the ring upstairs, the floor that goes down | new |
+| `p_break` Break room | trunk, time clock, the safe | `d_crew` |
+| `p_arms` Armoury | the riot gun in its rack, the evidence cage | `d_gate` |
+| `p_cells` Cells | three cells, the drunk tank, the lever frame | new |
+| `p_squad` Squad room | the case board, the glass office, the shutters | new |
+| `p_chief` Chief's office | the paperweight, the ledger, what is behind the books | `l_office` |
+| `p_cable` Service gallery, `p_sewer` Storm drain | the way Elena goes | `d_cable`, `d_drain` |
+| `p_lift` Lift tunnel | the strike team, the shutter | `d_lift` |
+| `n_spine` `n_ctrl` `n_cold` `n_ward` `n_hang` `n_freight` | the Undercroft | `l_spine` `d_ctrl` `l_store` `l_ward` `l_four` `l_works` |
+| `p_train` Platform | the freight train | new |
 
-* The orrery: three planets are missing. When they stand in line, the floor opens.
-* The Enforcer comes through the dome. From then on it walks the building.
-* Kira in the cells. Pike on the intercom. Tanner at the desk.
-* The Nest: power, the cold store (freeze it, then break it), Kira on the gantry.
-* **What Hale does is there when Brandt comes:** shotgun taken or left, the fire shutter down or up, whatever is in the shared chest, which lamps burn, which of the dead are dead.
+1. **The yard.** The dog van is rocking. Tanner works the staff door for twenty seconds. A Hound has him by the sleeve: *pull him in / shoot it / shut the door*.
+2. **Lockers.** What came out of the taps. The armoury key. A bandage for Tanner, or not.
+3. **The rotunda.** The orrery lacks three weights: **Mars** is the Chief's paperweight, **Venus** is in the evidence cage (the cage key is in the break-room safe), **Saturn** is in the pocket of the woman in the last cell.
+4. **The lever frame.** Four levers, rods to the bolts of four doors. What is behind them comes out if it is opened. Kira joins.
+5. **The riot gun.** One. Take it, or leave it for whoever comes after.
+6. **When two weights are in**, the Enforcer comes through the dome. It walks the building from then on. The mains surge: one good fuse, two holes: *the squad-room shutters or the cell-block gate*. What has no current gives way.
+7. **The orrery.** One crank, three arms that turn at three speeds, one pin. All three to the mark. The arms turn overhead, lower than they look, and what stands in the ring when they pass is knocked down. Then the floor goes down like the keys of a piano.
+8. **The lift tunnel**: the strike team, and the first Lurkers.
+9. **The Undercroft**: wires, Kira at a terminal, the light lock.
+10. **The cold store**: the Enforcer, torn. Cold it, and drop the block on it. Kira falls.
+11. **The platform**: ninety seconds for the brakes to fill. Elena on the radio: *wait / go*.
 
-### 3. The Precinct: Brandt. The same night. Elena
-Comes in by the front. Theo's locker, Theo's tapes. Maya behind the wall. Pike wants the pendant. The sewers. Thorne, stage one.
-The Nest: Theo in the ward behind the cold store; the antiviral (fill, spin, light); stage two; the train; stage three. Marcus, Elena, Maya, and Theo if you went for him.
+What A leaves for B: the gun, the fuse, Tanner, the Enforcer, the train, and what is in the trunk.
+
+### 3. The Precinct: Brandt. The same night, 21:05. Elena
+1. In by the gap in the front doors. The dome is open, it rains inside. Small wet footprints that go nowhere.
+2. Squad room: Theo's file, and his voice on a tape. Brought here on 19 August, taken below.
+3. **Maya is in the walls.** The brass plan of the hot-air ducts: turn the dampers so that there is one way through, and it is the one to the Chief's office.
+4. **Pike** wants the pendant. *Give / talk / run.* Thorne comes through the wall for his daughter and takes the Chief on the way. Out behind the bookcase.
+5. Service gallery, storm drain: what the strike team dropped, and why the water is what it is. Thorne, the first form.
+6. The Undercroft as Marcus left it. The hanging store. The ward: **Theo, strapped down.** Get him out, or leave him.
+7. Maya falls ill. The antiviral, beside Theo's bed: fill, spin, light.
+8. The freight hall: Thorne, the second form, and a crane.
+9. **The train.** The third form fills the last car. Uncouple it.
+
+In both: text is dry, short, plain. The company's words for things are on the walls.
 
 ### 4. The Pursuit. 14 to 16 October 1999. Valerie, then Mateo
 Rooms: `c_street` N · `r_alley` · `r_lobby` `r_aud` `r_stage` `r_booth` `r_roof` the Regent, where people were told to wait for the buses · `c_tower` N clock tower ·

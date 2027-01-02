@@ -99,7 +99,7 @@ const _dirs = [[1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [1, -1], [-1, 1], [-1, 
 const doorSide = (id, p) => { const [W, D] = ROOMS[id].size; return Math.abs(p[0]) >= W / 2 - .01 ? (p[0] < 0 ? 'W' : 'E') : (p[1] < 0 ? 'N' : 'S'); };
 /* every room gets a list of its doors: where they stand and which way is in. k: what it is from this side of it. s0: how far out you stand to use it */
 const DOORS = {}; for (const id in ROOMS) DOORS[id] = [];
-for (const L of LINKS) for (const [e, f] of [['a', 'b'], ['b', 'a']]) { const p = L[e + 'p'], sd = doorSide(L[e], p), n = { N: [0, 1], S: [0, -1], W: [1, 0], E: [-1, 0] }[sd]; const k = endKind(L, e), s0 = k === 'hatch' ? 1.18 : .62; DOORS[L[e]].push({ L, k, s0, x: p[0], z: p[1], n, side: sd, w: L.w || 1.1, to: L[f], back: L[f + 'p'], ix: p[0] + n[0] * s0, iz: p[1] + n[1] * s0 }); }
+for (const L of LINKS) for (const [e, f] of [['a', 'b'], ['b', 'a']]) { const p = L[e + 'p'], sd = L[e + 'n'] || doorSide(L[e], p), n = { N: [0, 1], S: [0, -1], W: [1, 0], E: [-1, 0] }[sd]; const k = endKind(L, e), s0 = k === 'hatch' ? 1.18 : .62; DOORS[L[e]].push({ L, k, s0, x: p[0], z: p[1], n, side: sd, w: L.w || 1.1, to: L[f], back: L[f + 'p'], ix: p[0] + n[0] * s0, iz: p[1] + n[1] * s0 }); }
 const doorOf = (room, L) => DOORS[room].find(d => d.L === L);
 const routeTo = (from, to, open) => { if (from === to) return null; const prev = { [from]: 1 }, q = [from]; while (q.length) { const c = q.shift(); for (const d of DOORS[c]) { if (prev[d.to] || !open(d.L)) continue; prev[d.to] = [c, d]; if (d.to === to) { let k = to; while (prev[k][0] !== from) k = prev[k][0]; return prev[k][1]; } q.push(d.to); } } return null; };
 

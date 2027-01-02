@@ -13,10 +13,12 @@ const Cam = {
   /* ---------- where the lens may be ---------- */
   /* what there is in a room to keep clear of. A post is too thin to be pushed in front of: the arm swings past it */
   of(id) {
-    const s = Stage.get(id), o = this.S[id]; if (o && o.s === s) return o; const R = s.R, big = [], thin = []; for (const b of s.solids) (b[5] && b[5] < .22 || Math.max(b[2] - b[0], b[3] - b[1]) < .46 ? thin : big).push(b);
+    const s = Stage.get(id), o = this.S[id]; if (o && o.s === s) return o; const R = s.R, big = [], thin = []; for (const b of s.solids.map(this.as)) (b[5] && b[5] < .22 || Math.max(b[2] - b[0], b[3] - b[1]) < .46 ? thin : big).push(b);
     const ways = DOORS[id].filter(d => d.k !== 'up' && d.k !== 'hatch').map(d => { const st = d.k === 'stair' || d.k === 'down', two = d.L.style === 'double' || d.L.style === 'glass'; return { d, deep: (st ? 2.02 : Math.max(1.5, (two ? d.w / 2 : NOLEAF(d.L) ? 1 : d.w) + .30)) - .24, half: Math.max(.06, d.w / 2 - .22), h: doorH(d.L) - .15, y: Stage.ht(s, d.ix, d.iz) }; });
     return this.S[id] = { s, W: s.W / 2 - .24, D: s.D / 2 - .24, top: R.out || R.open ? 40 : R.h - .18, big, thin, ways };
   },
+  /* bars: a shot goes through them, and a lens does not. What is solid may say how high it is to a camera */
+  as: b => b.cam ? [b[0], b[1], b[2], b[3], b.cam, b[5]] : b,
   /* a doorway is somewhere to stand if nothing hangs in it, if you are on your way through it, or if you are in it already */
   may(w) { return NOLEAF(w.d.L) || this.in_ === w.d.L || !!this.tr && this.tr.L === w.d.L && !!this.tr.p; },
   way(q, x, z) { for (const w of q.ways) { const d = w.d, s = (x - d.x) * d.n[0] + (z - d.z) * d.n[1]; if (s < .26 && s > -w.deep && Math.abs((x - d.x) * -d.n[1] + (z - d.z) * d.n[0]) < w.half && this.may(w)) return [w, s]; } return null; },
@@ -75,7 +77,7 @@ const Cam = {
     if (b && a && was === b.to) { this.yaw = angDiff(0, this.yaw + Math.atan2(b.n[0], b.n[1]) - Math.atan2(-a.n[0], -a.n[1])); this.py = p.y || 0; if (b.k === 'hatch') this.pitch = -.34; else if (b.k === 'up') this.pitch = .16; } else { this.yaw = p.yaw || 0; this.pitch = this.REST; this.snap = 1; G.black = Math.max(G.black || 0, .9); } this.key = '';
   },
   live(p, dt, time) {
-    const id = G.view, q = this.of(id), per = p.person, st = per ? p.st : '', k = p.rig && p.rig.s || 1, sn = this.snap; this.snap = 0; this.tr = per && p.tr || null; this.more = Script.blocks(id) || []; if (likeRoom(id) === 'w_pool') this.more = []; this.pz = p.z; const ls = Game.lastSc; this.wet = ls && ls.room === id && ls.reflY || 0;
+    const id = G.view, q = this.of(id), per = p.person, st = per ? p.st : '', k = p.rig && p.rig.s || 1, sn = this.snap; this.snap = 0; this.tr = per && p.tr || null; this.more = (Script.blocks(id) || []).map(this.as); if (likeRoom(id) === 'w_pool') this.more = []; this.pz = p.z; const ls = Game.lastSc; this.wet = ls && ls.room === id && ls.reflY || 0;
     /* how it stands for what is going on */
     const d = this.tr && doorOf(id, this.tr.L), lad = d && (d.k === 'up' || d.k === 'hatch'), run = smooth(1.9, 3, p.sp || 0); let up = (1.49 - .17 * (p.crp || 0)) * k, back = 1.72 + .22 * run - .10 * (p.crp || 0), out = .42, lens = 47 + 3 * run, v = 6;
     /* with one of them close in front it stands further out to the side, so as to see past you */ if (per && !p.aim && p.st === 'free') { let n = 0; for (const f of G.foes) if (f.room === id && ['chase', 'wind', 'strike', 'stagger'].includes(f.st)) { const g = dist2(p, f) - FOE[f.ty].r; if (g < 2.6 && Math.abs(angDiff(this.yaw, Math.atan2(f.x - p.x, f.z - p.z))) < 1) n = Math.max(n, smooth(2.6, 1.1, g)); } out += .19 * n; back += .14 * n; }

@@ -6,7 +6,7 @@ const NOMOVE = M4.trs(0, 0, 0), rope_ = (a, b, sag, n, f = .02) => hang_(a, b, s
 const mface_ = (V, i) => { const p = i ? [CMIR_[i][0] - CMIR_[i - 1][0], CMIR_[i][1] - CMIR_[i - 1][1]] : [1.6, -1.9], l = hyp(p[0], p[1]), o = mdir_(V.mir[i]), x = o[0] - p[0] / l, z = o[1] - p[1] / l; return hyp(x, z) < .05 ? Math.atan2(p[1], -p[0]) : Math.atan2(x, z); };
 
 SCN.estate.draw = (r, sc, add, dt, time) => {
-  const V = G.v, sh = Intro.shot, F = sh && sh.fl ? { ...G.flags, ...sh.fl } : G.flags, T = this_, fresh = sh && sh !== T.sh_ || T.lg !== G, ease = (k, v, q) => { const o = T['l' + k]; return T['l' + k] = o === undefined || fresh ? v : damp(o, v, q, dt); }, clear = (m, M) => sc.trans.push({ mesh: m, m: M }), glow = (m, M) => sc.trans.push({ mesh: m, m: M, add: 1 }); if (!V.mir) return;
+  const V = G.v, sh = Intro.shot, F = sh && sh.fl ? { ...G.flags, ...sh.fl } : G.flags, T = this_, fresh = sh && sh !== T.sh_ || T.lg !== G, ease = (k, v, q) => { const o = T['l' + k]; return T['l' + k] = o === undefined || fresh ? v : damp(o, v, q, dt); }, clear = (m, M) => sc.trans.push({ mesh: m, m: M }), glow = (m, M) => sc.trans.push({ mesh: m, m: M, add: 2 }); if (!V.mir) return;
   if (F.flash && sh) { const t = Intro.t, v = t > .5 && t < .62 ? .8 : t > .78 && t < 1.7 ? 1 - (t - .78) / .95 : t > 4.1 && t < 4.22 ? .6 : 0; if (v > 0) G.light = Math.max(G.light || 0, v); }
 
   if (r === 'e_drive') {
@@ -17,6 +17,7 @@ SCN.estate.draw = (r, sc, add, dt, time) => {
   if (r === 'e_hall') {
     const t = sh && sh.fl && sh.fl.chandcut ? sh.fl.chandown ? 9 : Intro.t : F.chandcut && !F.chandown ? G.t - V.chandT : F.chandown ? 9 : -1, up = Math.max(0, 5.35 - 4.9 * Math.max(0, t) ** 2);
     if (F.chandown && t > 1) add(Dyn.chandd(), M4.trs(.04, .30, 1.62, .09, .7, -.07)); else { const k = t > 0 ? 3.5 : 1; add(Dyn.chand(), M4.trs(0, Math.max(.35, up), 1.6, .012 * k * Math.sin(time * .7), .2 + .03 * Math.sin(time * .23), .010 * k * Math.cos(time * .6))); }
+    /* what is left of its lamps, going out */ { const q = sh && sh.fl && sh.fl.chandown ? Intro.t : F.chandown && V.chandT !== undefined ? G.t - V.chandT - 1 : 9; if (q >= 0 && q < 5) { const k = (1 - q / 5) * (.55 + .45 * Math.sin(time * 37) * Math.sin(time * 9.1)); for (const [x, y, z] of [[.7, .9, 2.1], [-.8, .8, 1.1]]) sc.lights.unshift({ x, y, z, r: 5.5, h: 0, c: [4.4 * k, 2.7 * k, 1.1 * k] }); } }
     add(Dyn.cleat(), M4.trs(1.35, 4.10, -6.92)); if (!F.chandcut) { cord_(add, NOMOVE, [[1.36, 4.17, -6.865], [1.34, 6.2, -6.84], [1.30, 8.42, -6.76]], .0085, Dyn.rope1(), { noShadow: 1 }); cord_(add, NOMOVE, hang_([1.30, 8.42, -6.76], [0, 8.63, 1.6], .22, 9, 0), .0085, Dyn.rope1(), { noShadow: 1 }); }
     if (F.chain) add(Dyn.chainlock(), M4.trs(0, 1.10, 6.885, 0, PI, 0));
   }
@@ -28,7 +29,7 @@ SCN.estate.draw = (r, sc, add, dt, time) => {
 
   if (r === 'e_cons') {
     const B = beamPath_(V), lit = B.n, P_ = B.P, q = .035 * (1 + .04 * Math.sin(time * 1.3)); CMIR_.forEach(([x, z], i) => { const a = mface_(V, i), o = T['m' + i], n = T['m' + i] = o === undefined || fresh ? a : o + angDiff(o, a) * (1 - Math.exp(-11 * dt)); add(Wk.mstand(), M4.trs(x, 0, z, 0, i * 1.1, 0)); add(Wk.mhead(i ? i % 2 : 2), M4.trs(x, MIRY, z, 0, n, 0)); });
-    for (let i = 0; i < P_.length - 1; i++) { const a = P_[i], b = P_[i + 1]; glow(Wk.mbeam(), strut_(a, b, i ? q : q * 1.7)); glow(Wk.mbeam(), strut_(a, b, i ? q * 2.1 : q * 3)); } for (let i = 1; i < P_.length; i++) { const e = P_[i], k = i === P_.length - 1 ? .16 : .11; glow(Wk.mglow(), M4.trs(e[0], e[1], e[2], 0, 0, 0, k)); if (i === P_.length - 1) sc.lights.unshift({ x: e[0] - Math.sign(e[0]) * .35, y: e[1], z: e[2] - (Math.abs(e[2]) > 4.5 ? Math.sign(e[2]) * .35 : 0), r: 2.6, h: 0, c: [.50, .66, .86] }); else if (i === lit) sc.lights.unshift({ x: e[0], y: e[1] + .3, z: e[2], r: 2.0, h: 0, c: [.24, .32, .42] }); }
+    for (let i = 0; i < P_.length - 1; i++) { const a = P_[i], b = P_[i + 1]; glow(Wk.mbeam(), strut_(a, b, i ? q * .62 : q * 1.1)); glow(Wk.mbeam(1), strut_(a, b, i ? q * 2.0 : q * 3)); } for (let i = 1; i < P_.length; i++) { const e = P_[i], k = i === P_.length - 1 ? .12 : .085; glow(Wk.mglow(), M4.trs(e[0], e[1], e[2], 0, 0, 0, k)); if (i === P_.length - 1) sc.lights.unshift({ x: e[0] - Math.sign(e[0]) * .35, y: e[1], z: e[2] - (Math.abs(e[2]) > 4.5 ? Math.sign(e[2]) * .35 : 0), r: 2.6, h: 0, c: [.50, .66, .86] }); else if (i === lit) sc.lights.unshift({ x: e[0], y: e[1] + .3, z: e[2], r: 2.0, h: 0, c: [.24, .32, .42] }); }
     const M = M4.trs(5.462, MOTH_[1], MOTH_[2], 0, -PI / 2, 0), w = T.mw = F.mothopen ? T.mw === undefined || fresh ? G.t - V.mothT > 2 ? 1 : 0 : Math.min(1, (T.mw || 0) + dt / 2.1) : 0, wa = lerp(1.36, .04, smooth(0, 1, w)) + (F.mothopen ? .02 * Math.sin(time * .8) : .015 * Math.sin(time * .5)); add(Wk.mothb(), M); add(Wk.mothbody(), M); for (const s of [-1, 1]) add(Wk.mothw(s), M4.mul(M, M4.trs(s * .012, 0, .030, 0, -s * wa, 0)));
     if (!F.mothgot) { const C = M4.mul(M, M4.trs(0, 0, -.044)); add(Wk.vplate(1), C); add(Wk.vvine(1), C); }
     add(Dyn.pot(), F.pot ? M4.trs(4.86, .86, -2.02, 0, .6, 0) : M4.trs(5.06, .885, -2.40, .06, .2, .03)); if (!F.pot) add(itemMesh('owheel'), M4.trs(5.05, .864, -2.40, 0, .4, 0, 1.25));
@@ -67,7 +68,7 @@ SCN.estate.draw = (r, sc, add, dt, time) => {
   T.lg = G; T.sh_ = sh;
 };
 /* built behind the loading screen, so that nothing has to be made at the moment it is first looked at */
-SCN.estate.warm = () => [() => Dyn.chand(), () => Dyn.chandd(), () => { Dyn.cleat(); Dyn.chainlock(); Dyn.droplamp(); Dyn.pot(); Dyn.swatch(); }, () => [0, 1, 2].map(k => Dyn.ties(k)), () => [0, 1].map(k => { Dyn.bigtank(k); Dyn.bigglass(k); Dyn.smalltank(k); Dyn.smallglass(k); }), () => Dyn.helib(), () => { Dyn.rotorh(); Dyn.rotorb(); Dyn.beamc(); Dyn.spark(); [0, 1, 2].map(k => Dyn.bolt(k)); }, () => { Wk.mstand(); [0, 1, 2].map(k => Wk.mhead(k)); Wk.mbeam(); Wk.mglow(); }, () => { Wk.mothb(); Wk.mothbody(); Wk.mothw(-1); Wk.mothw(1); }];
+SCN.estate.warm = () => [() => Dyn.chand(), () => Dyn.chandd(), () => { Dyn.cleat(); Dyn.chainlock(); Dyn.droplamp(); Dyn.pot(); Dyn.swatch(); }, () => [0, 1, 2].map(k => Dyn.ties(k)), () => [0, 1].map(k => { Dyn.bigtank(k); Dyn.bigglass(k); Dyn.smalltank(k); Dyn.smallglass(k); }), () => Dyn.helib(), () => { Dyn.rotorh(); Dyn.rotorb(); Dyn.beamc(); Dyn.spark(); [0, 1, 2].map(k => Dyn.bolt(k)); }, () => { Wk.mstand(); [0, 1, 2].map(k => Wk.mhead(k)); Wk.mbeam(); Wk.mbeam(1); Wk.mglow(); }, () => { Wk.mothb(); Wk.mothbody(); Wk.mothw(-1); Wk.mothw(1); }];
 
 /* ---------- what is not where it was ---------- */
 SHIFTS.estate = [

@@ -157,8 +157,8 @@ Object.assign(Late, {
   lurk() { const F = G.flags; if (F.lurked) return; F.lurked = 1; for (const a of G.party) if (a.stn === 'e_spin') Post.leave(a); Fx.go('flick', 'e_lab', 2.0); sfx('bang', at3_('e_lab', -4.7, 3.9), 1.6); after(1.0, 'sfx', 'bang', 'e_lab', -4.7, 3.9, 1.9); after(1.0, 'quake_', 'e_lab', .7); after(2.0, 'lurkIn'); },
   quake_(r, s) { Fx.go('quake', r, s); },
   lurkIn() {
-    const F = G.flags, V = G.v, t = theo_(), inn = t && t.room === 'e_lab' && able(t) && !alone_() && !F.bit; const go = () => {
-      F.kopen = 1; unlock('e_kennel'); const L = LINKS.find(l => l.id === 'e_kennel'); doorSt(L).br = 1; const at = at3_('e_lab', -4.7, 3.8); sfx('smash', at, 1.7); Fx.go('bits', 'e_lab', -4.7, 1.2, 3.6, [.35, .4, .4], 26); Fx.go('quake', 'e_lab', 1.2);
+    const F = G.flags, V = G.v, t = theo_(), inn = t && t.room === 'e_lab' && able(t) && !alone_() && !F.bit; F.kopen = 1; unlock('e_kennel'); doorSt(LINKS.find(l => l.id === 'e_kennel')).br = 1; const go = () => {
+      const at = at3_('e_lab', -4.7, 3.8); sfx('smash', at, 1.7); Fx.go('bits', 'e_lab', -4.7, 1.2, 3.6, [.35, .4, .4], 26); Fx.go('quake', 'e_lab', 1.2);
       newFoe('loper', 'e_lab', -4.6, 2.95, { yaw: PI, hunt: 1, hp: FOE.loper.hp * (inn ? .8 : 1) });
       if (inn) { F.bit = 1; if (t.stn) Post.leave(t); t.mhp0 = t.mhp; t.mhp = Math.round(t.mhp * .7); t.hp = Math.min(t.hp, t.mhp * .62); t.bleed = Math.max(t.bleed || 0, .3); t.show = 5; t.ifr = 2; Fx.go('splash', 'e_lab', t.x, t.y + 1.2, t.z, [.24, .02, .012], 16); if (holder(t, 'ampc')) after(.7, 'ampAsk'); } else sees_('e_lab', 'Something had been leaning on the other side of that.', 3);
       estGoal();

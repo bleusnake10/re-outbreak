@@ -71,33 +71,33 @@ SCN.estate = {
     { r: 'e_drive', e: [-.9, 1.35, 6.9], e2: [-.5, 1.3, 6.5], t: [3.1, 1.0, 5.4], f: 46, d: 5.8, none: 1, s: 'Three days ago Iris Kane drove two people up this road,\nand called in from the gate. That was the last of it.' },
     { r: 'e_drive', e: [.1, 1.6, 8.5], e2: [.1, 1.6, 8.9], t: [0, 1.4, 10.9], f: 40, d: 5.4, party: 1, s: 'The Director came himself this time.\nHe had us sign for the cameras on our vests.' },
     { r: 'e_drive', e: [-2.3, 1.25, -4.9], e2: [-1.9, 1.3, -5.6], t: [.8, 1.75, -11.4], f: 40, d: 5.6, s: 'Ruth put us down on the road. She is on the other side\nof the valley, with the engine warm.' },
-    { r: 'e_drive', e: [-6.9, .5, 4.3], e2: [-6.9, .5, 4.9], t: [.2, 1.2, 10.2], f: 44, roll: 3, d: 4.6, snd: 'growl', party: 1, s: 'There are no birds.' }
+    { r: 'e_drive', e: [-4.9, .42, 1.9], e2: [-4.7, .42, 2.5], t: [.4, 1.25, 9.6], f: 40, roll: 3, d: 4.6, snd: 'growl', party: 1, s: 'There are no birds.' }
   ],
   scenes: {
     moss: [
-      { r: 'e_drive', e: [-3.2, 1.55, 5.3], e2: [-3.5, 1.5, 4.9], t: [-5.7, 1.15, 2.9], f: 40, d: 3.4, dl: .4, s: 'Moss had gone to look at the ditch.' },
+      { r: 'e_drive', e: [-2.9, 1.42, 1.9], e2: [-3.15, 1.38, 2.0], t: [-6.1, .95, 2.75], f: 38, d: 3.4, dl: .4, cast: [['d_lurcher', 'chase', -7.0, .7, .12, 'lurcher', .55]], s: 'Moss had gone to look at the ditch.' },
       { r: 'e_drive', e: [-3.7, .55, 3.7], e2: [-3.9, .5, 3.5], t: [-5.3, .08, 2.6], f: 42, d: 4.2, dl: .8, none: 1, snd: 'snarl', fl: { mossgone: 1 }, s: 'He did not have time to say so.' }
     ],
     hall: [
-      { r: 'e_hall', e: [2.2, 1.5, 2.0], e2: [1.8, 1.5, 2.5], t: [0, 1.35, 7], f: 44, d: 4.4, dl: .5, snd: 'slam', s: 'The doors were oak, and four inches thick.\nThey held.' },
-      { r: 'e_hall', e: [3.3, 1.55, 5.7], e2: [3.5, 1.52, 5.4], t: [4.7, 1.42, 3.1], f: 36, d: 6, s: '“Kane’s team came in by this door on Wednesday. Find her.\nI shall be here, by the telephone.”' },
+      { r: 'e_hall', e: [2.2, 1.5, 2.0], e2: [1.8, 1.5, 2.5], t: [0, 1.25, 6.8], f: 44, d: 4.4, dl: .5, snd: 'slam', who: [['valerie', .34, 6.30, 0, 'hold'], ['theo', -.42, 6.28, 0, 'hold']], s: 'The doors were oak, and four inches thick.\nThey held.' },
+      { r: 'e_hall', e: [3.3, 1.55, 5.7], e2: [3.5, 1.52, 5.4], t: [4.7, 1.42, 3.1], f: 36, d: 6, who: [['vance', 4.7, 3.05, -.72, 'free', { talkT: 9 }]], s: '“Kane’s team came in by this door on Wednesday. Find her.\nI shall be here, by the telephone.”' },
       { r: 'e_hall', e: [5.2, 1.35, 5.0], e2: [5.1, 1.3, 4.8], t: [4.55, .8, 3.8], f: 32, d: 5.6, snd: 'stamp', s: '“There is a time clock in this part of the house. Stamp these\nas you go. I want to know where you were, and when.”' }
     ],
-    eight: [{ r: 'e_dine', e: [3.7, 1.95, -3.0], e2: [3.2, 1.85, -2.6], t: [-.9, .95, .1], f: 52, d: 5.2, dl: .9, seats: 1, s: 'It struck eight.\nThey had been waiting for it.' }],
-    light: () => { const C = G.foes.filter(f => f.room === 'e_hall' && f.st !== 'dead' && hyp(f.x, f.z - 1.6) < 2.7), as = st => C.map(f => [f.look, st, f.x, f.z, f.yaw]); return [
-      { r: 'e_hall', e: [-4.3, .55, 5.3], e2: [-4.2, .55, 5.2], t: [0, 2.5, 1.6], f: 56, d: 1.12, dl: -2, snd: 'snap', fl: { chandcut: 1 }, cast: as('idle'), s: '' },
-      { r: 'e_hall', e: [1.5, 4.5, -5.3], e2: [1.3, 4.4, -5.1], t: [0, .4, 1.7], f: 50, d: 2.6, dl: -2, snd: 'smash', fl: { chandcut: 1, chandown: 1 }, cast: as('dead'), s: '' }
+    eight: [{ r: 'e_dine', e: [3.7, 1.95, -3.0], e2: [3.2, 1.85, -2.6], t: [-.9, .95, .1], f: 52, d: 5.2, dl: .9, seats: 1, none: 1, s: 'It struck eight.\nThey had been waiting for it.' }],
+    light: () => { const C = G.foes.filter(f => f.room === 'e_hall' && f.st !== 'dead' && hyp(f.x, f.z - 1.6) < 2.7), as = st => C.map((f, i) => [f.look, st, f.x, f.z, f.yaw, 'walker', 0, 0, st === 'dead' ? { fall: [1, -1, 2][i % 3], t: 2 } : { hk: 1, hv: -.85 }]); return [
+      { r: 'e_hall', e: [-4.3, .55, 5.3], e2: [-4.2, .55, 5.2], t: [0, 2.5, 1.6], f: 56, d: 1.12, dl: -2, seats: 1, snd: 'snap', fl: { chandcut: 1 }, cast: as('idle'), s: '' },
+      { r: 'e_hall', e: [1.5, 4.5, -5.3], e2: [1.3, 4.4, -5.1], t: [0, .4, 1.7], f: 50, d: 2.6, dl: -2, seats: 1, snd: 'smash', fl: { chandcut: 1, chandown: 1 }, cast: as('dead'), s: '' }
     ]; },
     bite: [
-      { r: 'e_lab', e: [-2.2, 1.5, 2.4], e2: [-2.5, 1.45, 2.6], t: [-4.9, 1.2, 3.9], f: 40, d: 3.6, dl: .5, snd: 'smash', fl: { kopen: 1 }, s: 'Something had been leaning on the other side of it.' },
-      { r: 'e_lab', e: [.8, 1.5, 2.6], e2: [.3, 1.45, 2.5], t: [-3.9, 1.15, 2.7], f: 40, d: 3.4, dl: .4, snd: 'hiss', fl: { kopen: 1 }, s: 'It went for the nearest throat in the room.\nTheo put his arm in the way.' },
+      { r: 'e_lab', e: [-3.1, .62, .9], e2: [-3.2, .58, 1.1], t: [-4.7, .95, 3.9], f: 44, d: 3.6, dl: .5, none: 1, seats: 1, snd: 'smash', cast: [['loper', 'chase', -4.72, 3.75, PI - .25, 'loper', .5]], s: 'Something had been leaning on the other side of it.' },
+      { r: 'e_lab', e: [-5.3, .85, 1.5], e2: [-5.2, .9, 1.35], t: [-3.7, 1.15, 2.1], f: 42, d: 3.6, dl: .4, none: 1, seats: 1, snd: 'hiss', who: [['theo', -3.35, 1.72, -.72, 'held', { by: { ty: 'lurcher' } }]], cast: [['loper', 'strike', -4.05, 2.5, 2.42, 'loper', 0, 0, { t: .17, slow: .022 }]], s: 'It went for the nearest throat in the room.\nTheo put his arm in the way.' },
       { r: 'e_lab', black: 1, d: 4.2, dl: .7, snd: 'bite', s: '“It’s all right,” said Theo.\n“It’s only my arm.”' }
     ],
     vance: (F, V) => { const n = vTime_(), t = theo_() && G.party.filter(alive).length > 1; return [
-      { r: 'e_tank', e: [-3.3, 1.65, 4.0], e2: [-2.8, 1.6, 3.2], t: [0, 2.0, -2.4], f: 50, d: 6, dl: .8, none: 1, cast: [['vance', 'idle', .55, .45, PI]], s: 'He had his back to us. He was standing in front of it\nthe way that people stand in front of paintings.' },
-      { r: 'e_tank', e: [-.55, 1.62, -.25], e2: [-.45, 1.62, -.10], t: [.62, 1.55, 1.2], f: 34, d: 7, dl: .5, none: 1, snd: 'tick', cast: [['vance', 'idle', .6, 1.1, -2.5]], s: `“${Num_(n)} ${n === 1 ? 'minute' : 'minutes'}, from the front door. I would have said ${n < 75 ? 'ninety' : 'sixty'}.\nYou have been very good${t ? ', both of you' : ''}. I do mean that.”` },
-      { r: 'e_tank', e: [1.5, 1.4, .9], e2: [1.25, 1.55, .5], t: [0, 2.5, -2.4], f: 42, d: 6.4, dl: .5, none: 1, cast: [['vance', 'idle', .55, .2, PI]], s: '“It has never met anybody who was any use. You see that\nit could not be told from a table. It had to be people like you.”' },
-      { r: 'e_tank', e: [.15, 1.5, 2.6], e2: [.1, 1.5, 2.3], t: [.3, 1.75, -2.4], f: 40, d: 4.6, dl: 1.6, none: 1, snd: 'crack', cast: [['vance', 'idle', .5, .1, PI]], s: '“No. Not yet. You have not—”' },
+      { r: 'e_tank', e: [-3.3, 1.65, 4.0], e2: [-2.8, 1.6, 3.2], t: [0, 2.0, -2.4], f: 50, d: 6, dl: .8, none: 1, who: [['vance', .55, .45, PI]], s: 'He had his back to us. He was standing in front of it\nthe way that people stand in front of paintings.' },
+      { r: 'e_tank', e: [-.55, 1.62, -.25], e2: [-.45, 1.62, -.10], t: [.62, 1.55, 1.2], f: 34, d: 7, dl: .5, none: 1, snd: 'tick', who: [['vance', .6, 1.1, -2.42, 'free', { talkT: 9 }]], s: `“${Num_(n)} ${n === 1 ? 'minute' : 'minutes'}, from the front door. I would have said ${n < 75 ? 'ninety' : 'sixty'}.\nYou have been very good${t ? ', both of you' : ''}. I do mean that.”` },
+      { r: 'e_tank', e: [1.5, 1.4, .9], e2: [1.25, 1.55, .5], t: [0, 2.5, -2.4], f: 42, d: 6.4, dl: .5, none: 1, who: [['vance', .55, .2, PI - .1, 'free', { talkT: 9 }]], s: '“It has never met anybody who was any use. You see that\nit could not be told from a table. It had to be people like you.”' },
+      { r: 'e_tank', e: [.15, 1.5, 2.6], e2: [.1, 1.5, 2.3], t: [.3, 1.75, -2.4], f: 40, d: 4.6, dl: 1.6, none: 1, snd: 'crack', who: [['vance', .5, .1, PI]], s: '“No. Not yet. You have not—”' },
       { r: 'e_tank', black: 1, d: 2.2, dl: -2, snd: 'glass', s: '' },
       { r: 'e_tank', e: [2.3, .34, 1.9], e2: [2.25, .30, 1.75], t: [1.7, .03, 1.1], f: 30, d: 5, dl: .8, none: 1, seats: 1, snd: 'crunch', fl: { tankgone: 1, watchdown: 1 }, s: 'It was still going when it stopped rolling.' }
     ]; },

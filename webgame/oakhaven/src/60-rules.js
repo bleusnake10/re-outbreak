@@ -33,6 +33,8 @@ const UNDER = { r_office: 'stepb', r_mezz: 'stepb', r_stage: 'stepb', w_gall: 's
 const sfx = (k, o, v = 1) => { Net.ev('s', k, o ? o.room : 0, o ? +o.x.toFixed(1) : 0, o ? +o.z.toFixed(1) : 0, +v.toFixed(2)); hearAt(k, o && o.room, o && o.x, o && o.z, v); };
 const tell = (p, s, t) => { if (p === G.me) UI.toast(s, t); else if (p && p.ctl === 'net') Net.ev('m', p.i, s, t || 0); };
 const tellAll = (s, t) => { UI.toast(s, t); Net.ev('m', -1, s, t || 0); };
+/* only what is said out of a page of talk: the words between the marks. Where somebody else’s words are left out, a comma before them becomes a full stop */
+const spoken_ = t => { const q = t.match(/“[^”]*”?/g) || []; return q.map((s, i) => { const w = s.replace(/[“”]/g, ''), n = q[i + 1]; return /,$/.test(w) && (!n || /^“[A-Z]/.test(n)) ? w.slice(0, -1) + '.' : w; }).join(' '); };
 const say = (a, s, t) => { Net.ev('y', a.npc ? a.c.short : a.i, s, t || 0); UI.hear(a, s, t); };
 const voice = (who, s, t) => { Net.ev('y', who, s, t || 0); UI.hear({ c: { short: who }, far: 1 }, s, t); };
 

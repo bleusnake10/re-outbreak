@@ -1,6 +1,6 @@
 # OAKHAVEN: the plan
 
-One offline HTML file. Three acts, four playable chapters, built on the rooms, bodies, creatures and puzzles of *The Long Shift*.
+One offline HTML file. Three acts, five playable chapters, built on the rooms, bodies, creatures and puzzles of *The Long Shift*.
 The frame is the user's brief (acts, names, mechanics). Everything inside the frame is this project's own: places, puzzles, text, looks of the creatures.
 
 ## The thread that holds it together
@@ -42,7 +42,7 @@ The frame is the user's brief (acts, names, mechanics). Everything inside the fr
 | Apex-01 | the giant without a coat, tubes and sutures | act one |
 | The Enforcer | the giant in a grey storm coat and a steel muzzle; then claws | act two: walks the connected rooms after you; put down, it leaves a part |
 | Dr. Thorne | 1: a man whose right side has grown into branching bone; 2: claws and an open chest; 3: the mound (Mother Tallow) filling a freight car | act two |
-| Nemesis-X | the giant in a black coat, half the face plated, a harpoon winch for a right arm, dog tags sewn on the coat; then without the coat; then all of it | act three |
+| Nemesis-X | the giant in a black coat, half the face plated, a line gun for a right arm, dog tags sewn on the coat with two places left empty; then without the coat; then all of it | act three |
 
 ## Chapters
 
@@ -118,14 +118,48 @@ What is carried on: whether Theo is on the train, what became of the Chief and o
 
 In both: text is dry, short, plain. The company's words for things are on the walls.
 
-### 4. The Pursuit. 14 to 16 October 1999. Valerie, then Mateo
-Rooms: `c_street` N · `r_alley` · `r_lobby` `r_aud` `r_stage` `r_booth` `r_roof` the Regent, where people were told to wait for the buses · `c_tower` N clock tower ·
-`w_foyer` hospital reception · `w_gall` ward · `l_ward` isolation · `h_lab` N hospital laboratory · `w_boil` incinerators · `d_turb` · `c_press` N waste plant · `d_crest` landing stage.
+### 4. The Last Bus. 16 October 1999, 05:10. Valerie (Mateo, from the projection box on)
+She has lived over a wool shop in Mill Street since August. Every road is closed. The truck is borrowed. The Regent picture house is where Aegis Relief told people to
+wait for the buses: blankets, tea, a film to watch. They are still waiting.
 
-**Live choices** (two or three answers, about four seconds, the world slows down): the street, the cinema, the roof, the chain, Viktor, the press. Each one changes the
-way on, who is there at the end, or both.
+| Room | What it is | Made from |
+|---|---|---|
+| `c_mill` Mill Street | shops, a tanker across one end, burnt cars across the other, the front of the Regent | new |
+| `c_lobby` The Regent | the desk where everybody was written down, a wall of suitcases | `r_lobby` |
+| `c_aud` Auditorium | a hundred people under blankets, watching a film | `r_aud` |
+| `c_stage` Behind the screen | the film store, the winch of the iron curtain | `r_stage` |
+| `c_booth` Projection box | Mateo; trunk, time clock | `r_booth` |
+| `c_roof` Roof, `c_alley` Stage door alley | | `r_roof` `r_alley` |
+| `c_square` Clock Square | the bus, and twelve people in a queue for it | new |
+| `c_shaft` Clock stairs, `c_tower` Clock room, `c_bell` Belfry | the works, four faces, the bell | new |
 
-Endings: Ruth's helicopter with everybody and the case; without the case; without Mateo; the long way round on foot (too late).
+1. **The street.** It stands in the road. *Drive at it / get out.* Drive, and the truck goes in through the cinema doors with it underneath, and she goes round by the alley.
+Get out, and the truck goes over, and there is hammering on the doors to be done while it makes up its mind. Mateo, on the other side of them, can light the front of the house; it
+stops to count the bulbs.
+2. **The Regent.** Somebody called Mateo is on the house telephone. He has one good leg, a film that the company would like back, and a projector that is about to run out of it.
+The key of the hall, the key of the box (on a man in row C, who is asleep, or is not), the second reel behind the screen. People in the dark watch the picture, and as long as there is a
+picture they watch that. The one in the last row wants to hear the end of it.
+3. **The box.** Lace the other machine, five places, along the red line. Then he shows her what was on the company's film: her, in August, being measured. The film burns. They all get up.
+4. *Up the ladder / down through the hall.* On the roof it has Mateo by his pack, on a line: *cut the strap / hold on.* In the hall it stands on the stage, under four tons of safety
+curtain, and she has the handle. The bent iron holds it until it has finished with the iron.
+5. **The square.** The queue keeps its place. There is a battery and there is air for the doors, and then the bus can be boarded, and they do, one after another, and sit down. It comes down off the roof:
+*let the brake off / the tower.*
+6. **The clock.** Bar the door. Ruth listens on the half hour: find her, by making one line on the glass lie along the other. She can see a clock from four miles, if all four faces say the same: a
+quarter to three. Its shadow is on the glass while the hands are going round.
+7. **The belfry.** It has come up the outside. Four tons of bell, and somebody to push it. Then the line: *cut it / jump.* It has one in her, whichever she does.
+
+Threads: Viktor's cards, with times and numbers on them that are right. The dead team's voices on its radio. Everything that was told to wait and is still waiting.
+Carried on: whether the way was driven or walked, Mateo's shoulder, the bus, the line, the can of film (it takes up a pocket all the way), and how many times she fired.
+
+### 5. Day Three. 17 October 1999, 03:40. Mateo, then Valerie
+Rooms: `h_ward` `h_gall` `h_foyer` Oakhaven General · `h_lab` N hospital laboratory · `h_laun` `h_boil` laundry and incinerator · `c_adit` `c_plant` `c_turb` under the waste plant ·
+`c_press` N the press hall · `c_pad` landing stage.
+
+It is twenty-one hours later, and two hours and twenty minutes to the end of Oakhaven. Valerie has it in her. Mateo makes what she needs out of Theo's blood, eggs, and a recipe that is a row of
+pictures, in a hospital that has filled up. Viktor burns what he can and keeps what he has sold. Then Valerie, through the laundry and the incinerators, into the waste plant, where it is waiting,
+without the coat.
+
+**Live choices**: the voice outside the ward, Viktor, the press. Endings: Ruth's helicopter with everybody and the film; without the film; without Mateo; the long way round on foot (too late).
 
 ## Mechanics to add
 

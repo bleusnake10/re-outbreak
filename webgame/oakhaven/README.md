@@ -11,7 +11,8 @@ It is built on the rooms, bodies, creatures and workings of [The Long Shift](../
 | **Act I, The Estate** | 14 August, 22:40 | Blackwood House: Valerie and Theo of Vanguard look for the team that went in before them | can be played |
 | **Act II, The Fallen Precinct** | 15 October, 20:10 | Oakhaven Police Department, and what is underneath it: Marcus on his first night, and Kira, who is looking for her boyfriend | can be played |
 | **Act II, The Other Way Down** | the same night | the same building an hour later: Elena, who is looking for her brother, and a girl called Maya who is in the walls. What Marcus did, took and left behind is how she finds it | can be played |
-| **Act III, The Pursuit** | 14 to 16 October | the city: Valerie, and what has been sent after her | planned |
+| **Act III, The Last Bus** | 16 October, 05:10 | the city: Valerie, what has been sent after her, a picture house full of people who were told to wait, and a clock tower. Mateo, who worked for the company until this week | can be played |
+| **Act III, Day Three** | 17 October, 03:40 | the hospital and the waste plant | being built |
 
 Any chapter can be chosen. They are meant to be played in order: who got away, what was taken and what was left behind is remembered from one to the next.
 
@@ -51,7 +52,7 @@ node test/coop.mjs brandt normal elena marcus        # two real pages playing to
 node test/hall.mjs                                   # open games: finding, joining, refusing, dropping out
 ```
 
-The chapters are `estate`, `hale` and `brandt`. `RELOAD=1` makes the computer save and load at every doorway; `LS=<file>` runs any of the tests on another build.
+The chapters are `estate`, `hale`, `brandt` and `pursuit`. `RELOAD=1` makes the computer save and load at every doorway; `LS=<file>` runs any of the tests on another build.
 
 Files in `src/` are joined in name order into one script, so names at the top level have to be unique across all of them. The order is that of The Long Shift; what is new here:
 
@@ -59,11 +60,12 @@ Files in `src/` are joined in name order into one script, so names at the top le
 |---|---|
 | `44-oak*` | Blackwood House, and `reuse`, which makes a new room out of an old one |
 | `44-pol*` | the police station, and what is underneath it |
-| `44-signs*` | everything that is printed, painted or stamped |
+| `44-city*`, `44-townreuse` | Mill Street, Clock Square, the clock tower; the picture house, as Aegis Relief left it |
+| `44-signs*` | everything that is printed, painted or stamped. Each act has its own sheet |
 | `33-giant`, `33-mound` | the ones that come after you, and the last of them |
 | `35-models2`, `35-models3`, `69-*-items` | weapons and things to carry |
 | `47-still` | the fixed cameras |
 | `62-hunt`, `63-safe` | pursuers; trunk, time clock, quick choices |
-| `69-oak*`, `69-pol-*`, `69-pol2-*` | the chapters: story, hands, minute by minute, drawing, and the benches (`-work`) |
+| `69-oak*`, `69-pol-*`, `69-pol2-*`, `69-cit*` | the chapters: story, hands, minute by minute, drawing, and the benches (`-work`) |
 
 `tools/` makes the people in `assets/` from public-domain MakeHuman data. `assets/CREDITS.md` has the names, the licence and the steps. Fonts are Special Elite and Barlow Condensed, with their licences in `fonts/`.

@@ -136,7 +136,7 @@ SCN.hale = {
         o.push(['leave', 'Let him rest']); return { t: 'Sergeant Tanner', b: V.taSay || '“You’re Hale,” he says. “You’re ten minutes late. It’s all right. There’s nobody to mind.”', o };
       },
       hand(p, k) {
-        const F = G.flags, V = G.v, n = npc('tanner'); if (!n) return Post.leave(p); const s = t => { V.taSay = t; const q = t.match(/“[^”]*”/g); say(n, (q ? q.join(' ') : t).replace(/[“”]/g, ''), 3.6); }; if (k === 'leave') return Post.leave(p);
+        const F = G.flags, V = G.v, n = npc('tanner'); if (!n) return Post.leave(p); const s = t => { V.taSay = t; const q = t.match(/“[^”]*”/g); say(n, q ? spoken_(t) : t, 3.6); }; if (k === 'leave') return Post.leave(p);
         if (k === 'fix') { const i = Bag.find(p, 'bandage'); if (i < 0) return; if (!p.inv[i].n || --p.inv[i].n <= 0) p.inv[i] = null; F.tanfix = 1; mark('tanfix'); p.sc.helped++; sfx('use', p, .8); return s('You do it the way that they showed you, and he lets you. “That’s neat,” he says. “You’ll be all right.”'); }
         F['ta_' + k] = 1; after(.1, 'goal_');
         if (k === 'what') return s('“It was in the coffee. I can’t stand coffee.” He thinks about that. “Nineteen years they’ve been on at me about it.”');
@@ -147,7 +147,7 @@ SCN.hale = {
     kira: { room: 'p_cells', free: 1, panel: 'ask', pose: 'talk', snd: 0,
       view(F, V, p) { const o = []; if (!F.ki_who) o.push(['who', '“Who are you?”']); if (!F.ki_did) o.push(['did', '“What did you do?”']); if (!F.ki_how) o.push(['how', '“How do I open this?”']); o.push(['leave', '“Wait here.”']); return { t: F.ki_who ? 'Kira Voss' : 'A lady in cell three', b: V.kiSay || '“You took your time,” she says. She is standing well back from the bars, with her coat buttoned, as if it were a platform and you were the train.', o }; },
       hand(p, k) {
-        const F = G.flags, V = G.v, n = npc('kira'); if (!n) return Post.leave(p); const s = t => { V.kiSay = t; const q = t.match(/“[^”]*”/g); say(n, (q ? q.join(' ') : t).replace(/[“”]/g, ''), 3.6); }; if (k === 'leave') return Post.leave(p); F['ki_' + k] = F.ki_any = 1; after(.1, 'goal_');
+        const F = G.flags, V = G.v, n = npc('kira'); if (!n) return Post.leave(p); const s = t => { V.kiSay = t; const q = t.match(/“[^”]*”/g); say(n, q ? spoken_(t) : t, 3.6); }; if (k === 'leave') return Post.leave(p); F['ki_' + k] = F.ki_any = 1; after(.1, 'goal_');
         if (k === 'who') return s('“Kira Voss. I’m looking for my boyfriend. I was told that he might be down here. As it turns out, they meant in here.”');
         if (k === 'did') return s('“I asked how one gets downstairs.” She has something small in her hand, and she is turning it over. “Your Officer Okoro gave me my coat back, because it was cold. He was the only one who was kind. He is in the next cell but one.”');
         if (k === 'how') return s('“There’s a frame round the corner, by the guard’s desk. Four levers. Mine is the third bar down. Mind the others: they are not as patient as I am.”');
@@ -160,7 +160,7 @@ SCN.hale = {
         o.push(['leave', 'Leave the door']); return { t: 'Somebody at the front door', b: V.elSay || '“Hello? Is there anybody in there? I can see a light.” It is a woman’s voice, and it is out of breath.', o };
       },
       hand(p, k) {
-        const F = G.flags, V = G.v, s = t => { V.elSay = t; const q = t.match(/“[^”]*”/g); if (q) voice('Elena', q.join(' ').replace(/[“”]/g, ''), 4); }; F.elena = 1; V.knock = Math.max(V.knock, 25); if (k === 'leave') return Post.leave(p);
+        const F = G.flags, V = G.v, s = t => { V.elSay = t; const q = t.match(/“[^”]*”/g); if (q) voice('Elena', spoken_(t), 4); }; F.elena = 1; V.knock = Math.max(V.knock, 25); if (k === 'leave') return Post.leave(p);
         if (k === 'rounds' || k === 'bandage') { const i = Bag.find(p, k); if (i < 0 || F.gave) return; const t = p.inv[i]; if (k === 'rounds' && t.n > 10) t.n -= 10; else if (k === 'bandage' && t.n > 1) t.n--; else p.inv[i] = null; F.gave = k; mark('elena'); p.sc.shared++; sfx('pick', p, .7); return s('“Thank you. Is this your first night?” she says. “I can see your shoes. They’re very clean.”'); }
         F['el_' + k] = 1;
         if (k === 'chain') return s('“I know. I’ve been looking at it for ten minutes.”');
@@ -179,7 +179,7 @@ SCN.hale = {
       view(F, V, p) { const o = []; if (!F.pk_where) o.push(['where', '“Where are you?”']); if (!F.pk_did) o.push(['did', '“What did you do?”']); if (!F.pk_out) o.push(['out', '“How do we get out?”']); o.push(['leave', 'Put it down']); return { t: 'The Chief', b: V.pkSay || '“Who’s that? Is that the new boy?” It is the Chief. He sounds as if he had been running, and then sitting down.', o }; },
       on() { G.flags.pike = 1; G.v.ring = 0; }, off() { G.flags.pike = 2; sfx('clank', G.party[0], .4); },
       hand(p, k) {
-        const F = G.flags, V = G.v, s = t => { V.pkSay = t; const q = t.match(/“[^”]*”/g); if (q) voice('Chief Pike', q.join(' ').replace(/[“”]/g, ''), 4.4); }; if (k === 'leave') return Post.leave(p); F['pk_' + k] = 1;
+        const F = G.flags, V = G.v, s = t => { V.pkSay = t; const q = t.match(/“[^”]*”/g); if (q) voice('Chief Pike', spoken_(t), 4.4); }; if (k === 'leave') return Post.leave(p); F['pk_' + k] = 1;
         if (k === 'where') return s('“In the gallery. I’m on my way back up. There’s a girl somewhere in the building, with a thing round her neck. If you see her, you hold on to her. That’s an order, son.”');
         if (k === 'did') return s('“I kept the bridges shut. I kept the front door shut. I did everything that they asked me to, and they have gone without me.” You can hear water, where he is. “They were very polite about it.”');
         if (k === 'out') return s('“There’s a train. It doesn’t go until its brakes are full. Don’t you let it go without me.” He laughs, and it turns into something else. “I’ve got the luggage.”');
@@ -188,7 +188,7 @@ SCN.hale = {
     kterm: { room: 'n_ctrl', free: 1, panel: 'ask', pose: 'talk', snd: 0,
       view(F, V, p) { const o = []; if (!F.kt_what) o.push(['what', '“What are you doing?”']); if (F.kt_what && !F.kt_boy) o.push(['boy', '“There is no boyfriend.”']); if (!F.kt_water) o.push(['water', '“You knew about the water.”']); o.push(['leave', 'Leave her to it']); return { t: 'Kira Voss', b: V.ktSay || 'She has found the only screen that works, and she is reading it faster than anybody reads.', o }; },
       hand(p, k) {
-        const F = G.flags, V = G.v, n = kira_(); if (!n || n.room !== 'n_ctrl') return Post.leave(p); const s = t => { V.ktSay = t; const q = t.match(/“[^”]*”/g); say(n, (q ? q.join(' ') : t).replace(/[“”]/g, ''), 3.8); }; if (k === 'leave') return Post.leave(p); F['kt_' + k] = 1;
+        const F = G.flags, V = G.v, n = kira_(); if (!n || n.room !== 'n_ctrl') return Post.leave(p); const s = t => { V.ktSay = t; const q = t.match(/“[^”]*”/g); say(n, q ? spoken_(t) : t, 3.8); }; if (k === 'leave') return Post.leave(p); F['kt_' + k] = 1;
         if (k === 'what') return s('“Looking for my boyfriend.” She does not turn round. “He is in here somewhere. He is about four megabytes.”');
         if (k === 'boy') return s('“There was a man called Adrian,” she says. “He was a customer. He wanted a little bottle out of a very cold room, and he was going to be extremely grateful.” She switches the screen off. “I’m only telling you because you asked nicely.”');
         if (k === 'water') return s('“I knew that there was going to be a trial. It said the spring, in the paper I had.” For the first time she looks her age. “It said that there would be notices.”');

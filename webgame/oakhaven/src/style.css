@@ -64,7 +64,7 @@ h1,h2,h3{font-family:var(--type);font-weight:400;line-height:1.05;text-wrap:bala
 #timer b{font:400 42px/1 var(--type);font-variant-numeric:tabular-nums;color:#f3e8c8}
 #timer em{display:block;font-style:normal;font-size:15px;line-height:1.35;color:#c8bc9c;font-variant-numeric:tabular-nums}
 #timer.red b{color:#ff6248}
-#stamp{position:fixed;left:50%;top:21%;transform:translate(-50%,0) rotate(-5deg);font:400 clamp(19px,2.7vw,30px)/1 var(--type);color:#e2543c;border:3px solid currentColor;padding:12px 18px 6px;z-index:3;text-shadow:0 0 12px #000a}
+#stamp{position:fixed;left:50%;top:31%;transform:translate(-50%,0) rotate(-5deg);font:400 clamp(19px,2.7vw,30px)/1 var(--type);color:#e2543c;border:3px solid currentColor;padding:12px 18px 6px;z-index:3;text-shadow:0 0 12px #000a}
 #stamp.go{animation:stamp 3.6s both}
 @keyframes stamp{0%{opacity:0;transform:translate(-50%,0) rotate(-9deg) scale(2.2)}6%{opacity:1;transform:translate(-50%,0) rotate(-5deg) scale(.96)}9%{transform:translate(-50%,0) rotate(-5deg) scale(1)}78%{opacity:.92}100%{opacity:0}}
 #low{position:fixed;left:50%;bottom:26px;transform:translateX(-50%);width:min(640px,54vw);display:flex;flex-direction:column;align-items:center;gap:9px;text-align:center;z-index:3;text-shadow:0 1px 3px #000,0 0 10px #000}
@@ -271,7 +271,7 @@ body.benched:not(.bagging) #low{bottom:auto;top:max(14px,env(safe-area-inset-top
 .ldb{width:180px;height:3px;margin:18px auto 0;background:#1b1a17;overflow:hidden}.ldb i{display:block;height:100%;width:0;background:#cfa45a;transition:width .25s}
 /* a small window, or a pane at the side of something else, with a keyboard */
 @media (max-width:820px){body:not(.touch):not(.bagging) #low{bottom:150px;width:min(560px,92vw)}body:not(.touch) #goal{max-width:64vw;font-size:15.5px}body:not(.touch).panelled:not(.bagging) #low{bottom:auto;top:84px}}
-@media (max-height:480px){body:not(.touch) #left{transform:scale(.8);transform-origin:0 100%}body:not(.touch) #right{transform:scale(.86);transform-origin:100% 100%}body:not(.touch):not(.bagging) #low{bottom:14px;width:min(520px,48vw)}body:not(.touch) :is(#sub,#toast){font-size:15px}body:not(.touch) #prompt{font-size:16px;min-height:29px}body:not(.touch) #goal{font-size:14px;max-width:52vw}#place{top:34%}}
+@media (max-height:480px){body:not(.touch) #left{transform:scale(.8);transform-origin:0 100%}body:not(.touch) #right{transform:scale(.86);transform-origin:100% 100%}body:not(.touch):not(.bagging) #low{bottom:14px;width:min(520px,48vw)}body:not(.touch) :is(#sub,#toast){font-size:15px}body:not(.touch) #prompt{font-size:16px;min-height:29px}body:not(.touch) #goal{font-size:14px;max-width:52vw}#place{top:34%}#stamp{top:14%}}
 @media (max-height:480px) and (max-width:640px){body:not(.touch) #left{transform:scale(.62)}body:not(.touch) #right{transform:scale(.7)}body:not(.touch):not(.bagging) #low{width:50vw;gap:5px}body:not(.touch) :is(#sub,#toast){font-size:12.5px}body:not(.touch) #prompt{font-size:14px;min-height:25px}body:not(.touch) #goal{font-size:12.5px}#place{top:30%;font-size:14px}}
 @media (max-height:300px){#panel{zoom:.72}}
 /* an upright phone: the title in two lines, under the film */

@@ -1,5 +1,5 @@
 /* ---------- act two, the other way down: what there is to read, whom there is to talk to, and what lies where ---------- */
-const hush_ = (V, n, key, t, d = 3.8) => { V[key] = t; const q = t.match(/“[^”]*”/g); if (q && n) say(n, q.join(' ').replace(/[“”]/g, ''), d); }, inWall_ = (p, V, t) => { V.grSay = t; const q = t.match(/“[^”]*”/g); if (q) voice('Maya', q.join(' ').replace(/[“”]/g, ''), 4); };
+const hush_ = (V, n, key, t, d = 3.8) => { V[key] = t; const q = t.match(/“[^”]*”/g); if (q && n) say(n, spoken_(t), d); }, inWall_ = (p, V, t) => { V.grSay = t; const q = t.match(/“[^”]*”/g); if (q) voice('Maya', spoken_(t), 4); };
 Object.assign(SCN.brandt, {
   notes: {
     desk: { t: 'The desk book', at: ['p_hall', -.55, -3.55], b: 'FRI. 15 OCTOBER. Front desk, DOBBS.\n\n12.05. All cars to the bridges.\n\n14.20. Gentleman in to report that his wife has bitten him. Asked him to take a seat.\n\n14.35. Gentleman has bitten the gentleman next to him.\n\n16.50. Child on the stairs, aged about ten, no coat. Put a finger to her lips. I did the same. When I looked again she had gone, and so had the biscuits.\n\n18.00. Chief has put a chain on the front.\n\n(In another hand, and in a hurry:) 20.35. Young lady at the door, re brother. Told her to go round.' },

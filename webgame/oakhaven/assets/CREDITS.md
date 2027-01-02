@@ -31,6 +31,7 @@ outfit were kept. **The dog** is this game's own sculpture from the first line t
 | `skin_*`, `h_*`, `brow`, `eye` | colour pictures |
 | `c_*`, `n_*` | cloth: grey detail (dyed in the game) and surface relief |
 | `d_lurcher.mesh` | the dog, as `tools/hound.py` makes it |
+| `cloth.mesh` | blankets with somebody under them, sitting and standing, as `tools/cloth.py` lets them fall |
 | `film0`, `film1` | what the Regent shows: every frame of *The Lantern Keeper*, a trailer, and the Health Board's reel |
 
 ## Making them again
@@ -40,6 +41,7 @@ npm pack ara3d-data@1.4.0      # unpack it somewhere outside the repo
 cd tools
 ARA3D=/path/to/ara3d-data/assets/ python3 bake.py            # everybody, pictures too
 ARA3D=/path/to/ara3d-data/assets/ python3 bake.py notex dov  # one person, shapes only
+python3 cloth.py && python3 cloth.py pack                    # the blankets
 ```
 
 Needs Python 3 with numpy and Pillow. The dog is made on its own, and needs scipy, scikit-image, numba and fast-simplification too:

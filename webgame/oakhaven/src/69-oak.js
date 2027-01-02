@@ -158,7 +158,7 @@ SCN.estate = {
         o.push(['leave', 'Leave him to his papers']); return { t: 'Director Vance', b: V.vaSay || '“You are still here,” he says. He does not say it unkindly. He looks at his watch.', o };
       },
       hand(p, k) {
-        const F = G.flags, V = G.v, n = npc('vance'); if (!n) return Post.leave(p); const s = t => { V.vaSay = t; const q = t.match(/“[^”]*”/g); say(n, (q ? q.join(' ') : t).replace(/[“”]/g, ''), 3.4); }; if (k === 'leave') return Post.leave(p); F['va_' + k] = 1;
+        const F = G.flags, V = G.v, n = npc('vance'); if (!n) return Post.leave(p); const s = t => { V.vaSay = t; const q = t.match(/“[^”]*”/g); say(n, q ? spoken_(t) : t, 3.4); }; if (k === 'leave') return Post.leave(p); F['va_' + k] = 1;
         if (k === 'what') return s('“A rest home. It belongs to a firm that makes medicines. They would like to know why it has stopped answering the telephone.”');
         if (k === 'kane') return s('“Wednesday, ten at night. She said that they were all sitting down to dinner.” He turns back a page. “At six minutes past ten.”');
         if (k === 'moss') return s('“Yes. I saw. Nine seconds.” He has already written it down.');
@@ -173,7 +173,7 @@ SCN.estate = {
         o.push(['leave', 'Leave her be']); return { t: 'Iris Kane', b: V.kaSay || '“That’s your walk. Don’t come any closer than that.” She has her back against the warm stone, and a pencil in her hand.', o };
       },
       hand(p, k) {
-        const F = G.flags, V = G.v, n = npc('kane'); if (!n) return Post.leave(p); const s = t => { V.kaSay = t; const q = t.match(/“[^”]*”/g); say(n, (q ? q.join(' ') : t).replace(/[“”]/g, ''), 3.6); }; if (k === 'leave') return Post.leave(p); F['ka_' + k] = 1;
+        const F = G.flags, V = G.v, n = npc('kane'); if (!n) return Post.leave(p); const s = t => { V.kaSay = t; const q = t.match(/“[^”]*”/g); say(n, q ? spoken_(t) : t, 3.6); }; if (k === 'leave') return Post.leave(p); F['ka_' + k] = 1;
         if (k === 'what') { s('“Orr, and then Lisk, I think. Me on Thursday. It takes about three days. I have been writing it down.” She pushes something along the floor with her foot. “Take the long magazine. I’m not going to be that busy.”'); if (!F.longm) { F.longm = 1; drop('e_hot', -.35, 2.85, 'longmag', 1, { id: 'eh_mag' }); } return; }
         if (k === 'dir') { s('“He would be. He sent us. He counted us. He has a watch for it.” She undoes the camera from her vest. It takes her a while. “He is on it, from beginning to end, asking how many seconds. Take it to somebody who isn’t him.”'); if (!F.vt) { F.vt = 1; gift_(p, 'vtape'); mark('kane'); } return; }
         if (k === 'come') { s('“No. I can hear your heart from here. I don’t like how much I like it.” She holds something out at arm’s length, and looks the other way while you take it. “That’s my tag. Put it with the others.”'); if (!F.t_kane) { F.t_kane = 1; sfx('pick', p, .8); tags_(p); } return; }

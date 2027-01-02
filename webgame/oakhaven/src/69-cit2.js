@@ -2,7 +2,7 @@
 const score_ = () => { const s = (vale_() || us_()[0] || { sc: {} }).sc; return { shots: s.shots || 0, hits: s.hits || 0, doors: s.doors || 0, downs: s.downs || 0, hurt: s.hurt || 0 }; }, times_ = n => n === 1 ? 'once' : n === 2 ? 'twice' : `${num_(n)} times`;
 const ACK_ = (() => { let q = null; return () => q || (q = SEATS_().filter(s => Math.abs(Math.abs(s[0]) - 1.61) < .05 && s[1] > -1.5 && s[1] < 4).sort((a, b) => a[1] - b[1])[0] || SEATS_()[0]); })();
 /* somebody in the earpiece: what he says is in the panel, and it is in your ear as well */
-const line_ = (p, V, t) => { V.tlSay = t; const q = t.match(/“[^”]*”?/g); if (q) voice('Mateo', q.join(' ').replace(/[“”]/g, ''), clamp(t.length / 24, 2.5, 8)); };
+const line_ = (p, V, t) => { V.tlSay = t; const q = t.match(/“[^”]*”?/g); if (q) voice('Mateo', spoken_(t), clamp(t.length / 24, 2.5, 8)); };
 const tel_ = (room, x, z, yaw) => ({
   room, x, z, yaw, name: 'The house telephone', panel: 'ask', pose: 'phone', r: 1.05, brave: 1.3, snd: 'pick', ok: (F, V) => !!V.telOn, label: 'Pick up the telephone',
   view(F, V, p) {

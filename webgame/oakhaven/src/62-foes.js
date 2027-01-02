@@ -9,7 +9,7 @@ const WAIT_TURN = [[[1, 1.5], [1, 1.1], [2, .5], [9, 0]], [[1, 1], [2, .6], [3, 
 const myTurn = (f, a) => { if (a.npc) return true; const [n, w] = WAIT_TURN[G.party.length < 2 ? 0 : 1][DF().set]; if (n > 8) return true; if (a.blowT > G.t - w) return false; let k = 0; for (const o of G.foes) if (o !== f && o.room === a.room && (o.grab === a || o.tg === a && (o.st === 'wind' || o.st === 'strike' && o.t < .4)) && ++k >= n) return false; return true; };
 /* out of a seat you go forwards as well as up */
 const offSeat = (f, dt) => { if (f.sit && f.t < 1.5) { f.x += Math.sin(f.yaw) * .22 * dt; f.z += Math.cos(f.yaw) * .22 * dt; } };
-function wakeFoe(f) { f.wake = 0; f.sleep = 0; f.sit = f.st === 'seat' ? 1 : 0; f.st = f.st === 'slump' || f.st === 'seat' ? 'rise' : 'chase'; f.t = 0; sfx(f.ty === 'loper' ? 'hiss' : 'moan', f, 1.5); }
+function wakeFoe(f) { if (f.tied) { f.wake = f.alert = 0; f.sleep = 1; return; } f.wake = 0; f.sleep = 0; f.sit = f.st === 'seat' ? 1 : 0; f.st = f.st === 'slump' || f.st === 'seat' ? 'rise' : 'chase'; f.t = 0; sfx(f.ty === 'loper' ? 'hiss' : 'moan', f, 1.5); }
 function stepFoe(f, dt) {
   if (f.gone) return; if (f.tr && f.tr.th) f.kx = f.kz = 0; const D = FOE[f.ty], S_ = Stage.get(f.room), LP = f.ty === 'loper'; f.t += dt; f.cool = Math.max(0, f.cool - dt); f.hurtT = Math.max(0, f.hurtT - dt); f.soft = Math.max(0, (f.soft || 0) - dt); f.think -= dt; const ox = f.x, oz = f.z; f.kx *= Math.exp(-7 * dt); f.kz *= Math.exp(-7 * dt); f.x += f.kx * dt; f.z += f.kz * dt; let mv = 0;
   if (f.tr && Pass.dead(f, dt)) return; if (D.boss) return Boss.step(f, dt);

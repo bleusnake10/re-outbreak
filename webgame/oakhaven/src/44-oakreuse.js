@@ -25,7 +25,7 @@ reuse('e_cellar', 'r_boil', {
   more(k, o) { /* the brick stops, and something newer begins */ k.on('S', -3.1, 0, m => { const c = LM.conc; for (const s of [-1, 1]) m.box(s * .86, 0, .07, .34, 2.56, .14, c, .016); m.box(0, 2.22, .07, 2.06, .36, .14, c, .016); m.rect([-.22, 2.28, .1445], [.44, 0, 0], [0, .44, 0].map(v => v * .5), [0, 0, 1], S(0xffffff, P.atlas, .4, { e: .06 }), AT.a_shield); }); k.bulk('S', -3.1, 2.36 + .0, 3, 0x9fe8d8); for (let i = 0; i < 3; i++) { k.at3(-3.7 + (i % 2) * .02, .02 + i * .0, -.0 + i * .001, 0, () => 0); } k.at3(-1.06, .80, 3.30, .3, m => lantern_(m, .5)); k.runs([[-4.2, 2.30, 3.86], [-2.2, 2.30, 3.86], [-2.2, 2.62, 3.86]], .035, 0x3c4a4a); }
 });
 reuse('e_gate', 'l_gate', {
-  scn: 'estate', name: 'Guard post', swap: { l_law: 'e_law', l_quiet: 'e_quiet', k_miss1: 'sheet' }, grade: { exp: 1.24, ...GA },
+  scn: 'estate', name: 'Guard post', calm: 1, chest: [-3.55, 2.2, PI / 2], punch: ['W', 1.2, 1.02], swap: { l_law: 'e_law', l_quiet: 'e_quiet', k_miss1: 'sheet' }, grade: { exp: 1.24, ...GA },
   more(k, o) { k.body(-1.55, -3.0, 0, 'w_scoutB', 3); k.sign('a_shield', 'S', -1.5 - 1.9, 1.95, .52, .52, .12, .03); k.thing('pack', -.62, 0, -3.1, .5, 0x3c4440); k.solid(-.62, -3.1, .4, .35, .4); }
 });
 reuse('e_lab', 'l_lab', {
@@ -38,12 +38,12 @@ reuse('e_kennel', 'l_kennel', {
 });
 LINKS.push(
   { id: 'e_study', a: 'e_hall', ap: [8, 2.5], b: 'e_study', bp: [3, .6], style: 'wood', skin: 'panel', sa: 'e_s_study', hp: 200 },
-  { id: 'e_smoke', a: 'e_hall', ap: [0, -7], b: 'e_smoke', bp: [6.5, 1.2], style: 'double', w: 1.7, skin: 'panel', sa: 'e_s_smoke' },
-  { id: 'e_bath', a: 'e_hall', ap: [-6.2, -7], b: 'e_bath', bp: [-2, 7.5], style: 'double', w: 1.7, skin: 'panel', sa: 'e_s_bath', sb: 'e_s_hall' },
+  { id: 'e_smoke', a: 'e_hall', ap: [0, -7], b: 'e_smoke', bp: [6.5, 1.2], style: 'double', w: 1.7, skin: 'panel', sa: 'e_s_smoke', lock: 'smoke', hp: 260 },
+  { id: 'e_bath', a: 'e_hall', ap: [-6.2, -7], b: 'e_bath', bp: [-2, 7.5], style: 'double', w: 1.7, skin: 'panel', sa: 'e_s_bath', sb: 'e_s_hall', lock: 'baths', hp: 260 },
   { id: 'e_hot', a: 'e_bath', ap: [11, 1.6], b: 'e_hot', bp: [-4.5, 0], style: 'double', w: 1.7, sa: 'e_s_hot', sb: 'exit', hp: 240 },
   { id: 'e_crest', a: 'e_hall', ap: [6.2, -7], b: 'e_cellar', bp: [-4.5, 2], style: 'wood', w: 1.3, skin: 'crest', lock: 'crests', hp: 900 },
   { id: 'e_gate', a: 'e_cellar', ap: [-3.1, 4], b: 'e_gate', bp: [4, 1.9], style: 'steel', w: 1.2, skin: 'aegis', sb: 'exit', lock: 'mains', hp: 600 },
   { id: 'e_lab', a: 'e_gate', ap: [0, -3.5], b: 'e_lab', bp: [6, 1.2], style: 'double', w: 1.7, skin: 'ward', sa: 'e_s_lab', sb: 'e_s_gate', lock: 'discs', hp: 320 },
-  { id: 'e_kennel', a: 'e_lab', ap: [-4.7, 4], b: 'e_kennel', bp: [-4.5, .6], style: 'steel', w: 1.1, skin: 'aegis', sa: 'e_s_kennel', sb: 'e_s_lab', hp: 320 },
+  { id: 'e_kennel', a: 'e_lab', ap: [-4.7, 4], b: 'e_kennel', bp: [-4.5, .6], style: 'steel', w: 1.1, skin: 'aegis', sa: 'e_s_kennel', sb: 'e_s_lab', hp: 320, lock: 'kennel' },
   { id: 'e_tank', a: 'e_kennel', ap: [1.6, -3.5], b: 'e_tank', bp: [-4.4, 6], style: 'steel', w: 1.2, skin: 'aegis', sa: 'e_s_tank', sb: 'e_s_kennel', lock: 'tankdoor', hp: 600 }
 );

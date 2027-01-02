@@ -115,7 +115,7 @@ Object.assign(ROOMS, {
       for (const [x, z, ry, a] of DINE_) { o.at(x, 0, z, ry, m => dchair_(m, a)); k.solid(x, z, .46, .46, .8); } o.at(-5.25, .0, 2.75, 2.2, m => m.at(0, .22, 0, 0, q => q.at(0, 0, 0, 0, w => dchair_(w), PI / 2 + .08)));
       /* sideboard and a cupboard for the glass */
       k.put(-4.25, -3.66, 0, 1.9, .56, 1.0, m => { m.box(0, 0, 0, 1.88, .09, .52, OK.oakd, .010); m.box(0, .09, 0, 1.84, .80, .50, OK.oak, .010); m.box(0, .89, .01, 1.92, .045, .56, OK.oakl, .014); for (let i = 0; i < 3; i++) { m.box(-.61 + i * .61, .64, .255, .54, .19, .020, OK.oakl, .010); m.box(-.61 + i * .61, .14, .255, .54, .45, .020, OK.oakl, .012); m.ball(-.61 + i * .61, .735, .285, .016, OK.gilt, 11, 8); m.ball(-.61 + i * .61 + .20, .38, .285, .014, OK.gilt, 11, 8); } m.box(0, .935, -.22, 1.7, .34, .03, OK.oak, .010); }); o.at(-4.85, .937, -3.62, .3, m => candela_(m, 3, 0, .30, 8)); for (const [x, c] of [[-4.45, 0x3a1206], [-4.30, 0x4a2a08], [-4.14, 0x1a0a04]]) o.at(x, .937, -3.66, x, m => { const g = S(0x6a7674, P.smooth, .05, { m: .25 }); m.lathe(0, 0, [[.046, 0], [.050, .01], [.052, .10], [.030, .15], [.014, .17], [.013, .22], [.020, .228]], g, 22, 1); m.lathe(0, 0, [[.047, .006], [.0475, .07]], S(c, P.smooth, .06), 20, 2); m.ball(0, .250, 0, .022, g, 14, 10); }); o.at(-3.62, .937, -3.66, -.2, m => KID_.tray && KID_.tray(m, 5, 3));
-      k.papers(4.6, .01, 2.9, 4, 1.2); k.trail([[5.4, .3], [4.3, .2], [3.7, -.9], [2.2, -1.5], [.9, -1.45]], { w: .36, a: .8 }); k.pool(-.3, -1.35, .30, 0x260705); k.web(-5.95, -3.95, PI / 4, 3.0, .8); k.web(5.95, 3.95, -PI * 3 / 4, 3.1, .8); k.glass(3.4, 2.4, .5, 12);
+      k.solid(3.9, -3.80, .80, .42, 2.5); k.solid(3.56, -3.41, .22, .44, 1.6); k.solid(4.64, -3.80, .86, .38, .75); k.papers(4.6, .01, 2.9, 4, 1.2); k.trail([[5.4, .3], [4.3, .2], [3.7, -.9], [2.2, -1.5], [.9, -1.45]], { w: .36, a: .8 }); k.pool(-.3, -1.35, .30, 0x260705); k.web(-5.95, -3.95, PI / 4, 3.0, .8); k.web(5.95, 3.95, -PI * 3 / 4, 3.1, .8); k.glass(3.4, 2.4, .5, 12);
     }
   },
   /* glass on three sides, and the forest looking in */
@@ -141,11 +141,14 @@ Object.assign(ROOMS, {
       for (const [x, z, h, s] of [[-4.0, -4.4, 2.2, 3], [3.9, -4.4, 2.6, 5], [-4.3, 4.4, 2.4, 7], [4.3, 4.4, 2.0, 9]]) o.at(x, .12, z, s, m => palm_(m, s, h));
       /* the pond has been dry since June. There is a heron in the middle of it that is not bronze */
       k.post(0, 0, 1.28, .5); for (let i = 0; i < 28; i++) { const a = i * TAU / 28; o.at(Math.cos(a) * 1.18, 0, Math.sin(a) * 1.18, -a, m => m.box(0, 0, 0, .22, .40, .262, OK.stone, .018)); } o.lathe(0, 0, [[1.08, .30], [.95, .05], [.3, .03], [.001, .03]], S(0x2a2c22, P.concrete, .8), 34, 0); k.stain(0, 0, .9, 0x0a120c, .07); o.at(0, .04, 0, .6, m => { m.lathe(0, 0, [[.30, 0], [.28, .10], [.20, .16], [.22, .34], [.001, .36]], OK.stone, 24, 1); m.at(0, .34, 0, 0, q => heron_(q, 0), 0, 0); }); for (let i = 0; i < 14; i++) { const a = rg() * 6.3, d = rg() * .8; o.at(Math.cos(a) * d, .06, Math.sin(a) * d, rg() * 6, m => m.rect([-.05, 0, -.03], [.10, 0, 0], [0, .01, .06], [0, 1, .1], S([0x4a3018, 0x3a2412, 0x5a4420][i % 3], P.cloth, .9))); }
+      for (const [x, z] of MIR_) k.post(x, z, .20, 1.1);
       /* potting bench by the house wall, with a lamp over it */
       k.put(5.05, -2.4, -PI / 2, 1.9, .66, .86, m => { m.box(0, .80, 0, 1.9, .05, .66, S(0x54482f, P.plank, .7), .008); for (const a of [-1, 1]) for (const b of [-1, 1]) m.box(a * .88, 0, b * .27, .07, .80, .07, OK.oakd, .008); m.box(0, .22, 0, 1.8, .03, .58, S(0x54482f, P.plank, .7), .006); for (let i = 0; i < 7; i++) m.lathe(-.78 + i * .17 + (i % 2) * .03, -.17 + (i % 3) * .08, [[.040, .85], [.055, .94], [.060, .945], [.060, .965], [.050, .965], [.045, .87]], S(0x7a4428, P.smooth, .8), 18, 1); m.at(.52, .85, .06, .5, q => { q.lathe(0, 0, [[.085, 0], [.09, .01], [.085, .17], [.06, .20], [.001, .20]], S(0x5a6660, P.metal, .5, { m: .5 }), 22, 1); q.hose([[.07, .03, 0], [.17, .10, 0], [.24, .21, 0]], [.014, .011, .010], S(0x5a6660, P.metal, .5, { m: .5 }), 9); q.lathe(.25, 0, [[.012, .205], [.030, .225]], S(0x5a6660, P.metal, .5, { m: .5 }), 14, 1); q.hose([[-.085, .16, 0], [-.15, .14, 0], [-.14, .05, 0], [-.088, .03, 0]], .008, S(0x5a6660, P.metal, .5, { m: .5 }), 8); }); m.box(.05, .85, .12, .26, .004, .19, S(0x9a937c, P.cloth, .9), .001); }); k.sconce('E', -1.15, 2.2, 5); k.buckets && k.buckets('E', 3.7, .0); k.glass(-3.0, -2.6, .8, 26); k.glass(2.2, 2.9, .7, 20); k.papers(3.6, .01, -3.2, 3, .7); k.trail([[5.2, 1.2], [3.7, 1.9], [2.2, 2.8], [1.9, 3.7]], { w: .30, a: .6 }); k.web(5.4, -4.9, -PI / 4, 2.6, .9); k.web(5.4, 4.9, -PI * 3 / 4, 2.6, .9);
     }
   }
 });
+/* the mirrors, in the order the moon goes round them, and where the last of them has to throw it */
+var MIR_ = [[-3.2, 2.6], [-3.2, -2.2], [1.6, -2.2], [1.6, 2.8]], MOTH_ = [5.5, 1.45, 2.8];
 /* where they sit: x, z, which way, and whether the chair has arms */
 var DINE_ = [[-3.4, -1.02, 0, 0], [-2.0, -1.02, 0, 0], [-.6, -1.02, 0, 0], [.8, -1.02, 0, 0], [2.2, -1.02, 0, 0], [-3.4, 1.02, PI, 0], [-2.0, 1.02, PI, 0], [-.6, 1.02, PI, 0], [.8, 1.02, PI, 0], [2.2, 1.02, PI, 0], [-4.42, 0, PI / 2, 1], [3.22, 0, -PI / 2, 1]];
 /* a spruce. near: with all its branches; otherwise only enough of them to be dark */
@@ -248,7 +251,7 @@ Object.assign(ROOMS, {
 var TANKS_ = [[-5.3, -2.9], [-5.3, .2], [-5.3, 3.3], [5.3, -2.3], [5.3, 1.0], [5.3, 3.7]];
 LINKS.push({ id: 'e_cons', a: 'e_dine', ap: [-6, 1.4], b: 'e_cons', bp: [5.5, 1.2], style: 'glass', w: 1.7, sa: 'e_s_cons' });
 LINKS.push(
-  { id: 'e_front', a: 'e_hall', ap: [0, 7], b: 'e_drive', bp: [0, -13], style: 'double', w: 2.3, skin: 'oak' },
-  { id: 'e_lift', a: 'e_tank', ap: [4.6, -6], b: 'e_roof', bp: [9, 3.2], style: 'gate', w: 2.0 },
+  { id: 'e_front', a: 'e_hall', ap: [0, 7], b: 'e_drive', bp: [0, -13], style: 'double', w: 2.3, skin: 'oak', lock: 'front', hp: 900 },
+  { id: 'e_lift', a: 'e_tank', ap: [4.6, -6], b: 'e_roof', bp: [9, 3.2], style: 'gate', w: 2.0, lock: 'lift', hp: 900 },
   { id: 'e_dine', a: 'e_hall', ap: [-8, 1.5], b: 'e_dine', bp: [6, .4], style: 'double', w: 1.9, skin: 'panel', sa: 'e_s_dine' }
 );

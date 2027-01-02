@@ -213,7 +213,7 @@ const noiseAt = (a, r) => { Pack.noise(a.room, a.x, a.z, r, a.person ? a : null)
 const threat = (a, r = 7) => G.foes.some(f => f.room === a.room && !['dead', 'down', 'idle', 'slump'].includes(f.st) && dist2(a, f) < r);
 /* the thing a gun or a throw will go for */
 function aimAt(p) {
-  let t = p.aimT; const S_ = Stage.get(p.room), ok = f => f.room === p.room && f.st !== 'dead' && f.st !== 'down' && dist2(p, f) < 13 && Stage.sight(S_, p.x, p.z, f.x, f.z); if (t && ok(t) && !p.nextT) return t; const old = p.nextT ? t : null; p.nextT = 0; t = null; let bs = 1e9; for (const f of G.foes) { if (f === old || !ok(f)) continue; const q = dist2(p, f) + Math.abs(angDiff(p.yaw, Math.atan2(f.x - p.x, f.z - p.z))) * 2.2; if (q < bs) { bs = q; t = f; } } t = t || (old && ok(old) ? old : null); if (t !== p.aimT) p.steady = Math.min(p.steady, .2); return p.aimT = t;
+  let t = p.aimT; const S_ = Stage.get(p.room), ok = f => f.room === p.room && f.st !== 'dead' && f.st !== 'down' && !f.tied && dist2(p, f) < 13 && Stage.sight(S_, p.x, p.z, f.x, f.z); if (t && ok(t) && !p.nextT) return t; const old = p.nextT ? t : null; p.nextT = 0; t = null; let bs = 1e9; for (const f of G.foes) { if (f === old || !ok(f)) continue; const q = dist2(p, f) + Math.abs(angDiff(p.yaw, Math.atan2(f.x - p.x, f.z - p.z))) * 2.2; if (q < bs) { bs = q; t = f; } } t = t || (old && ok(old) ? old : null); if (t !== p.aimT) p.steady = Math.min(p.steady, .2); return p.aimT = t;
 }
 
 /* ---------- hurting them ---------- */
@@ -227,6 +227,7 @@ function hurtFoe(f, dmg, by, o = {}) {
   if (!o.jet) { if (here(f) && by === G.me && !Net.on) G.stop = Math.max(G.stop, o.heavy ? .07 : o.crit ? .09 : .035); Fx.go('quake', f.room, o.heavy ? .5 : .2); }
   if (D.boss) return Boss.hit(f, dmg, by, o);
   if (f.ty === 'wick' && f.lit !== 0 && !o.gun && !o.jet && by.person && !o.thrown && rnd() < .3) hurtPerson(by, 3, 0, null, { quiet: 1, burn: 1 });
+  if (f.tied) { f.jolt = 1; f.hp -= o.lime || o.fire ? 999 : dmg; if (f.hp <= 0) killFoe(f, by, true); return; }
   if (f.st === 'down') { f.fin = (f.fin || 0) + dmg; if (f.fin > 34 || o.heavy || o.fire || o.jet || o.lime) killFoe(f, by, true); return; }
   if (o.lime) { f.lime = 1; return killFoe(f, by, true); } f.hp -= dmg; const k = o.heavy ? 3.4 : o.shove ? 2.6 * (by.k ? by.k.strong || 1 : 1) : o.jet ? .3 : 1.1; f.kx = d[0] * k; f.kz = d[1] * k; if (f.grab && (!o.jet || rnd() < .2)) release(f);
   if (o.legs && f.ty === 'walker' && !f.crawl) { f.crawl = 1; f.pace *= .72; f.st = 'stagger'; f.t = 0; f.dur = 1.4; sfx('fall', f); }
@@ -237,7 +238,7 @@ function killFoe(f, by, clean) {
   if (f.pc !== undefined) { G.party[f.pc].fi = 0; f.pc = undefined; }
   if (f.grab) release(f); const D = DF(), again = !clean && f.ty === 'walker' && f.rises < 2 && rnd() < D.rise * (f.rises ? .5 : 1); f.t = 0; f.kx *= .5; f.kz *= .5; f.fall = rnd() < .5 ? 1 : -1;
   if (again) { f.st = 'down'; f.dur = rr(9, 20); f.fin = 0; } else { f.st = 'dead'; if (by && by.sc) by.sc.kills++; G.kills++; if (clean) sfx('crack', f, .8); if (f.ty === 'wick' && f.lit !== 0) zone('fire', f.room, f.x, f.z, .8, 7); Script.on('kill', by, f); }
-  sfx('fall', f); after(.5, 'mark', f.room, f.x, f.z, rr(.35, .65));
+  if (f.tied) return void sfx('creak', f, .8); sfx('fall', f); after(.5, 'mark', f.room, f.x, f.z, rr(.35, .65));
 }
 Late.mark = (room, x, z, r, w) => Fx.go('mark', room, x, z, r, w || 0);
 const release = f => { const a = f.grab; f.grab = null; if (a && a.st === 'held') { Act.set(a, 'free'); a.ifr = 1.2; a.by = null; a.grT = G.t + [9, 6, 4.5, 3.5][DF().more]; } };

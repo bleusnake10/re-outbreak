@@ -33,3 +33,68 @@ const carDraw_ = (sc, add, V, F, T, dt, time, lit) => {
   CLAMP.forEach(([x, z], i) => { if (i === 2 && F.cgone) return; const w = .05 * v * Math.sin(time * 2.1 + i) + .09 * v * Math.sin(time * 1.37 + i * 2) + jolt * .5 * Math.sin(time * 6 + i), w2 = .04 * v * Math.sin(time * 1.9 + i * 3) + jolt * .3 * Math.sin(time * 5.1), Z = z + (i === 2 ? cz : 0), e = i === 2 && F.cburst ? .35 + .65 * (Math.sin(time * 23) + Math.sin(time * 9.1) > .2 ? 1 : .2) : 1 - .5 * jolt * (Math.sin(time * 50) > 0 ? 1 : 0), L = M4.trs(x, 2.86, Z, w2, 0, w), p = M4.pt(L, 0, -.44, 0); add(Dyn.carlamp(), L, { noShadow: 1 }); lit(p[0], p[1], p[2], 5.2, [2.6 * e, 1.85 * e, 1.0 * e]); });
   T.bw = damp(T.bw || 0, (V.brk || 0) * 5.2, 9, dt); add(Dyn.brkw(), M4.trs(CAR.wheel[0], 1.0, CAR.wheel[1], 0, -T.bw)); if (!F.pin) { const sl = V.slack > 0 ? 1 : 0, r = T.pn = damp(T.pn || 0, V.pinUp || 0, 14, dt); add(Dyn.cpin(), M4.trs(CAR.pin[0], .004 + .34 * r + (sl ? .004 * Math.abs(Math.sin(time * 19)) : 0), CAR.pin[1], 0, .5 + .1 * sl * Math.sin(time * 11))); }
 };
+
+/* ---------- everything in Elena's half of the night that is not where it was a second ago ---------- */
+SCN.brandt.draw = (r, sc, add, dt, time) => {
+  const V = G.v, sh = Intro.shot, F = sh && sh.fl ? { ...G.flags, ...sh.fl } : G.flags, T = this_, t = sh ? Intro.t : 0, tz = V.tz, lit = (x, y, z, rad, c) => sc.lights.unshift({ x, y, z, r: rad, h: 0, c }); if (!V.cd) return;
+  /* the station and the white passage are where they were for Marcus. In one picture the train is leaving */
+  if (sh && F.b_roll) { V.tz = .26 * t * t; for (const k of Intro.kept || []) if (k[2].room === r) { k[2].z0 ??= k[2].z; k[2].z = k[2].z0 - V.tz; } } SCN.hale.draw(r, sc, add, dt, time); V.tz = tz;
+
+  /* four hundred books, all at once */
+  if (r === 'p_chief' && F.books) { const k = F.b_slide ? smooth(.5, 3.6, t) : 1; add(Dyn.bookbay(), M4.trs(BOOKC[0] + .36 * smooth(0, .32, k), 0, BOOKC[1] + BOOKW * smooth(.28, 1, k), 0, PI / 2, 0)); lit(-4.0, 1.6, 1.0, 2.2, [.22, .30, .28]); if (F.b_burn) { const q = 1 + .22 * Math.sin(time * 13) + .16 * Math.sin(time * 29); lit(-1.45, 1.35, -1.0, 4.8, [3.4 * q, 1.5 * q, .42 * q]); } }
+
+  /* a ton of steel, on two chains, in a foot of water */
+  if (r === 'p_sewer') {
+    const w = Math.sin(time * 1.4) * .006, yo = V.flood + w, yi = V.fl2 + w, g = F.b_up4 ? 1 : F.b_up3 ? smooth(.5, 5.2, t) : V.gate || 0, zl = BULK + .235, by = .02 + g * 2.15, top = by + 2.19, jt = g > 0 && g < 1 ? Math.sin(time * 41) * .002 : 0;
+    add(Dyn.water(5, 12.2, 'dr_o', 0x18211d), M4.trs(0, yo, 2.9)); add(Dyn.water(5, 5.8, 'dr_i', 0x18211d), M4.trs(0, yi, -6.1)); sc.reflY = sc.eye[2] < BULK ? yi : yo; add(Dyn.leaf(), M4.trs(jt, by, zl)); for (const s of [-1, 1]) if (top < 2.80) add(Dyn.strand(), span_([s * .62, top, zl + .03], [s * .62, 2.86, BULK + .33]));
+  }
+
+  /* she let go of it when she fell, and it stopped at the edge */
+  if (r === 'n_cold' && F.b_cas && !F.b_case) add(itemMesh('gcase'), M4.trs(CEDGE_[0], .035, CEDGE_[1] + .12, .10, .55, -.16, 1.3));
+
+  if (r === 'n_ctrl') { const q = F.call || V.ringT > 0 ? .7 + .3 * Math.sin(time * 9) * Math.sin(time * 5.3) : .45; lit(RBUT_[0], 1.12, RBUT_[1] - .42, 1.1, [1.3 * q, .78 * q, .30 * q]); }
+
+  if (r === 'n_car') {
+    /* the car behind, on its way back down the hill, with him in it */
+    const W = sh && F.pin ? { ...V, cz: F.c_off ? 2.4 + 2.1 * t + .75 * t * t : .05 + .30 * Math.max(0, t - 2.0) ** 2 } : V; carDraw_(sc, add, W, F, T, dt, time, lit); if (sh && F.pin) for (const f of G.foes) if (f.tmp && f.ty === 'mother') f.z = f.z0 === undefined ? (f.z0 = f.z) : f.z0 + W.cz;
+    /* there were four drums of fuel at the end of that platform */
+    if (F.c_bang) { const a = smooth(1.5, 1.72, t) * (1 - smooth(1.9, 4.6, t)), q = a * (1 + .15 * Math.sin(time * 31)); if (a > .01) { const w = z => smooth(0, .35, t - 1.5 - (46 - z) * .006); lit(0, .9, 8, 15, [3.0 * q * w(8), 1.3 * q * w(8), .36 * q * w(8)]); lit(0, 1.1, 20, 17, [5.2 * q * w(20), 2.3 * q * w(20), .6 * q * w(20)]); lit(0, 1.2, 33, 17, [8 * q, 3.7 * q, 1.0 * q]); lit(0, 1.2, 43, 14, [12 * q, 6.2 * q, 1.9 * q]); } }
+    /* afterwards */
+    if (G.mode === 'end') {
+      const on = F.thon ? 1 : 0, seat = (a, x, z, y, st, o) => a && Object.assign(a, { room: r, x, z, y: 0, yaw: y, st, sp: 0, stn: 0, by: null, aim: 0, lean: 0, look: null, act: 1, tr: null, ...o }), own = id => { const a = G.party.find(q => q.id === id); return a && a.saved && !a.fell ? a : null; };
+      seat(npc('maya'), -1.37, on ? -3.10 : -3.42, PI / 2 - .12, 'sit', { t: 0 }); if (on) seat(npc('theo'), -1.37, -3.78, PI / 2 + .05, 'sit', { t: 0 }); seat(own('elena'), -1.37, on ? -2.44 : -2.74, PI / 2 + .22, 'sit', { eq: 'own' }); seat(own('marcus'), -.62, -1.36, PI + .30, 'free', { eq: 'own' }); let n = 0; for (const a of G.party) if (a.saved && !a.fell && !['elena', 'marcus'].includes(a.id)) seat(a, .95, -2.0 - .8 * n++, -PI / 2 - .4, 'free', { eq: 'own' });
+    }
+  }
+  T.lg = G; T.sh_ = sh;
+};
+SCN.brandt.mother = moundDraw_;
+SCN.brandt.warm = () => [...SCN.hale.warm(), () => { Dyn.bookbay(); Dyn.leaf(); Dyn.strand(); Dyn.water(5, 12.2, 'dr_o', 0x18211d); Dyn.water(5, 5.8, 'dr_i', 0x18211d); }, () => Mound.ready() && Mound.mesh(), () => Mound.ready() && Mound.limb(), () => Giant.heart('mother'), () => Dyn.tunn(), () => Dyn.carb(0), () => Dyn.carb(1), () => { Dyn.brkw(); Dyn.cpin(); Dyn.carlamp(); }];
+
+/* what is in the air */
+{
+  const was = ROOMS.p_chief.scr; ROOMS.p_chief.scr = (put, sc, t, flame) => { if (was) was(put, sc, t, flame); const sh = Intro.shot; if (!sh || !sh.fl || !sh.fl.b_burn) return; flame(-1.75, .80, -1.10, .46, 12, 5); flame(-1.25, .80, -.95, .40, 11, 36); flame(-1.0, .02, -.30, .34, 9, 67); };
+  ROOMS.n_car.scr = (put, sc, t) => {
+    const V = G.v, sh = Intro.shot, F = sh && sh.fl ? { ...G.flags, ...sh.fl } : G.flags, v = V.cv ?? 1, h = i => { const q = Math.sin(i * 12.9898) * 43758.5453; return q - Math.floor(q); }; moundAir_(put, t);
+    /* the brake, when somebody is on it */ if ((V.brk || 0) > .25 && v > .1 && !F.pin) for (let i = 0; i < 22; i++) { const q = (t * 2.3 + h(i)) % 1 * .34, s = i % 2 ? 1 : -1; put(s * 1.62 - s * h(i + 9) * .2, .02 + q * (1.4 + h(i + 3)) - 4.9 * q * q, -.35 + q * (5 + 4 * h(i + 5)), .008, [3.4, 1.7, .5], .9 * (1 - q / .34), 0, .2, .9, 1); }
+    /* the line behind, once there is nothing on it */ if (F.pin) for (let i = 0; i < 10; i++) { const q = (t * .22 * (.3 + v) + h(i)) % 1; put((h(i + 2) - .5) * 3.4, .2 + h(i + 5) * 1.8, 1 + q * 26, .5 + q * 1.2, [.055, .060, .058], .22 * (1 - q), i, 0, 0, 2); }
+    if (F.c_bang) { const u = Intro.t - 1.5, a = smooth(0, .18, u) * (1 - smooth(.9, 3.9, u)); if (u > 0 && a > .005) { /* it fills the tunnel from one side to the other, and then it comes along it */ for (let i = 0; i < 34; i++) { const g = h(i), r = Math.sqrt(h(i + 40)) * 2.1 * smooth(0, .5, u + .15), an = h(i + 80) * TAU + u * (g - .5), z = 50 - u * (2 + 5 * h(i + 21)), hot = Math.max(0, 1 - u * (.55 + .5 * g)), y = .9 + Math.sin(an) * r * .82 + u * .12; put(Math.cos(an) * r, Math.max(-.6, y), z, .55 + .85 * g + u * .30, [.35 + 3.3 * hot, .10 + 1.5 * hot * hot, .04 + .5 * hot ** 4], a * (.34 + .3 * h(i + 7)), i, 0, 0, 2); if (i < 14) put(Math.cos(an) * r * .8, Math.max(-.5, y), z - .4, .55 + .5 * h(i + 3), [3.0 * hot, 1.25 * hot, .30 * hot], a * .5, i * 3, u * 2 + g, 0, 5); } put(0, 1.0, 46, 5.2, [1.5, .62, .16], a * .30, 0, 0, 0, 0); } const b = smooth(3.0, 4.6, Intro.t); for (let i = 0; i < 12; i++) { const q = (t * .5 + h(i)) % 1; put((h(i + 2) - .5) * 4, .2 + h(i + 5) * 2.4, 22 - q * 20, .8 + q * 1.4, [.16, .10, .06], .24 * b * Math.sin(q * PI), i, 0, 0, 2); } }
+  };
+}
+
+/* ---------- what is not where it was ---------- */
+SHIFTS.brandt = [
+  { id: 'chair1', r: 'p_squad', at: [2.6, 1.6], snd: 'creak', say: ['That chair was at the desk. It’s facing the door now.'] },
+  { id: 'sheet1', r: 'p_cells', at: [2.55, 1.95], say: ['There was somebody under that sheet.'] },
+  { id: 'trol1', r: 'n_cold', at: [-4.5, -8.3], say: ['That one is sitting up. It was lying down, and it was frozen.'] },
+  { id: 'trol2', r: 'n_cold', at: [-4.5, -8.3], of: 'trol1', say: ['It has got down. Where does one go, from in here?'] },
+  { id: 'bed2', r: 'n_ward', at: [.1, 2.3], when: () => false, say: ['There was somebody in that bed.'] },
+  { id: 'tel1', r: 'n_spine', at: [2.9, .6], snd: 'pickl', say: ['That receiver was hanging off. Somebody has put it back.'] },
+  { id: 'frt1', r: 'n_freight', at: [-1.9, -2.2], do: V => { V.nxl = 'w_merc'; }, say: ['There were two of them on the floor in here. There’s one.', 'Somebody has got up, and gone for a walk.'] }
+];
+LAMPS_.brandt = [['p_arms', -1, .6], ['p_squad', 2.3, -.6]];
+CALLS_.brandt = [
+  { id: 'desk', r: 'p_hall', at: [1.72, -3.66], near: 1.9, t: 40, who: 'The receiver', s: '“Swift Couriers. We’ve got one for the police station, for Miss Brandt. It says that it’s from her brother. Is she in?”', then: ['Nobody has dialled that. The wire’s cut. Look at it.', 'Put it down. Whoever that is, put it down.'] },
+  { id: 'two', r: 'n_ward', at: [-5.15, -2.55], near: 1.9, t: 30, who: 'The receiver', s: '“Sister? It’s only number two. Might we have some more water down here? There are rather a lot of us now.”', then: ['How many is rather a lot?', 'Don’t say anything. He’ll know that there’s somebody here.'] }
+];
+PHONES_.n_ward = PHONES_.l_ward;
+Object.assign(UNDER, { p_cable: 'stepc', p_sewer: 'stepw', n_hang: 'stepc', n_ward: 'step', n_freight: 'stepc', n_car: 'stepb' });

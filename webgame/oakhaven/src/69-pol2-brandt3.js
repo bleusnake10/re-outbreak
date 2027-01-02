@@ -2,7 +2,7 @@
    the same form as in the first half: d what happens, r x z where, q from how far, ok when, b where somebody stands to do it, bot how long a companion waits before doing it himself */
 const left2_ = () => { const n = npc('theo'); return n && n.room === 'n_ward' ? n : null; }, upAll_ = r => G.party.filter(a => alive(a) && !a.saved && a.room !== r), thrU_ = () => { const f = tho_(); return f && f.room === 'n_freight' && Math.abs(f.x - GAPX) < .95 && f.z > ROWZ - .95 && f.z < ROWZ + .95 ? f : null; };
 /* the buttons of the hoist can be reached from both sides of the row; where you stand is the side you are on */
-const HBUT_ = [-.40, 1.30], SBUT_ = [4.05, 4.82], CORD_ = [3.62, 12.85], PIN_ = [CAR.pin[0], CAR.pin[1]], RBUT_ = [-3.85, 2.35], onS_ = p => p.room === 'n_freight' && p.z > ROWZ;
+const HBUT_ = [-.40, 1.30], SBUT_ = [4.05, 4.82], CORD_ = [1.42, 12.86], PIN_ = [CAR.pin[0], CAR.pin[1]], RBUT_ = [-2.75, 2.20], onS_ = p => p.room === 'n_freight' && p.z > ROWZ;
 const BTODO_ = [
   /* --- the station --- */
   { d: 'b_plan', r: 'p_lock', x: -1.72, z: 3.38, b: [-1.65, 2.85], q: 1.25, ok: F => !F.kid && !F.b_plan, l: 'Look at the plan on the wall', s: .5, o: { snd: null } },
@@ -18,20 +18,20 @@ const BTODO_ = [
   { d: 'b_wkey', r: 'n_hang', x: -2.8, z: 1.25, b: [-2.8, 1.80], q: 1.35, pri: 1.0, ok: F => F.wkey && !F.g_wardkey, l: 'Take the key from round his neck', s: 1.5, o: { snd: null }, bot: 5 },
   { d: 'b_hbolt', r: 'n_hang', x: 4.3, z: 3.85, b: [4.3, 3.40], q: 1.2, pri: .45, ok: F => !F.b_hb, l: 'Draw the bolts', s: 1.2, o: { pose: 'turn', snd: 'latch' }, bot: 12 },
   /* --- the white passage and what opens off it --- */
-  { d: 'b_radio', r: 'n_ctrl', x: RBUT_[0], z: RBUT_[1], b: [-3.70, 1.45], q: 1.3, ok: F => !F.call && !F.ill, l: 'Try the radio', s: .8, o: { snd: 'switch' } },
+  { d: 'b_radio', r: 'n_ctrl', x: RBUT_[0], z: RBUT_[1], b: [-2.70, 1.35], q: 1.3, ok: F => !F.call && !F.ill, l: 'Try the radio', s: .8, o: { snd: 'switch' } },
   { d: 'b_case', r: 'n_cold', x: CEDGE_[0], z: CEDGE_[1] - .15, b: [CEDGE_[0], -2.14], q: 1.3, ok: F => F.b_cas && !F.b_case, l: 'Reach down for the case', s: 1.7, o: { pose: 'low', snd: null } },
   /* --- the ward --- */
   { d: 'b_strap', r: 'n_ward', x: WB_.theo[0], z: WB_.theo[1], b: WB_.tst, q: 1.5, pri: .35, ok: F => F.theo && !F.b_str, l: 'Undo the straps', s: 2.5, o: { snd: 'latch' }, bot: 9 },
   { d: 'b_put', r: 'n_ward', x: 4.60, z: 2.95, b: WB_.ben, q: 1.3, pri: .5, ok: F => F.ill && !F.b_set, l: p => holder(p, 'plasma') && holder(p, 'pendant') ? 'Set it all up' : 'Look at the white bench', s: 1.4, o: { snd: 'pick' }, bot: 4 },
   { d: 'b_give', r: 'n_ward', x: WB_.kid[0], z: WB_.kid[1], b: WB_.up, q: 1.75, pri: .6, ok: F => F.ill && !F.given, l: p => holder(p, 'antiv') ? 'Give it to her' : 'Look at her', s: 1.9, o: { snd: null }, bot: 2 },
   { d: 'b_fbolt', r: 'n_ward', x: 5.78, z: -1.4, b: [5.38, -1.40], q: 1.2, pri: .5, ok: F => F.theo && !F.b_fb, l: 'Draw the bolts', s: 1.6, o: { pose: 'turn', snd: 'latch' }, bot: 30 },
-  { d: 'b_lean', at: (F, V, p) => { const n = npc('theo'); return n && n.room === p.room && n.st === 'sit' ? [n.x, n.z] : null; }, q: 1.5, pri: .45, ok: (F, V, p) => F.well && !F.aboard && !p.lean && F.b_theo, l: 'Get Theo on your shoulder', go: q => Late.b_lean(q.i) },
+  { d: 'b_lean', at: (F, V, p) => { const n = npc('theo'); return n && n.room === p.room && ['sit', 'slumped'].includes(n.st) ? [n.x, n.z] : null; }, q: 1.5, pri: .45, ok: (F, V, p) => F.well && !F.aboard && !p.lean && F.b_theo, l: 'Get Theo on your shoulder', go: q => Late.b_lean(q.i) },
   /* --- freight --- */
   { d: 'b_bar', r: 'n_freight', x: -3.2, z: -4.72, b: [-3.2, -4.40], q: 1.2, pri: .55, ok: F => !!F.th2 && !F.b_bar && !F.b_broke && !(tho_() && tho_().room === 'n_freight'), l: 'Bar the door', s: 1.1, o: { pose: 'low', snd: 'clank' }, bot: .5 },
   { d: 'b_drop', r: 'n_freight', x: HBUT_[0], z: HBUT_[1], b: [HBUT_[0], 2.25], q: 1.35, pri: 1.0, ok: (F, V) => F.b_hoist && !V.crD, l: 'Let go of it', s: .3, o: { snd: 'switch' } },
   { d: 'b_shut', r: 'n_freight', x: SBUT_[0], z: SBUT_[1], b: [3.90, 4.40], q: 1.2, pri: .5, ok: (F, V) => !F.b_plat && !(V.shT > 0), l: 'Press the button', s: .5, o: { snd: 'switch' }, bot: 4 },
   /* --- the railway --- */
-  { d: 'b_cord', r: 'p_train', x: CORD_[0], z: CORD_[1], b: [3.50, 12.30], q: 1.2, pri: .5, ok: F => F.b_met && !F.b_light, l: 'Open the door to the passage', s: .9, o: { pose: 'pull', snd: 'clank' } },
+  { d: 'b_cord', r: 'p_train', x: CORD_[0], z: CORD_[1], b: [1.42, 12.30], q: 1.2, pri: .5, ok: F => F.b_met && !F.b_light, l: 'Open the door to the passage', s: .9, o: { pose: 'pull', snd: 'clank' } },
   { d: 'b_board', r: 'p_train', x: -1.55, z: -2.80, b: [-1.0, -2.8], q: 1.5, pri: .5, ok: (F, V) => F.b_met && !F.aboard, l: (p, F, V) => V.tz > .1 || V.holdT > 0 ? 'Look at the train' : 'Get on the train', s: .5, o: { snd: 'step' } },
   { d: 'b_pin', r: 'n_car', x: PIN_[0], z: PIN_[1], b: [.05, -.98], q: 1.3, pri: .6, ok: F => F.cburst && !F.pin, l: 'Pull the pin', s: .75, o: { pose: 'low', snd: 'clank' } },
   { d: 'b_bait', r: 'n_car', x: .5, z: -.35, b: [.55, -1.45], q: 1.7, pri: .1, ok: (F, V, p) => F.cburst && !F.pin && !F.b_bait && !!holder(p, 'gcase'), l: 'Throw him the case', s: .6, o: { pose: 'push', snd: 'swing' } }
@@ -62,7 +62,7 @@ Object.assign(DONE, {
   },
   b_case(p) { const F = G.flags; if (F.b_case) return; F.b_case = 1; F.b_cas = 0; mark('bcase'); sfx('clank', p, .8); gift_(p, 'gcase'); F.g_gcase = 1; G.v.enT = Math.min(G.v.enT, .9); tell(p, 'It had caught by the handle, on a bit of iron. GENESIS-G, 1 OF 2. It is very cold, and it has got a hand mark on it. You don’t think about the hand.', 5.5); },
   /* --- the ward --- */
-  b_strap(p) { const F = G.flags, V = G.v, n = npc('theo'); if (F.b_str) return; F.b_str = 1; F.b_up = 1; V.illT = Math.max(V.illT || 0, 2); if (n) Object.assign(n, { st: 'prop', t: 0, z: -2.34 }); sfx('latch', p, .9); p.sc.helped++; if (n) say(n, p.id === 'elena' ? 'Four of them. They were very nicely made. I said so at the time.' : 'You’re the first policeman who’s undone anything.', 4.2); brandtGoal(); },
+  b_strap(p) { const F = G.flags, V = G.v, n = npc('theo'); if (F.b_str) return; F.b_str = 1; F.b_up = 1; V.illT = Math.max(V.illT || 0, 2); if (n) Object.assign(n, { st: 'prop', t: 0, z: -2.74, y: -.03 }); sfx('latch', p, .9); p.sc.helped++; if (n) say(n, p.id === 'elena' ? 'Four of them. They were very nicely made. I said so at the time.' : 'You’re the first policeman who’s undone anything.', 4.2); brandtGoal(); },
   b_put(p) {
     const F = G.flags, a = holder(p, 'plasma'), b = holder(p, 'pendant'); if (F.b_set) return; if (!a || !b) return tell(p, !a && !b ? 'Glasses, and a little tap, and a red mark on each of them. There is nothing to put in them.' : a ? 'You have the bottle. You want a drop of what is in the bead.' : 'You have the bead. You want the bottle, out of the cold store. Number eleven.', 4);
     for (const [h, k] of [[a, 'plasma'], [b, 'pendant']]) if (h !== p) { say(h, 'I have that. Here.', 1.6); break; } spend(a, 'plasma'); spend(b, 'pendant'); F.b_set = 1; sfx('glass', p, .25); tell(p, 'All of the bottle, and one drop out of the bead. The rest of the bead goes on the burner, and it takes longer than it ought to.', 5); brandtGoal(); if (p.ctl !== 'ai') after(.2, 'post', p.i, 'n_fill');
@@ -127,14 +127,14 @@ Object.assign(Late, {
   },
   b_arm(k, i) {
     const F = G.flags, V = G.v; if (F.pk) return; F.pk = k; const q = G.party[i] || us_()[0], pk = G.npcs.find(n => n.id === 'pike'), D = DF(); if (k === 'talk') { sfx('shot', q, 1.2); hurtPerson(q, 15 * D.dmg, 0, null, { force: 1, quiet: 1 }); } if (pk) Object.assign(pk, { aim: 0 }); Scene.play('arm', () => {
-      F.pikegone = 1; F.books = 1; unlock('p_books'); if (pk) { Object.assign(pk, { st: 'gone', npc: 1, aim: 0, eq: 'own' }); } V.rushN = [1, 2, 3, 4][D.set] + Math.min(1, mob()); V.rushT = 3.2; put('p_sewer', .30, 6.15, 'magnum', { give: 6, talk: 5, push: 4 }[k] || 4); if (k === 'give') put('p_sewer', 1.35, 6.05, 'pendant', 1); else if (D.set < 3) put('p_sewer', 1.3, 6.0, 'heavy', Math.max(1, Math.round(2 * D.loot)));
+      F.pikegone = 1; F.books = 1; unlock('p_books'); if (pk) { Object.assign(pk, { st: 'gone', npc: 1, aim: 0, eq: 'own' }); } V.rushN = [1, 2, 3, 4][D.set] + Math.min(1, mob()); V.rushT = 3.2; put('p_sewer', .30, 6.15, 'magnum', { give: 6, talk: 5, push: 4 }[k] || 4); if (k === 'give') { put('p_sewer', 1.35, 6.05, 'pendant', 1); const m = may_(); if (m) m.as = 'mayab'; } else if (D.set < 3) put('p_sewer', 1.3, 6.0, 'heavy', Math.max(1, Math.round(2 * D.loot)));
       if (k === 'push') { F.b_burn = 1; V.rushN = Math.max(1, V.rushN - 1); V.rushT = 8; zone('fire', 'p_chief', 1.75, .55, .85, 15); } sfx('smash', at3_('p_hall', 0, 7.5), 1.3); after(.6, 'sfx', 'slam', 'p_chief', 3.4, .6, 1); tellAll(k === 'push' ? 'Down in the hall the front doors give way. The carpet has caught, and for the moment it has caught on your side of them.' : 'Down in the hall the front doors give way, chain and all. There are a great many feet on the stair.', 4.8); brandtGoal();
     });
   },
   /* --- the drain --- */
   b_lift(i) {
     const F = G.flags, V = G.v; if (F.b_beam) return; F.b_beam = 1; for (const a of G.party) if (a.stn === 'n_beam') Post.leave(a); const w = G.party[i] || us_()[0]; V.mi = w.id; V.gate = 0; sfx('shutter', GLEAF_, 1.2); Scene.play('thorne', () => {
-      F.b_gate = 1; F.th1 = 1; V.gate = .86; V.gm = 1; for (const a of G.party) if (a.room === 'p_sewer' && alive(a) && a.z < BULK + 1.3 && Math.abs(a.x) < 1.1) bring_(a, 'p_sewer', a.x < 0 ? -1.0 : 1.35, BULK + 1.5 + Math.abs(a.x) * .2, PI); const s = DF().set, f = newFoe('thorne', 'p_sewer', .1, -4.9, { yaw: 0, keep: 1, back: .62, downT: 38, st: 'chase' }); Object.assign(f, { lull: [4, 2.6, 1.6, .8][s] * (alone_() ? 1.2 : 1), known: 0, think: 0 }); if (alone_()) f.hp *= [.62, .72, .84, .95][s]; f.mhp = f.hp; mark('thorne');
+      F.b_gate = 1; F.th1 = 1; V.gate = .86; V.gm = 1; for (const a of G.party) if (a.room === 'p_sewer' && alive(a) && a.z < BULK + 1.3 && Math.abs(a.x) < 1.1) bring_(a, 'p_sewer', a.x < 0 ? -1.0 : 1.35, BULK + 1.5 + Math.abs(a.x) * .2, PI); const s = DF().set, f = newFoe('thorne', 'p_sewer', .1, -4.9, { yaw: 0, keep: 1, back: .62, downT: 38, st: 'chase' }); Object.assign(f, { lull: [4, 2.6, 1.6, .8][s] * (alone_() ? 1.2 : 1), known: 0, think: 0 }); if (alone_()) f.hp *= [.62, .72, .84, .95][s]; f.mhp = f.hp;
       tellAll(w.room === 'p_sewer' && hyp(w.x - 1.5, w.z + 2.2) < 1.6 ? 'He is going to come under it. You still have your hand on the thing that is holding it up.' : 'He is going to come under it. There is only the beam, holding it up.', 4.2); brandtGoal();
     });
   },
@@ -152,11 +152,11 @@ Object.assign(Late, {
   b_bag(i) { const F = G.flags, p = G.party[i] || us_()[0]; if (F.b_bagd) return; F.b_bagd = 1; if (!here_('n_hang')) return; const at = at3_('n_hang', .55, .2, 2); sfx('rip', at, 1.5); sfx('fall', at, 1.2); const f = newFoe(DF().set || !alone_() ? 'loper' : 'walker', 'n_hang', .75, -.55, { look: DF().set || !alone_() ? undefined : 'w_inmate', st: 'down', dur: .8, yaw: Math.atan2(p.x - .75, p.z + .55), y: 1.8, hunt: 1, drops: 1 }); f.fall = 1; f.hp *= alone_() ? [.7, .7, .85, 1][DF().set] : 1; tell(p, 'One of the others has got a hand out. It is not the hand of anybody who was brought here.', 3.5); },
   /* --- the ward --- */
   b_bed(i) {
-    const F = G.flags, V = G.v; if (F.theo) return; F.theo = F.in1_n_ward = 1; const w = G.party[i] || us_()[0]; V.mi = w.id; V.mw = w.i; if (w.tr) Pass.end(w, 1); Scene.play('theo', () => { V.illT = 0; gather_('n_ward', [[.95, -1.15, PI + .75], [-1.2, .1, PI], [1.6, -.35, PI + .5], [-2.4, -.2, PI - .4]], a => a.room === 'n_ward' || a.ctl === 'ai'); const m = may_(); if (m) Object.assign(m, { room: 'n_ward', x: -1.0, z: -.75, y: 0, yaw: PI - .9, st: 'free', to: null, tr: null, path: null }); mark('theo'); tell(w, 'He has been strapped down at the wrists and the ankles. They have put something soft underneath.', 3.5); brandtGoal(); });
+    const F = G.flags, V = G.v; if (F.theo) return; F.theo = F.in1_n_ward = 1; const w = G.party[i] || us_()[0]; V.mi = w.id; V.mw = w.i; if (w.tr) Pass.end(w, 1); Scene.play('theo', () => { V.illT = 0; gather_('n_ward', [[.95, -1.15, PI + .75], [-1.2, .1, PI], [1.6, -.35, PI + .5], [-2.4, -.2, PI - .4]], a => a.room === 'n_ward' || a.ctl === 'ai'); const m = may_(); if (m) Object.assign(m, { room: 'n_ward', x: -1.05, z: -.38, y: 0, yaw: PI - .9, st: 'free', to: null, tr: null, path: null }); tell(w, 'He has been strapped down at the wrists and the ankles. They have put something soft underneath.', 3.5); brandtGoal(); });
   },
   b_ill(i) {
     const F = G.flags, V = G.v, D = DF(); if (F.ill) return; F.ill = 1; const w = lead_() || us_()[0]; V.mi = w.id; for (const a of G.party) if (a.stn) Post.leave(a); Scene.play('ill', () => {
-      const m = may_(), had = have_e('pendant'), it = G.items.find(i => i.k === 'pendant'), low = F.pk === 'give' && !had; if (!had) { if (it) G.items = G.items.filter(i => i !== it); gift_(w, 'pendant'); } F.g_pendant = 1; F.b_ill = 1; if (m) Object.assign(m, { room: 'n_ward', x: WB_.kid[0], z: -2.52, y: 0, yaw: 0, st: 'lie', t: 0, to: null, tr: null, path: null, sp: 0 }); if (D.set) V.clock = { t: bIll_(), l: 'Maya' };
+      const m = may_(), had = have_e('pendant'), it = G.items.find(i => i.k === 'pendant'), low = F.pk === 'give' && !had; if (!had) { if (it) G.items = G.items.filter(i => i !== it); gift_(w, 'pendant'); } F.g_pendant = 1; F.b_ill = F.b_kid = 1; if (m) Object.assign(m, { as: 'mayab', room: 'n_ward', x: WB_.kid[0], z: -2.52, y: .115, yaw: 0, st: 'lie', t: 0, to: null, tr: null, path: null, sp: 0 }); if (D.set) V.clock = { t: bIll_(), l: 'Maya' };
       tell(w, low ? 'You put her in the bed by the wall. She has got the bead in her fist. She had picked it up in the drain, when you were not looking. “It’s mine,” she says, and gives it to you.' : 'You put her in the bed by the wall. She takes it off over her head by herself, and gives it to you. “It’s only for a bit,” she says.', 6); brandtGoal();
     });
   },
@@ -168,12 +168,12 @@ Object.assign(Late, {
   b_clear(i) { const F = G.flags; if (F.clear) return; F.clear = 1; sfx('bell', at3_('n_ward', 5.3, .75), .9); drop('n_ward', 4.97, .75, 'antiv', 1, { id: 'bk_antiv', y: .90 }); tellAll('It slows down, and stops. It is as clear as water.', 3.5); brandtGoal(); },
   b_well(i) {
     const F = G.flags, V = G.v; if (F.well) return; const w = G.party[i] || us_()[0]; V.mi = w.id; for (const a of G.party) if (a.stn) Post.leave(a); Scene.play('well', () => {
-      F.well = 1; F.b_ill = 0; F.b_str = F.b_up = 1; V.clock = null; const m = may_(), n = npc('theo'); G.foes = G.foes.filter(f => f.room !== 'n_ward' || f.st === 'dead'); if (m) Object.assign(m, { x: -2.85, z: -1.05, y: 0, yaw: .6, st: 'free', t: 0, to: null, path: null }); if (n) Object.assign(n, { x: 3.50, z: -.38, y: 0, yaw: -1.2, st: 'sit', t: 0, to: null }); if (n) after(.4, 'npcSay', 'theo', 'I got as far as here by myself.'); after(3.0, 'b_window', i); brandtGoal();
+      F.well = 1; F.b_ill = 0; F.b_str = F.b_up = 1; V.clock = null; const m = may_(), n = npc('theo'); G.foes = G.foes.filter(f => f.room !== 'n_ward' || f.st === 'dead'); if (m) Object.assign(m, { x: -2.85, z: -1.05, y: 0, yaw: .6, st: 'free', t: 0, to: null, path: null }); if (n) Object.assign(n, { x: 3.90, z: -1.02, y: 0, yaw: 0, st: 'slumped', t: 0, to: null }); if (n) after(.4, 'npcSay', 'theo', 'I got as far as here by myself.'); after(3.0, 'b_window', i); brandtGoal();
     });
   },
   b_window(i) {
     const F = G.flags, V = G.v, s = DF().set; if (F.th2) return; F.th2 = 1; const w = lead_() || us_()[0]; V.mi = w.id; V.thI = w.i; for (const a of G.party) if (a.stn) Post.leave(a); Scene.play('window', () => {
-      F.wbreak = 1; G.foes = G.foes.filter(f => f.ty !== 'thorne' && !(f.room === 'n_ward' && f.st !== 'dead')); gather_('n_ward', [[3.05, .15, -1.1], [4.5, .25, -1.3], [4.1, -.55, -1.4], [5.1, -.3, -1.3]]); const m = may_(), n = npc('theo'); if (m) Object.assign(m, { room: 'n_ward', x: 4.35, z: -.10, y: 0, yaw: -1.2, st: 'hush', to: null, tr: null, path: null }); if (n) Object.assign(n, { x: 3.50, z: -.38, y: 0, yaw: -1.2, st: 'sit', to: null });
+      F.wbreak = 1; G.foes = G.foes.filter(f => f.ty !== 'thorne' && !(f.room === 'n_ward' && f.st !== 'dead')); gather_('n_ward', [[3.05, .15, -1.1], [4.3, .0, -1.3], [4.6, -.75, -1.4], [5.1, -.5, -1.3]]); const m = may_(), n = npc('theo'); if (m) Object.assign(m, { room: 'n_ward', x: 4.35, z: -.10, y: 0, yaw: -1.2, st: 'hush', to: null, tr: null, path: null }); if (n) Object.assign(n, { x: 3.90, z: -1.02, y: 0, yaw: 0, st: 'slumped', to: null });
       const f = newFoe('thorne', 'n_ward', BWIN, -2.5, { yaw: 0, keep: 1, back: .6, downT: bBack_(), st: 'chase' }); Boss.burst(f); Object.assign(f, { st: 'chase', t: 0, lull: [5.5, 4.2, 3.2, 2.4][s] * (alone_() ? 1.2 : 1), known: 0, think: 0 }); if (alone_()) f.mhp *= [.7, .78, .88, 1][s]; f.hp = f.mhp; sfx('roar', f, 1.2); Fx.go('quake', 'n_ward', 1.1); brandtGoal();
       Choice.ask('theo', 'Theo has hold of the end of the bed. He can’t get any further by himself.', [['carry', 'Get him on your shoulder'], ['leave', '“Go,” says Theo']], 5, 'leave');
     });
@@ -204,7 +204,7 @@ Object.assign(Late, {
   b_met(i) {
     const F = G.flags, V = G.v, A = V.A; if (F.b_met) return; F.b_met = F.in1_p_train = 1; const w = G.party[i] || us_()[0]; V.mi = w.id; if (w.tr) Pass.end(w, 1); Scene.play('marcus', () => {
       if (!who_('marcus')) { const a = Game.join('marcus', 'p_train', -.95, -2.75, 1.5); if (a) { const k = a.inv.findIndex(i => i && i.k === 'pistol'); a.eq = k < 0 ? 'own' : k; Bag.add(a, 'rounds', Math.round(14 * DF().loot)); F.b_mk = 1; } } else F.b_mk = 2;
-      let j = 0; for (const a of G.party) if (alive(a) && a.id !== 'marcus' && (a.room === 'p_train' || a === w)) { const l = a.lean; if (!l) bring_(a, 'p_train', [1.35, 2.1, 1.7][j % 3], [-2.9, -2.1, -3.7][j % 3], -1.5); j++; } const m = may_(); if (m) bMay_(w); mark('marcus');
+      let j = 0; for (const a of G.party) if (alive(a) && a.id !== 'marcus' && (a.room === 'p_train' || a === w)) { const l = a.lean; if (!l) bring_(a, 'p_train', [1.35, 2.1, 1.7][j % 3], [-2.9, -2.1, -3.7][j % 3], -1.5); j++; } const m = may_(); if (m) bMay_(w);
       if (A.train === 'go') { V.tzT = 1; V.holdT = .1; V.trN = 0; V.trT = 2.5; sfx('engine', at3_('p_train', -2.5, -9), 1.4); tellAll('It starts back towards you, a yard at a time. It can be heard a long way off.', 4); } else { V.holdT = 0; const k = who_('marcus'); if (F.b_mk === 1 && k) after(1.2, 'sayP', k.i, left2_() ? 'Is that everybody? Is there anybody else?' : 'Is that everybody? Get in. Mind the gap.', 3); } brandtGoal();
     });
   },
@@ -215,7 +215,7 @@ Object.assign(Late, {
   },
   b_burst() {
     const F = G.flags, V = G.v, s = DF().set; if (F.cburst) return; for (const a of G.party) if (a.stn) Post.leave(a); Scene.play('burst', () => {
-      F.cburst = 1; for (const i of G.items) if (i.room === 'n_car' && i.z > .6) { i.z = -2.2; i.x = .8; } gather_('n_car', [[.30, -2.6, 0], [1.05, -3.3, 0], [.6, -3.9, 0], [.9, -5.0, 0]]); const M = newFoe('mother', 'n_car', 0, 6.6, { yaw: PI }); if (alone_()) M.mhp = M.hp *= .8; M.scream = 1.2; V.brk = V.slack = 0; sfx('roar', M, 1.6); Fx.go('quake', 'n_car', 1.6); mark('burst'); tellAll('There is a brake by the end of the car, and a pin in the coupling, and a card about both of them.', 4.5); brandtGoal();
+      F.cburst = 1; for (const i of G.items) if (i.room === 'n_car' && i.z > .6) { i.z = -2.2; i.x = .8; } gather_('n_car', [[.30, -2.6, 0], [1.05, -3.3, 0], [.6, -3.9, 0], [.9, -5.0, 0]]); const M = newFoe('mother', 'n_car', 0, 6.6, { yaw: PI }); if (alone_()) M.mhp = M.hp *= .8; M.scream = 1.2; V.brk = V.slack = 0; sfx('roar', M, 1.6); Fx.go('quake', 'n_car', 1.6); tellAll('There is a brake by the end of the car, and a pin in the coupling, and a card about both of them.', 4.5); brandtGoal();
     });
   },
   b_pindn() { if (!G.flags.pin) G.v.pinUp = 0; },

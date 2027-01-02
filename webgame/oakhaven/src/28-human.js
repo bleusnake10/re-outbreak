@@ -32,6 +32,8 @@ const DRESS = {
   kira: { skin: 0xf6ebe3, hair: 0xb59a68, iris: 0x7f9aa6, top: [0x6b6e74, .92], legs: [0x33353b, .92], lapel: [0x5f6268, .92], shirt: [0x17181b, .94], tie: [0x17181b, .94], metal: [0x2b2c2e, .4], shoe: [0x0f0f10, .28], glove: [0x131314, .42, .022], s: .985 },
   thorne: { skin: 0xeadfd6, hair: 0x5b544b, iris: 0x7f9480, top: [0xb3b4aa, .92], legs: [0x3b3a3c, .92], shirt: [0x8f9a9c, .92], tie: [0x38423a, .8], shoe: [0x17130f, .36], stub: .9, s: 1.012 },
   thornA: { skin: 0xb9ada2, hair: 0x4a443c, iris: 0xc8a860, top: [0xa6a69b, .92], legs: [0x343336, .92], shirt: [0x868f90, .92], tie: [0x38423a, .8], shoe: [0x17130f, .36], stub: 1, s: 1.03 },
+  theob: { skin: 0xe9dacd, hair: 0x5e4630, iris: 0x4d6470, glove: 0, beard: [.0078, 0x66492f], stub: 1, top: [0x8f9c98, .96], lapel: [0x85928e, .96], legs: [0x84908c, .96], shirt: [0xa7ada4, .95], shoe: [0x56544e, .92], s: 1.01 },
+  mayab: { skin: 0xf2e2d8, hair: 0x5a3d28, iris: 0x6a7f86, top: [0x7a3a2c, .95], legs: [0x34405a, .92], shoe: [0x9c9a90, .75], s: .765 },
   maya: { skin: 0xf6e8de, hair: 0x5a3d28, iris: 0x6a7f86, top: [0x7a3a2c, .95], legs: [0x34405a, .92], shoe: [0x9c9a90, .75], s: .765 },
   /* the relief column */
   mateo: { ...RELIEF_, skin: 0xe2c4ac, hair: 0x17120f, iris: 0x35241a, glove: [0x2b2a26, .85, .012, 1], beard: [.011, 0x1a1411], stub: 1, s: 1.055 },
@@ -86,7 +88,9 @@ const ALIAS = {
   enfor: { of: 'chand', p: [[0, -.122, .002, .042, 0, -.0120, .0050], [.046, -.058, -.016, .030, -.0070, 0, -.0030], [.032, .022, .006, .026, 0, -.0035, .0070], [.078, -.014, -.088, .036, .0110, .0030, 0], [.052, -.094, -.034, .034, -.0050, -.0040, 0]] },
   thornB: { of: 'usherB', p: [[0, -.118, .000, .040, 0, -.0130, .0020], [.048, -.060, -.014, .034, -.0100, 0, -.0030], [.050, -.092, -.032, .040, -.0080, -.0030, 0], [.032, .020, .004, .026, 0, -.0010, .0040], [0, -.034, .022, .020, 0, -.0050, .0060], [.018, -.072, .008, .018, .0030, -.0030, -.0020]] },
   nemx: { of: 'chand', p: [[0, -.120, .004, .044, 0, -.0060, .0100], [.052, -.088, -.032, .040, .0095, -.0030, 0], [.032, .022, .006, .028, 0, -.0060, .0090], [0, -.034, .022, .020, .0030, .0010, -.0070], [.020, -.070, .008, .020, .0050, .0020, -.0020], [.050, -.036, -.008, .030, -.0050, 0, 0]] },
-  thornA: { of: 'thorne', p: [[.048, -.060, -.014, .034, -.0035, 0, -.0015]] }
+  thornA: { of: 'thorne', p: [[.048, -.060, -.014, .034, -.0035, 0, -.0015]] },
+  /* sixty-one days in the one bed; and somebody who has given it away */
+  theob: { of: 'theo', p: [[.046, -.060, -.014, .034, -.0030, 0, -.0016]] }, mayab: { of: 'maya', p: [] }
 };
 
 const HATS = { pike: 1, keeper: 1, fitter: 1, watch: 1, copA: 1, maid: 0, townE: 1, townF: 2, merc: 2, mercB: 2, wick: 2 };   /* 2: nothing shows from under it */

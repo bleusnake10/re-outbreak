@@ -12,7 +12,7 @@ function bGate_(dt, F, V) {
 }
 /* somebody very large, up to the chest in a hole. He cannot get out of it. He can reach out of it */
 function bHole_(dt, F, V, set) {
-  const f = enf_(); if (!f || !f.inh) return; f.st = 'away'; f.keep = 1; const up = (F.b_11 ? .14 : 0) + (F.b_case ? .12 : 0) + (F.well ? .1 : 0); V.enY = damp(V.enY, -1.34 + up, .8, dt); f.y = V.enY; f.x = HOLE_[0]; f.z = HOLE_[1] - .05; if (V.enS !== undefined) { V.enS += dt; if (V.enS > 1.3) V.enS = undefined; }
+  const f = enf_(); if (!f || !f.inh) return; f.st = 'away'; f.keep = 1; const up = (F.b_11 ? .15 : 0) + (F.b_case ? .13 : 0) + (F.well ? .12 : 0); V.enY = damp(V.enY, -1.70 + up, .8, dt); f.y = V.enY; f.x = HOLE_[0]; f.z = HOLE_[1] - .05; if (V.enS !== undefined) { V.enS += dt; if (V.enS > 1.3) V.enS = undefined; }
   let a = null, d = 4.4; for (const q of G.party) if (q.room === 'n_cold' && able(q)) { const k = hyp(q.x - f.x, q.z - f.z); if (k < d) { d = k; a = q; } } if (!a) { V.enT = Math.max(V.enT, 2.2); return; } if (!F.ensaid) { F.ensaid = 1; tell(a, 'It is in there up to the chest, in ice, and it is alive. It has one arm free, and it knows how long its arm is.', 5); sfx('rasp', f, 1.2); }
   if (V.enT > .30 && V.enS === undefined) f.yaw = turnTo(f.yaw, Math.atan2(a.x - f.x, a.z - f.z), [1.0, 1.3, 1.6, 2.0][set] * dt); const o = V.enT; if (V.enS === undefined) V.enT -= dt * (d < 3.1 ? 1 : .35); if (o > 1.15 && V.enT <= 1.15) sfx('creak', f, 1.6);
   if (V.enT <= 0) { V.enT = [4.8, 3.9, 3.3, 2.8][set] + rr(0, .8); V.enS = 0; sfx('swing', f, 1.9); after(.16, 'b_sweep', f.id); }

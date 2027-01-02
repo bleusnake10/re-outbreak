@@ -26,6 +26,7 @@ reuse('p_sewer', 'd_drain', {
     k.solid(2.3, -6.9, .4, 1.0, 1.3); k.sign('u_s_drain', 'E', -7.85, 1.52, .84, .185, .10, .03); k.sign('b_fall', 'W', -6.75, 1.42, .46, .63, .10, .03);
     /* two of the five who came for him. The rest are further on */ k.body(-.95, 5.3, 2.2, 'w_merc', 1); k.body(1.55, 1.9, -1.0, 'w_mercB', 2); k.smear('k_run', 'E', 4.9, 1.05, .5, .6); k.smear('k_claw', 'W', 1.9, 1.75, .6, 1.0, 'bare'); k.shells(.2, 4.2, 1.3, 18, 6); k.smear('k_kid3', 'W', 8.35, .92, .78, .45, 'chalk', { a: .85 });
     k.sign('p_s_drain', 'S', 1.3, 1.65, .70, .18, .10, .03);
+    /* the Chief of Police, as far as he got */ k.body(.78, 6.95, 2.5, 'x_pike', 1); k.R.dead[k.R.dead.length - 1].on = 'pikegone'; k.live({ on: 'pikegone' }, q => { q.pool(.95, 6.55, .62, 0x340706, 0, .7); q.trail([[-1.95, 7.6], [-.9, 7.5], [.1, 7.25], [.7, 7.0]], { w: .40 }); });
   }
 });
 /* ---- five: the hanging store. They had run out of beds ---- */
@@ -37,10 +38,27 @@ reuse('n_hang', 'l_four', {
 });
 /* ---- three: observation. There are two windows, and a field in summer in both of them ---- */
 const TBED = [-.02, -2.35], BWIN = 2.05;
+/* a bed, and what is on it, in layers: the sheet and the pillow; a blanket from v0 down, over as much of somebody as k says; a strap across both of them */
+const pillow_ = f => (u, v) => { const p = f(u, v), e = smooth(.35, .28, Math.abs(p[0])) * smooth(-1.0, -.94, p[2]) * smooth(-.52, -.60, p[2]); p[1] = Math.max(p[1], lerp(p[1], .622, e)); return p; }, sheetbed_ = (m, sd) => drape_(m, 46, 78, pillow_(sheet3_(.418, 1.90, .530, .15, sd, 0)), S(0x7c7665, P.cloth, .96, { m: 2 }));
+const blank_ = (m, sd, v0) => { const f = sheet3_(.442, 1.90, .549, .18, sd, 0); tuck_(m, f, v0); };
+/* somebody under the blanket: how high they come, in the middle and out at the arms, from the pillow end to the foot. Measured off them, lying there */
+const INB_ = {
+  lie: { e: [.34, .43], t: [[-.5, .815, .735], [-.35, .812, .715, .395], [-.25, .803, .710, .400], [-.15, .797, .705, .405], [-.05, .795, .700, .405], [.05, .775, .690, .400], [.15, .748, .650], [.35, .730, .625], [.45, .710, .630], [.55, .690, .625], [.65, .670, .600], [.75, .645, .600], [.85, .695, .680], [.92, .732, .720], [.95, .715, .690]] },
+  prop: { e: [.32, .43], t: [[-.3, .790, .680], [-.2, .765, .690], [-.1, .742, .690], [0, .722, .660], [.1, .700, .640], [.2, .690, .645], [.3, .660, .620], [.38, .645, .600], [.46, .690, .670], [.52, .735, .720], [.6, .745, .730], [.67, .720, .690], [.75, .565, .560], [.95, .553, .553]] },
+  kid: { e: [.24, .35], t: [[-.45, .755, .690], [-.3, .755, .685], [-.2, .747, .675], [-.1, .735, .675], [0, .725, .670], [.1, .725, .670], [.2, .705, .655], [.3, .675, .645], [.5, .672, .650], [.6, .685, .680], [.66, .670, .650], [.74, .565, .560], [.95, .553, .553]] }
+};
+const over_ = (who, { w = .442, hang = .18, up = 0, sd = 1 } = {}) => { const { e, t } = INB_[who], f = sheet3_(w, 1.90, .549 + up, hang, sd, 0); return (u, v) => { const p = f(u, v); if (Math.abs(u - .5) > .3001) return p; const a = Math.abs(p[0]), z = (v - .5) * 1.90; let i = 1; while (i < t.length - 1 && t[i][0] < z) i++; const A = t[i - 1], C = t[i], k = clamp((z - A[0]) / (C[0] - A[0]), 0, 1), hc = lerp(A[1], C[1], k), ha = lerp(A[2], C[2], k), e0 = lerp(A[3] || e[0], C[3] || e[0], k), y = a < e0 ? lerp(hc, ha, smooth(.08, e0, a)) : lerp(ha, .549, smooth(e0, Math.max(e[1], e0 + .036), a)), q = smooth(.43, .36, a); p[1] = Math.max(p[1], y + .025 + up + q * (.014 * (n3(p[0] * 5 + sd, v * 13, sd) - .5) + .004 * Math.sin(p[0] * 21 + v * 46 + sd))); return p; }; };
+/* an army blanket, and the edge of the sheet turned back over it */
+const tuck_ = (m, f, v0) => { drape_(m, 46, 52, (u, v) => { const p = f(u, lerp(v0, 1, v)); p[1] += .008 * smooth(.05, 0, v); return p; }, S(0x34382e, P.cloth, .97, { m: 2 })); drape_(m, 46, 10, (u, v) => { const p = f(u, lerp(v0 - .035, v0 + .060, v)); p[1] += .009 + .006 * Math.sin(PI * v); p[0] *= 1.012; return p; }, S(0x7c7665, P.cloth, .96, { m: 2 })); };
+const strap_ = (m, who, v0) => { const f = over_(who, { w: .450, hang: .30, up: .008 }), st = S(0x3a2014, P.cloth, .62); drape_(m, 60, 2, (u, v) => { const p = f(u, v0 + .030 * v); p[1] += .004; return p; }, st, 0); const q = f(.5 + .3 * .06 / .45, v0 + .015); m.at(.06, q[1] + .004, q[2], 0, b => { b.box(0, 0, 0, .058, .006, .074, S(0x8a8e88, P.smooth, .3, { m: .5 }), .002); b.box(0, .004, 0, .034, .006, .050, st, .001); b.rod([-.014, .009, 0], [.020, .009, 0], .0028, .0028, mats.steel, 8); }); };
 reuse('n_ward', 'l_ward', {
   scn: 'brandt', name: 'Observation', grade: { ...GU, sat: .74 }, storm: 0, skip: ['l_quiet', 'k_w_knock', 'k_w_still'], mute: ['radiator'],
+  wrap: { shell: (f, k) => { leave_(k, (x, y, z, r, fn) => x === -3.9 && /inbed/.test(String(fn))); return f; }, live: (f, k) => (c, fn) => c.off === 'dr_bed1' || c.on === 'dr_bed1' ? k : f(c, fn) },
   lights: [{ x: -2.05, y: 1.7, z: -3.0, r: 4.2, c: V(.95, .92, .66, 1.9) }, { x: 2.05, y: 1.7, z: -3.0, r: 4.2, c: V(.95, .92, .66, 1.9), off: 'wbreak' }, { x: -5.1, y: 1.15, z: -2.4, r: 3.4, c: LC.bulb(1.6) }, { x: 5.4, y: 2.4, z: 1.9, r: 3.6, c: LC.red(1.2), pulse: 1 }, { x: 0, y: 2.6, z: 1.4, r: 5, c: V(.6, .75, .9, .7), fl: .5 }, { x: 4.4, y: 1.5, z: 2.9, r: 3.0, c: V(.7, .95, .9, 1.2) }],
   more(k, o) {
+    /* his, with two straps across it, and hers */ o.at(-.02, 0, -2.35, 0, m => sheetbed_(m, 1)); o.at(-3.9, 0, -2.35, 0, m => sheetbed_(m, 5)); const at = (x, fn) => (q, m) => m.at(x, 0, -2.35, 0, fn);
+    k.live({ off: 'b_up' }, at(-.02, m => tuck_(m, over_('lie'), .335))).live({ off: 'b_str' }, at(-.02, m => { strap_(m, 'lie', .440); strap_(m, 'lie', .880); })).live({ on: 'b_up', off: 'well' }, at(-.02, m => tuck_(m, over_('prop'), .353))).live({ on: 'well' }, at(-.02, m => bedback_(m, 1)));
+    k.live({ off: 'b_kid' }, at(-3.9, m => blank_(m, 5, .335))).live({ on: 'b_ill' }, at(-3.9, m => tuck_(m, over_('kid', { sd: 5 }), .300))).live({ on: 'well' }, at(-3.9, m => bedback_(m, 5)));
     k.sign('b_ward', 'W', -1.05, 1.28, .98, .70, .10, .03); k.sign('b_chart', 'N', .62, 1.55, .30, .395, .06, .02); k.smear('k_kid3', 'N', -.96, .98, .66, .38, 'chalk', { a: .9 });
     /* the bench on the south side, where it is made up */ k.put(4.55, 3.08, PI, 2.5, .68, .86, m => { const t = S(0x8b8d80, P.metal, .4, { m: .2 }), w = S(0xa9a99c, P.tile, .25); m.box(0, .82, 0, 2.5, .04, .68, w, .008); for (const s of [-1, 0, 1]) m.box(s * .84, .08, -.02, .78, .74, .60, t, .012); for (const s of [-1, 0, 1]) { m.box(s * .84, .46, .285, .70, .30, .016, S(0x7c7e72, P.metal, .42, { m: .2 }), .006); m.box(s * .84, .12, .285, .70, .30, .016, S(0x7c7e72, P.metal, .42, { m: .2 }), .006); for (const y of [.62, .28]) m.box(s * .84, y, .300, .14, .016, .018, mats.chrome, .004); } m.box(0, 0, -.02, 2.4, .08, .54, mats.dark, .004); m.box(0, .86, -.325, 2.5, .10, .02, w, .004); });
     k.tube(4.55, 2.36, 3.36, 1.3, 'x', 3.2, 0xdff0e4); /* and what it is spun in */ spinner_(k, 5.30, .75, -PI / 2);
@@ -68,9 +86,11 @@ reuse('n_freight', 'l_works', {
     /* overhead: a rail right across, and a hoist that runs on it. The hoist is 69-pol2-parts.js */
     { const st = S(0x6a5320, P.metal, .5, { m: .3 }), fr = LM.frame; for (const x of [-3.6, -.6, 2.4, 5.4]) { o.box(x, 4.16, .45, .10, .12, 2.72, fr, .008); o.box(x, CRAY + .10, ROWZ, .14, .06, .16, fr, .006); } o.box(1.45, CRAY, ROWZ, 11.0, .12, .10, st, .008); for (const s of [-1, 1]) o.box(1.45, CRAY - .05, ROWZ + s * .09, 11.0, .025, .10, st, .004); for (const x of [-4.02, 6.92]) o.box(x, CRAY - .12, ROWZ, .06, .26, .24, fr, .01); }
     /* the flex the buttons hang on */ k.lead([[-.95, CRAY - .06, ROWZ], [-.60, 3.5, ROWZ], [-.42, 2.5, ROWZ], [-.40, 1.96, ROWZ]], .014, 0x161614);
+    /* beside the shutter: up, and a hole where DOWN used to be */ k.on('S', SBUT_[0], 1.08, m => { const c = S(0x3c4644, P.metal, .46, { m: .4 }); m.box(0, 0, .045, .15, .30, .09, c, .012); m.box(0, .02, .0915, .115, .26, .004, S(0xa8841e, P.smooth, .5), .001); m.rod([0, .20, .09], [0, .20, .112], .030, .028, S(0x1f6a34, P.smooth, .3, { e: .55 }), 22); m.rod([0, .09, .0935], [0, .09, .0945], .026, .026, mats.black, 20); m.pipe([[0, .30, .035], [0, .8, .035], [0, 2.3, .035]], .012, c, 9); });
+    /* somebody took off a good coat, and folded it, and did not come back for it */ k.live({ on: 'b_kc' }, (q, m) => coat_(m, 6.93, 1.62, -3.35, -PI / 2, 0x8d9096));
     /* the watchman's lamp, on the end of the counter, still pointing at what he was told to watch */ fieldlamp_(o, 3.72, .975, -3.85, -.44, 9);
     k.sign('b_mani', 'N', 5.25, 1.72, 1.12, .80, .10, .03); k.sign('a_shield', 'N', .9, 2.75, 1.2, 1.2, .14, .05); k.sign('u_line', 'S', -1.6, 2.0, 2.4, .66, .10, .03);
-    k.body(-1.9, -2.2, 1.9, 'w_merc', 1); k.pool(-2.1, -2.6, .5, 0x340706, 0, .8); k.body(5.5, -2.2, -2.4, 'w_docB', 0); k.pool(5.3, -2.4, .45, 0x340706, 0, 1.5); k.smear('k_claw', 'W', -2.9, 2.2, .6, 1.0, 'bare'); k.shells(-1.2, -1.2, 1.1, 20, 4); k.papers(3.2, .012, -2.2, 5, 1.6); k.trolley(-2.5, 3.6, .3);
+    k.body(-1.9, -2.2, 1.9, 'w_merc', 1); k.R.dead[k.R.dead.length - 1].off = 'dr_frt1'; k.pool(-2.1, -2.6, .5, 0x340706, 0, .8); k.body(5.5, -2.2, -2.4, 'w_docB', 0); k.pool(5.3, -2.4, .45, 0x340706, 0, 1.5); k.smear('k_claw', 'W', -2.9, 2.2, .6, 1.0, 'bare'); k.shells(-1.2, -1.2, 1.1, 20, 4); k.papers(3.2, .012, -2.2, 5, 1.6); k.trolley(-2.5, 3.6, .3);
     /* this side of it nobody has walked since it was shut */ k.crate(-3.5, 2.9, .7, .6, .15); k.drum(4.9, 4.3, 0x3a4a50);
   }
 });

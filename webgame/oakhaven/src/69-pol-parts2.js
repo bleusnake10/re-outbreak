@@ -32,6 +32,7 @@ Object.assign(Dyn, {
   airgauge: () => mesh('p_airgauge', () => { const b = new MB(), A = AT.u_psi, R = .145, n = 44, st = S(0xffffff, P.atlas, .4, { e: .16 }), c = b.vert([0, 0, .046], [0, 0, 1], st, (A[0] + A[2]) / 2, (A[1] + A[3]) / 2), v = Array.from({ length: n }, (_, i) => { const a = i * TAU / n, x = Math.cos(a), y = Math.sin(a); return b.vert([x * R * .97, y * R * .97, .046], [0, 0, 1], st, lerp(A[0], A[2], .5 + x * .485), lerp(A[3], A[1], .5 + y * .485)); }); for (let i = 0; i < n; i++) b.tri(c, v[i], v[(i + 1) % n]); b.rod([0, 0, 0], [0, 0, .044], R * 1.04, R * 1.04, BRASS_, 44); const P_ = []; for (let i = 0; i <= 44; i++) P_.push([Math.cos(i * TAU / 44) * R * 1.02, Math.sin(i * TAU / 44) * R * 1.02, .050]); b.hose(P_, .0095, BRASS_, 9); b.rod([0, -R, .02], [0, -R - .09, .02], .016, .016, BRASS_, 14); return b; }),
   airhand: () => mesh('p_airhand', () => { const b = new MB(), k = S(0x120e0c, P.smooth, .4); b.loft([[-.030, .0060], [0, .0062], [.095, .0026], [.112, .0006]].map(([x, h]) => ({ p: [x, 0, 0], r: [h, .0014], u: [0, 1, 0], v: [0, 0, 1], st: k })), 8, 3); b.rod([0, 0, -.003], [0, 0, .005], .0105, .0095, BRASS_, 16); return b; }),
   /* a bit of a glass roof, coming down */
+  tapew: () => mesh('p_tapew', () => { const b = new MB(), c = S(0x8a8c84, P.smooth, .28, { m: .5 }); for (let i = 0; i < 3; i++) b.at(0, 0, 0, i * TAU / 3 + .4, z => z.box(.045, 0, 0, .075, .0018, .016, c, .0006)); b.rod([0, -.002, 0], [0, .0022, 0], .0165, .0165, c, 20); b.box(.062, .0019, 0, .020, .0006, .010, S(0xb8aa84, P.smooth, .8), 0); return b; }),
   skyglass: i => mesh('p_skyg' + i, () => { const b = new MB(), r = mulberry(i * 17 + 3), g = S(0xa8c0c4, P.smooth, .05, { e: .16 }), n = 4 + (r() * 3 | 0), P_ = Array.from({ length: n }, (_, j) => { const a = (j + r() * .5) * TAU / n, l = .09 + r() * .22; return [Math.cos(a) * l, Math.sin(a) * l]; }); for (const s of [1, -1]) { const v = P_.map(p => b.vert([p[0], .003 * s, p[1]], [0, s, 0], g)); for (let j = 1; j < n - 1; j++) b.tri(v[0], v[j], v[j + 1]); } if (i > 4) b.hose([[-.6, .02, 0], [-.1, .05, .06], [.5, 0, -.04]], .020, PD.iron, 7); return b; }),
   /* something to sit on, at the end of a night */
   goods: () => mesh('p_goods', () => { const b = new MB(); crate_(b, .62, .44, 7); return b; })
@@ -54,6 +55,8 @@ SCN.hale.draw = (r, sc, add, dt, time) => {
     if (!F.rtaken) add(Dyn.rackgun(), M4.mul(M4.trs(-.35, 0, 3.48, 0, PI), M4.trs(.20, .15, .235))); const a = ease('cg', F.cageo ? 1 : 0, 2.6); add(Dyn.cageleaf(), M4.trs(4.075, .05, -2.955, 0, 1.85 * a)); if (!F.cageo) add(itemMesh('venus'), M4.trs(VSHELF_[0], VSHELF_[2], VSHELF_[1], 0, .5));
   }
 
+  /* the witness, on tape. It only goes round when somebody is listening */
+  if (r === 'p_squad') { if (F.b_reel) T.rl = (T.rl || 0) + dt; const M = M4.trs(5.58, .752, -3.08, 0, .12); for (const s of [-1, 1]) add(Dyn.tapew(), M4.mul(M, M4.trs(s * .103, .165, -.045, 0, -(T.rl || 0) * (s < 0 ? 1.15 : 1.75) + s))); }
   if (r === 'p_squad' && !F.pf) { const M = M4.trs(-4.3, 1.365, 4.12, 0, 2.6); add(Dyn.pilotl(), M, { noShadow: 1 }); const p = M4.pt(M, .15, .17, .30), k = .8 + .2 * Math.sin(time * 2.3) * Math.sin(time * 7.1); lit(p[0], p[1], p[2], 1.7, [1.05 * k, .66 * k, .26 * k]); }
 
   if (r === 'p_chief') add(Dyn.magcase(F.gcase ? 0 : 3), M4.trs(GCASE_[0], GCASE_[2], GCASE_[1], 0, PI + .14));

@@ -3,7 +3,7 @@
    has been told to walk, Thorne drags what his arm has become, and Nemesis-X carries its winch the way you would carry a tray.    */
 function poseHunter(f, r, time) {
   const t = f.t, id = f.id, ty = f.ty, L = J.aL, R = J.aR, run = smooth(2, 4, f.sp), amp = smooth(0, .5, f.sp), S = Math.sin(f.ph) * amp, br = Math.sin(time * 1.5 + id), sw = f.swp || 0, rest = f.ll && f.sp < .2, c = f.st === 'chase' && f.known > 0 ? 1 : 0; let k = 9;
-  walkPose(r, f.ph, amp * .82, run * .8, 1.5);
+  if (f.inh) return poseHole_(r, time); walkPose(r, f.ph, amp * .82, run * .8, 1.5);
   if (ty === 'apex') r.root(0, -.035, 0, .03 + .05 * run).r(J.spine, .15 + .02 * br + .10 * run).r(J.chest, .09 + .016 * br, .07 * S).r(J.neck, -.10, sw * .6, .04 * br).r(J.head, .03).r(L, -.10, 0, .24 + .02 * br).r(R, -.10, 0, -.24 - .02 * br).r(J.fL, -.42 + .08 * S).r(J.fR, -.42 - .08 * S).r(J.hL, .16).r(J.hR, .16);
   else if (ty === 'enforcer') r.r(J.spine, .02 + .008 * br).r(J.chest, .01, .05 * S).r(J.neck, .13 * c + .03, sw * .8).r(J.head, .05, 0, rest ? .2 : 0).r(L, .03, 0, .15).r(R, .03, 0, -.15).r(J.fL, -.24).r(J.fR, -.24).r(J.hL, .08).r(J.hR, .08);
   else if (ty === 'thorne') r.root(0, -.05, 0, .04, 0, -.06).r(J.spine, .22 + .03 * br, 0, -.10).r(J.chest, .10 + .03 * br, .10 * S).r(J.neck, -.12, sw * .6, .22 + .08 * Math.sin(time * 2.3)).r(J.head, -.02, 0, .10 * Math.sin(time * 5.1) * (Math.sin(time * .8) > .7 ? 1 : 0)).r(L, -.55 + .05 * br, -.38, .02).r(J.fL, -1.38).r(J.hL, .3).r(R, -.02 + .10 * S, 0, -.32).r(J.fR, -.18);
@@ -25,10 +25,16 @@ function poseHunter(f, r, time) {
     if (f.atk === 1) r.r(R, -1.0 * e, 1.22 * e, -.05 * e).r(J.fR, (ty === 'nemesis' ? .85 : .20) * e).r(J.chest, .10 * e, .84 * e).r(J.spine, .24 * e, .12 * e).r(J.neck, -.10 * e, -.58 * e).r(L, .22 * e, 0, .2 * e).r(J.tL, -.34 * e).r(J.sL, .30 * e).root(0, -.07 * e);
     else if (f.atk === 3) r.r(L, -1.0 * e, -1.22 * e, .05 * e).r(J.fL, .20 * e).r(J.chest, .10 * e, -.84 * e).r(J.spine, .24 * e, -.12 * e).r(J.neck, -.10 * e, .58 * e).r(R, .18 * e, 0, -.2 * e).r(J.tR, -.34 * e).r(J.sR, .30 * e).root(0, -.07 * e);
     else if (f.atk === 5) { const j = Math.exp(-t * 7), w = 1 - smooth(1.0, 1.25, t), q = Math.sin(time * 15) * .03 * w; r.r(R, (-1.15 + .30 * j) * w, .04, .08).r(J.fR, (.98 - .25 * j) * w).r(J.chest, -.10 * j, (-.34 - .10 * j) * w).r(J.spine, -.06 * w - .10 * j + q).r(J.neck, .02, .40 * w).r(L, -1.10 * w, -.62 * w + q * 3).r(J.fL, -.62 * w); }
-    else if (f.atk === 6) r.r(R, -1.40 * e, .22 * e, .10 * e).r(J.fR, .12 * e).r(J.chest, .12 * e, .70 * e).r(J.spine, .36 * e, .16 * e).r(J.neck, -.25 * e, -.55 * e).r(L, .9 * e, 0, .5 * e).r(J.fL, .6 * e).r(J.tL, -.55 * e).r(J.sL, .55 * e).r(J.tR, .30 * e).root(0, -.13 * e, .10 * e);
+    else if (f.atk === 6) r.r(R, (ty === 'thorne' ? -2.02 : -1.40) * e, (ty === 'thorne' ? -.78 : .22) * e, .10 * e).r(J.fR, .12 * e).r(J.chest, .12 * e, .70 * e).r(J.spine, .36 * e, .16 * e).r(J.neck, -.25 * e, -.55 * e).r(L, .9 * e, 0, .5 * e).r(J.fL, .6 * e).r(J.tL, -.55 * e).r(J.sL, .55 * e).r(J.tR, .30 * e).root(0, -.13 * e, .10 * e);
     else r.r(L, -1.0 * e, -.15 * e).r(R, -1.0 * e, .15 * e).r(J.fL, .15 * e).r(J.fR, (ty === 'nemesis' ? .8 : .15) * e).r(J.spine, .74 * e).r(J.chest, .22 * e).r(J.neck, -.45 * e).r(J.tL, -.5 * e).r(J.sL, .7 * e).r(J.tR, -.2 * e).r(J.sR, .5 * e).root(0, -.17 * e, 0, .05 * e);
     return k; }
   if (f.st === 'haul') { k = 14; const q = Math.max(0, Math.sin(t * 5)); r.root(0, -.06, -.04 * q, -.05 - .05 * q).r(R, -1.0 + .22 * q, .05, .06).r(J.fR, .85 - .45 * q).r(J.chest, -.06 * q, -.30 - .20 * q).r(J.spine, -.08 - .08 * q).r(J.neck, .10, .42).r(L, -1.15, -.66).r(J.fL, -.70 - .25 * q).r(J.tL, -.34).r(J.sL, .40).r(J.tR, .16).r(J.sR, .2); return k; }
   if (f.st === 'stagger') { k = 15; const e = smooth(0, .22, t) * smooth(f.dur, f.dur - .55, t); r.root(0, -.26 * e, 0, .06 * e).r(J.spine, .58 * e, .08 * Math.sin(time * 6) * e).r(J.chest, .18 * e).r(J.neck, .30 * e).r(J.tL, -.85 * e).r(J.sL, 1.0 * e).r(J.tR, -.10 * e).r(J.sR, 1.05 * e).r(J.ftR, .4 * e).r(L, -.45 * e, -.35 * e, -.1 * e).r(J.fL, -.9 * e).r(R, .25 * e, 0, -.12 * e).r(J.fR, .1 * e); }
   return k;
+}
+/* in a hole as deep as he is. One arm is over the edge, and holding on. The other one is for you: V.enT counts down to it, and V.enS is how long ago it started */
+function poseHole_(r, time) {
+  const V = G.v, t = V.enS, br = Math.sin(time * 1.1), w = t === undefined ? smooth(1.15, .25, V.enT ?? 9) : 0, e = t === undefined ? 0 : t < .16 ? smooth(0, .16, t) : 1 - smooth(.62, 1.25, t), b = t === undefined || t > .16 ? 0 : 1 - smooth(0, .16, t), q = w + b;
+  r.root(0, 0, .10 + .10 * e, .10 + .06 * e - .05 * q).r(J.tL, .12).r(J.tR, .05).r(J.sL, .2).r(J.sR, .3).r(J.spine, .16 + .012 * br + .26 * e - .14 * q, -.10 * q + .12 * e).r(J.chest, .08 + .014 * br + .14 * e, .10 - .52 * q + .46 * e).r(J.neck, -.24 - .16 * e, .42 * q - .36 * e).r(J.head, -.10);
+  r.r(J.aL, -.92 + .03 * br, -.34, .30).r(J.fL, -.70 - .03 * br).r(J.hL, -.30).r(J.aR, lerp(lerp(-.80, -2.62, q), -2.16, e), lerp(.30, .05, q), lerp(lerp(-.34, -.50, q), -.10, e)).r(J.fR, lerp(lerp(-.86, -.36, q), -.10, e)).r(J.hR, lerp(-.30, .22, e)); return t === undefined ? 8 : 26;
 }

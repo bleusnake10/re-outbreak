@@ -61,6 +61,9 @@ function posePerson(a, dt, time) {
     case 'lean': k = 9; walkPose(r, a.ph, amp * .62, 0); r.r(J.spine, .22, 0, -.14).r(J.chest, .08).r(J.neck, .36 + .05 * Math.sin(a.ph), .1, -.10).r(J.aR, -.12, .1, -1.28).r(J.fR, -.62, -.5).r(J.aL, -.20, -.35).r(J.fL, -1.0).root(0, -.06, 0, 0, 0, -.05); break;
     case 'sit': k = 12; r.root(0, -.42, 0, -.05).r(J.tL, -1.5, 0, .1).r(J.tR, -1.5, 0, -.1).r(J.sL, 1.45).r(J.sR, 1.45).r(J.aL, -.5, -.2).r(J.fL, -.8).r(J.aR, -.5, .2).r(J.fR, -.8).r(J.spine, .1).r(J.neck, .15); break;
     case 'slumped': k = 6; r.root(0, -.80, 0, -.08).r(J.tL, -1.53, 0, .22).r(J.tR, -1.71, 0, -.2).r(J.sL, .155).r(J.sR, .54).r(J.spine, .2 + br * .03).r(J.chest, .15 + br * .03).r(J.neck, .2 + .15 * Math.sin(time * .6), .2).r(J.aL, -.3, -.5).r(J.fL, -1.2).r(J.aR, .1, 0, -.25); break;
+    /* in a bed: flat on the back, under what has been put over them. And up against the pillow, with the legs still in it */
+    case 'lie': k = 7; r.root(0, -.268, 0, -1.515).r(J.spine, .03 + .014 * br).r(J.chest, .05 + .022 * br).r(J.neck, .30, .10 * Math.sin(time * .37 + a.i)).r(J.head, .16, .06 * Math.sin(time * .37 + a.i)).r(J.aL, .03, 0, .13).r(J.aR, .03, 0, -.13).r(J.fL, -.16, -.3).r(J.fR, -.16, .3).r(J.tL, -.05, 0, .06).r(J.tR, -.03, 0, -.07).r(J.sL, .07).r(J.sR, .05).r(J.ftL, .55).r(J.ftR, .55); break;
+    case 'prop': k = 6; r.root(0, -.262, -.03, -.74).r(J.tL, -.83, 0, .07).r(J.tR, -.81, 0, -.08).r(J.sL, .06).r(J.sR, .09).r(J.ftL, .4).r(J.ftR, .4).r(J.spine, .12 + .012 * br).r(J.chest, .10 + .018 * br).r(J.neck, .20, .08 * Math.sin(time * .5 + a.i)).r(J.head, .08).r(J.aL, .10, -.10, .20).r(J.fL, -.80, -.35).r(J.aR, .12, .14, -.24).r(J.fR, -.76, .30); break;
     /* a child, on the stairs, who would rather that you did not say anything */
     case 'hush': k = 9; r.r(J.aR, -1.02, .34, -.20).r(J.fR, -1.95).r(J.aL, -.10, 0, .05).r(J.fL, -.22).r(J.spine, .10).r(J.neck, .10, .04 * Math.sin(time * .7)).r(J.tL, -.05).r(J.tR, .05).r(J.sR, .08); break;
     /* over a hole, by one hand */
@@ -75,7 +78,7 @@ function posePerson(a, dt, time) {
   a.rig.solve(k, dt, a.x, a.y, a.z, a.yaw);
   Stride.ground(a,m,dt);
   Stride.weapon(a,m,w,dt,time);
-  Stride.follow(a,J.aR,dt); if (a.rig.s !== 1 && a.st === 'man' && a.pose !== 'talk') a.rig.level(a.x, a.y, a.z); if (a.st === 'man' && (HANDY[a.pose] || (Post.def(a.stn) || {}).tap) || a.st === 'hush' || a.st === 'hang' || a.st === 'work' && a.pose === 'grip') handsOn(a, time); grips(a, dt); if (a.rig.HB || People.on(a.id)) People.face(a, dt, time, 0);
+  Stride.follow(a,J.aR,dt); if (a.rig.s !== 1 && a.st === 'man' && a.pose !== 'talk') a.rig.level(a.x, a.y, a.z); if (a.st === 'man' && (HANDY[a.pose] || (Post.def(a.stn) || {}).tap) || a.st === 'hush' || a.st === 'hang' || a.st === 'prop' || a.st === 'work' && a.pose === 'grip') handsOn(a, time); grips(a, dt); if (a.rig.HB || People.on(a.id)) People.face(a, dt, time, 0);
 }
 /* how fast a handle goes round: the arm and the handle both read this. And how a receiver sits against a face */
 const CRKV = 5.6, HANDY = { crank: 1, phone: 1 }, axes_ = (X, Y, p) => { const n = v => { const l = Math.hypot(...v); return v.map(q => q / l); }; X = n(X); const k = X[0] * Y[0] + X[1] * Y[1] + X[2] * Y[2]; Y = n(Y.map((v, i) => v - X[i] * k)); return new Float32Array([...X, 0, ...Y, 0, X[1] * Y[2] - X[2] * Y[1], X[2] * Y[0] - X[0] * Y[2], X[0] * Y[1] - X[1] * Y[0], 0, ...p, 1]); };
@@ -86,6 +89,8 @@ function handsOn(a, time) {
   const lay = (arm, q, x_, y_) => { const k = arm === 5 ? 1 : -1, y = axes_(y_, x_, q), H = new Float32Array(16); for (let i = 0; i < 3; i++) { H[i] = y[4 + i] * k; H[4 + i] = y[i]; H[12 + i] = q[i] + y[4 + i] * .024 + y[i] * .066; } H[8] = H[1] * H[6] - H[2] * H[5]; H[9] = H[2] * H[4] - H[0] * H[6]; H[10] = H[0] * H[5] - H[1] * H[4]; H[15] = 1; a.rig.reach(H, 1, arm); };
   /* one finger, to the lips */
   if (a.st === 'hush') return lay(8, M4.pt(W[J.head], .014, .096 / a.rig.s - .1125, .176), [-c * .92 + s * .38, 0, s * .92 + c * .38], [-c * .20 + s * .06, -.97, s * .20 + c * .06]);
+  /* both of them on the blanket */
+  if (a.st === 'prop') { const b = Math.sin(time * 1.1 + a.i) * .003; lay(5, at([.135, .815 + b, .33]), [.10 * c, 1, -.10 * s], [c * .62 - s * .62, .42, -s * .62 - c * .62]); return lay(8, at([-.15, .815 + b, .27]), [-.10 * c, 1, .10 * s], [-c * .62 - s * .62, .42, s * .62 - c * .62]); }
   /* one hand in another */
   if (a.st === 'hang') return on(8, at([-.02, .235, .48]), -.02);
   if (a.pose === 'grip') { on(8, at([0, .225, .47]), .03); return on(5, at([.075, .20, .43]), .05); }
@@ -94,7 +99,7 @@ function handsOn(a, time) {
   if (a.pose !== 'crank') return; const C = P.crk || [-.14, .84, .42, 0, .10], A = time * CRKV, R = C[4]; on(C[0] > .12 ? 5 : 8, at([C[0] + (C[3] ? 0 : Math.sin(A) * R), C[1] + Math.cos(A) * R, C[2] + (C[3] ? Math.sin(A) * R : 0)]));
 }
 /* what each hand is doing, and the left one brought to whatever takes two */
-const EMPTY = new Set(['down', 'gone', 'help', 'held', 'work', 'hold', 'hide', 'sit', 'slumped', 'out', 'man', 'lean', 'hush', 'hang']), PALM = new Set(['help', 'held', 'hold', 'shove', 'work', 'down', 'duck', 'hang']), _open = { open: 1 }, _point = { point: 1 };
+const EMPTY = new Set(['down', 'gone', 'help', 'held', 'work', 'hold', 'hide', 'sit', 'slumped', 'out', 'man', 'lean', 'hush', 'hang', 'lie', 'prop']), PALM = new Set(['help', 'held', 'hold', 'shove', 'work', 'down', 'duck', 'hang', 'lie', 'prop']), _open = { open: 1 }, _point = { point: 1 };
 function grips(a, dt) {
   const it = Bag.cur(a), k = it && !a.npc && !a.lean && !EMPTY.has(a.st) && !(a.clm && a.st === 'cross') && IM[it.k] ? it.k : null, h = k ? HOLD[k] : null, L = h && h.L, D = k && ITEMS[k], W = a.rig.W[J.hR], weak = a.hp < a.mhp * .2 && !a.aim; let on = 0;
   if (L && !weak && !(a.wave > 0) && (a.st === 'free' || a.st === 'swing')) on = L.gun || L.all ? !(a.bleed && !a.aim) : D.type === 'melee' ? a.st === 'swing' : a.aim; if (L) a.lh = L; const u = a.lw = damp(a.lw || 0, on ? 1 : 0, on ? a.st==='swing'?23:18 : a.st==='reload'?32:18, dt), q = a.lh;

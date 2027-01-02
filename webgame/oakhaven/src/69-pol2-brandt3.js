@@ -86,7 +86,7 @@ Object.assign(DONE, {
   /* --- the railway --- */
   b_cord(p) { const F = G.flags; if (F.b_light) return; F.b_light = 1; unlock('n_train'); sfx('unlock', p, 1); sfx('engine', p, .8); tell(p, left2_() ? 'It goes up. It is the white passage again. The ward is on the right, a long way down.' : 'It goes up. It is the white passage again. There is nobody in it that you know.', 4); brandtGoal(); },
   b_board(p) {
-    const F = G.flags, V = G.v, th = left2_(), late = G.party.find(a => a !== p && alive(a) && !a.saved && a.room !== 'p_train'); if (F.aboard) return; if (V.tz > .1 || V.holdT > 0) return tell(p, V.tz > .1 ? 'It is coming. It is not used to going in this direction.' : 'Not yet. The needle is still coming up.', 2.5); if (late) { if (late.ctl === 'ai' && !(V.late > 0)) V.late = .01; return tell(p, `${late.c.short} is not here yet.`, 2.5); }
+    const F = G.flags, V = G.v, th = left2_(), late = G.party.find(a => a !== p && alive(a) && !a.saved && a.room !== 'p_train'); if (F.aboard) return; if (V.tz > .1 || V.holdT > 0) return tell(p, V.tz > .1 ? 'It is coming. It is not used to going in this direction.' : 'Not yet. The needle is still coming up.', 2.5); if (late) { if (late.ctl === 'ai' && !(V.ltM > 0)) V.ltM = .01; return tell(p, `${late.c.short} is not here yet.`, 2.5); }
     if (th && !F.b_warn) { F.b_warn = 1; return tell(p, p.id === 'elena' ? 'He said that he would be along. You could go and look. There is a door to the passage at the other end of the platform.' : 'There is still somebody back there, in a bed. There is a door to the passage at the other end of the platform.', 6); } Late.b_aboard(p.i);
   },
   b_pin(p) {

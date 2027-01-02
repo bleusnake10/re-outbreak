@@ -87,7 +87,7 @@ const noteText = k => { const b = SCN[G.scn].notes[k].b; return typeof b === 'fu
 
 /* ---------- what is in reach of somebody: worked out by whoever runs the world ---------- */
 /* alone, there is nobody to help you up. So you do it yourself, once or twice in a night */
-const grit = p => G.party.length === 1 && p.st === 'down' && (p.grit || 0) < [3, 2, 1, 0][DF().set];
+const grit = p => sides_() === 1 && p.st === 'down' && (p.grit || 0) < [3, 2, 1, 0][DF().set];
 const getUp = p => { if (!grit(p) || p.t < 1.2) return; p.grit = (p.grit || 0) + 1; p.hp = Math.max(p.hp, p.mhp * .42); p.bleed = 0; Act.set(p, 'free'); p.ifr = 2.6; p.unseen = [3.4, 2.6, 1.4, 1.4][DF().set]; for (const f of G.foes) if (f.room === p.room && ['chase', 'wind', 'strike', 'grab'].includes(f.st) && dist2(f, p) < 1.9) { if (f.grab) release(f); if (!FOE[f.ty].boss) { f.st = 'stagger'; f.t = 0; f.dur = 1.6; } f.cool = 2.4; } sfx(p.c.fem ? 'hurtf' : 'hurtm', p); tell(p, p.grit > 1 ? 'Again. There will not be another one.' : 'Nobody is coming. You get up.', 4); };
 function promptFor(p) {
   if (p.st === 'held') return { label: 'Break its grip', spam: 1 }; if (p.st === 'down') { const h = p.inv.some(i => i && ITEMS[i.k].hp); return !h && grit(p) ? { label: 'Get up. There is nobody else', fn: getUp } : { label: h ? 'Use a dressing to get up' : 'Crawl. Somebody has to reach you', info: 1, fn: q => Cmd.heal(q) }; } if (p.st === 'hide') return { label: 'Come out', fn: q => Act.set(q, 'free') }; if (p.st === 'hold') return { label: 'Holding. Move to let go', info: 1 }; if (p.st === 'man') return Post.prompt(p); if (p.st !== 'free' || p.aim) return null;

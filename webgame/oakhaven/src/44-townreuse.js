@@ -35,7 +35,7 @@ reuse('c_aud', 'r_aud', {
   scn: 'pursuit', name: 'Auditorium', skip: ['k_hands', 'k_smear', 'k_spat'], wrap: { body: (f, k) => () => k, trail: (f, k) => () => k, pool: (f, k) => () => k },
   amb: [V(.060, .062, .070), V(.032, .028, .025)],
   more(k, o) {
-    const H = k.R.ht, rg = mulberry(212), no = new Set([...REAL_, ODD_, KEYMAN_].map(String)); ROWS_.forEach((z, j) => { for (const s of [-1, 1]) for (let i = 0; i < 9; i++) { if (z === .2 && s < 0 && i > 5) continue; const r = rg(), q = rg(); if (no.has(String([s, i, j])) || r > .70 || (j === 8 && s < 0 && (i > 5))) continue; const x = z === .2 && s < 0 ? -4.7 + (i - 2.5) * .56 : SEATX_(s, i), near = Math.abs(x) < 1.8, mid = Math.abs(x) < 3.2 || !j; o.at(x, H(0, z), z + .06, PI + (q - .5) * .10, m => shroud_(m, { sd: i * 31 + j * 7 + (s > 0 ? 3 : 1), nu: near ? 46 : mid ? 31 : 21, nv: near ? 70 : mid ? 47 : 32, two: near ? 12 : 0, feet: near || i === 0 || i === 8, wet: q > .88 })); } });
+    /* until they get up */ const H = k.R.ht; k.live({ off: 'c_up' }, (k, o) => { const rg = mulberry(212), no = new Set([...REAL_, ODD_, KEYMAN_].map(String)); ROWS_.forEach((z, j) => { for (const s of [-1, 1]) for (let i = 0; i < 9; i++) { if (z === .2 && s < 0 && i > 5) continue; const r = rg(), q = rg(); if (no.has(String([s, i, j])) || r > .70 || (j === 8 && s < 0 && (i > 5))) continue; const x = z === .2 && s < 0 ? -4.7 + (i - 2.5) * .56 : SEATX_(s, i), near = Math.abs(x) < 1.8, mid = Math.abs(x) < 3.2 || !j; o.at(x, H(0, z), z + .06, PI + (q - .5) * .10, m => shroud_(m, { sd: i * 31 + j * 7 + (s > 0 ? 3 : 1), nu: near ? 46 : mid ? 31 : 21, nv: near ? 70 : mid ? 47 : 32, two: near ? 12 : 0, feet: near || i === 0 || i === 8, wet: q > .88 })); } }); });
     /* the iron: where it runs, and the lever that lets it */ for (const s of [-1, 1]) { o.box(s * 7.88, 0, IRONZ_, .16, 8, .26, CT.iron, .01); o.box(s * 7.80, 0, IRONZ_ - .10, .05, 8, .05, mats.steel, .005); o.box(s * 7.80, 0, IRONZ_ + .10, .05, 8, .05, mats.steel, .005); } k.on('W', -8.75, 1.02, m => { m.box(0, -.26, .05, .34, .62, .10, CT.iron, .012); m.box(0, .22, .105, .26, .09, .006, S(0xa01c10, P.smooth, .4), .002); m.box(0, -.20, .105, .05, .34, .012, CT.black, .004); });
     k.at3(-7.2, H(0, 6.4), 6.35, .3, m => blks_(m, 0, 0, 0, 6, 2)); k.at3(7.3, H(0, 8.4), 8.5, .2, m => { cases_(m, 1.3, 3, 9); }); k.at3(-.72, H(0, -3.0), -3.0, 1.4, m => blks_(m, 0, 0, 0, 1, 4)); k.mugs(-.4, 1.9, H(0, 1.9) + .005, 3, 6); k.mugs(.55, 4.6, H(0, 4.6) + .005, 2, 8); k.bear(1.02, .85, 2.4, 0x6a4a2a, 1); for (const [x, z] of [[-1.05, -4.2], [1.0, 2.1], [-.95, 5.5]]) k.shoe(x, z, x * 3, 0x2a1c12, { tip: x > 0 ? 1.5 : 0 });
   }
@@ -52,7 +52,7 @@ reuse('c_stage', 'r_stage', {
   }
 });
 reuse('c_booth', 'r_booth', {
-  scn: 'pursuit', name: 'Projection box', calm: 1, chest: [-3.05, .55, PI / 2], punch: ['W', -.55, 1.3], skip: ['k_w_hear', 'k_news'], amb: [V(.040, .034, .027), V(.020, .015, .010)],
+  scn: 'pursuit', name: 'Projection box', calm: 1, chest: [-3.05, .55, PI / 2], punch: ['W', -1.80, 1.3], skip: ['k_w_hear', 'k_news'], amb: [V(.040, .034, .027), V(.020, .015, .010)],
   more(k, o) {
     /* somebody has lived in here since Thursday */ k.at3(2.2, 0, .75, PI / 2 + .1, m => { const f = S(0x7c7a6a, P.cloth, .95); pill_(m, 0, .01, 0, 1.75, .10, .62, f, 6, .1); pill_(m, -.68, .09, 0, .36, .10, .50, S(0x8d8c80, P.cloth, .95), 3, .2); m.at(.25, .10, .03, 0, q => drape_(q, 20, 24, (u, v) => { const x = (u - .5) * 1.15, z = (v - .5) * .74; return [x, .025 + .030 * n3(x * 4, z * 5, 2) + .05 * Math.exp(-(((x + .25) / .16) ** 2)) + (Math.abs(z) > .31 ? -.10 * (Math.abs(z) - .31) / .06 : 0), z + n3(x * 3, 1, z * 3) * .05]; }, S(WOOLB[1], P.cloth, .97, { m: 2 }), 1)); }); k.solid(2.2, .75, .5, 1.5, .25);
     k.at3(-2.0, .742, 1.5, .1, m => { const r = S(0x24565c, P.smooth, .4); m.box(0, 0, 0, .26, .17, .11, r, .014); m.rod([.09, .17, 0], [.09, .52, 0], .003, .002, mats.chrome, 6); m.rod([-.06, .08, .055], [-.06, .08, .06], .045, .045, mats.black, 18); m.ball(.07, .12, .058, .007, LAMP(0xff3a1c, 6), 8, 6); }); k.mugs(-2.3, 1.75, .742, 1, 2); k.at3(-3.0, .742, 1.42, .8, m => blks_(m, 0, 0, 0, 1, 2, .3, .3));
@@ -72,20 +72,20 @@ reuse('c_alley', 'r_alley', {
   scn: 'pursuit', name: 'Stage door alley', storm: .35, skip: ['k_spat', 'k_miss1', 'k_miss2', 'k_miss3', 'k_w_ans', 'k_hands'], amb: [V(.040, .044, .054), V(.030, .020, .014)], wrap: { body: (f, k) => () => k, trail: (f, k) => () => k, pool: (f, k) => () => k, pram: (f, k) => () => k, suit: (f, k) => () => k },
   lights: [{ x: 4, y: 4.2, z: -2.6, r: 7, c: LC.sod(2.6) }, { x: -3.4, y: 3.6, z: 2.8, r: 6, c: LC.sod(2.0), fl: .6 }, { x: -9.4, y: 1.8, z: 0, r: 8, c: LC.moon(2.6) }, { x: 10.5, y: 1.6, z: .6, r: 9, c: LC.fire(5.5), fl: .3 }, { x: 4, y: 2.5, z: -3.1, r: 2.6, c: V(.4, .95, .6, 1.2) }],
   more(k, o) {
-    k.wall('W', RG.brick, { base: 0 }); k.sign('s_stage', 'N', 4, 2.42, .74, .21, .5, .10); k.on('N', 4.85, 1.30, m => { m.box(0, 0, .02, .10, .16, .04, CT.iron, .006); m.rod([0, .02, .04], [0, .02, .055], .018, .016, mats.brass, 14); }); k.sign('c_stop', 'N', 2.35, 1.55, .36, .46, .10, .05); k.sign('c_stop', 'N', -1.05, 1.5, .01, .01); k.smear('c_w_film', 'S', -5.9, 1.75, 1.6, 0, 'old'); k.at3(-6.6, 0, -2.75, .2, m => { for (let i = 0; i < 5; i++) case_i(m, i, mulberry(5)); }); k.solid(-6.6, -2.75, 1.3, .7, .6); k.at3(-8.8, 0, 2.6, 1.9, m => mailbox_(m)); k.solid(-8.8, 2.6, .6, .6, 1.3); k.papers(-7, .012, 0, 8, 3); k.sakk && 0; k.at3(7.1, 0, 2.95, -.2, m => { for (const [x, y, z, s] of [[0, 0, 0, 1], [.55, 0, .05, .9], [.25, .38, .02, .85]]) m.at(x, y, z, x * 2, q => pill_(q, 0, 0, 0, .66 * s, .42 * s, .52 * s, S(0x0e1012, P.smooth, .24), 2.2)); }); k.solid(7.35, 2.95, 1.2, .55, .7);
+    k.wall('W', RG.brick, { base: 0 }); k.sign('s_stage', 'N', 4, 2.42, .74, .21, .5, .10); k.on('N', 3.20, 1.26, m => { m.box(0, 0, .018, .12, .19, .036, CT.iron, .006); m.rod([0, .06, .036], [0, .06, .042], .036, .034, mats.brass, 20); m.rod([0, .06, .042], [0, .06, .056], .017, .015, S(0xe8dcc0, P.smooth, .35), 14); m.box(0, .135, .038, .07, .030, .004, S(0xffc26a, P.smooth, .4, { e: .55 }), .002); }); k.sign('c_stop', 'N', 2.35, 1.55, .36, .46, .10, .05); k.sign('c_stop', 'N', -1.05, 1.5, .01, .01); k.smear('c_w_film', 'S', -5.9, 1.75, 1.6, 0, 'old'); k.at3(-6.6, 0, -2.75, .2, m => { for (let i = 0; i < 5; i++) case_i(m, i, mulberry(5)); }); k.solid(-6.6, -2.75, 1.3, .7, .6); k.at3(-8.8, 0, 2.6, 1.9, m => mailbox_(m)); k.solid(-8.8, 2.6, .6, .6, 1.3); k.papers(-7, .012, 0, 8, 3); k.sakk && 0; k.at3(7.1, 0, 2.95, -.2, m => { for (const [x, y, z, s] of [[0, 0, 0, 1], [.55, 0, .05, .9], [.25, .38, .02, .85]]) m.at(x, y, z, x * 2, q => pill_(q, 0, 0, 0, .66 * s, .42 * s, .52 * s, S(0x0e1012, P.smooth, .24), 2.2)); }); k.solid(7.35, 2.95, 1.2, .55, .7);
   }
 });
 LINKS.push(
   { id: 'c_front', a: 'c_mill', ap: [0, -6], b: 'c_lobby', bp: [0, 5], style: 'glass', w: 2.7, hh: 2.5, lock: 'front' },
-  { id: 'c_gate', a: 'c_mill', ap: [-11.2, -6], b: 'c_alley', bp: [10, .6], style: 'gate', w: 2.2, hh: 3.0 },
+  { id: 'c_gate', a: 'c_mill', ap: [-11.2, -6], b: 'c_alley', bp: [10, .6], style: 'gate', w: 2.2, hh: 3.0, lock: 'gate' },
   { id: 'c_hall', a: 'c_lobby', ap: [1.6, -5], b: 'c_aud', bp: [0, 10], style: 'double', w: 1.9, sa: 's_aud', sb: 'exit', lock: 'hall' },
   { id: 'c_box', a: 'c_lobby', ap: [-4.2, -5], b: 'c_booth', bp: [1.4, 2.6], style: 'stair', w: 1.4, lock: 'box' },
   { id: 'c_wing', a: 'c_aud', ap: [-8, -7.6], b: 'c_stage', bp: [-6, 3], style: 'steel', w: 1.1 },
   { id: 'c_sdoor', a: 'c_stage', ap: [7, -.4], b: 'c_alley', bp: [4, -3.5], style: 'steel', w: 1.2, lock: 'stage' },
-  { id: 'c_hatch', a: 'c_booth', ap: [-3.5, -.6], b: 'c_roof', bp: [8, 1], style: 'ladder' },
-  { id: 'c_fire', a: 'c_roof', ap: [-8, 1.4], b: 'c_alley', bp: [8.2, -3.5], style: 'gate', w: 1.3 },
+  { id: 'c_hatch', a: 'c_booth', ap: [-3.5, -.6], b: 'c_roof', bp: [8, 1], style: 'ladder', lock: 'hatch' },
+  { id: 'c_fire', a: 'c_roof', ap: [-8, 1.4], b: 'c_alley', bp: [8.2, -3.5], style: 'gate', w: 1.3, lock: 'fire' },
   { id: 'c_end', a: 'c_alley', ap: [-10, 0], b: 'c_square', bp: [-12, 3], style: 'gate', w: 2.8, hh: 3.2, lock: 'end' },
-  { id: 'c_tdoor', a: 'c_square', ap: [2, -9], b: 'c_shaft', bp: [0, 3.8], style: 'wood', w: 1.3 },
+  { id: 'c_tdoor', a: 'c_square', ap: [2, -9], b: 'c_shaft', bp: [0, 3.8], style: 'wood', w: 1.3, lock: 'tdoor' },
   { id: 'c_stairs', a: 'c_shaft', ap: [3.05, 3.8], b: 'c_tower', bp: [-3.55, -4.5], style: 'stair', w: 1.15 },
-  { id: 'c_trap', a: 'c_tower', ap: [-4.5, 3.1], b: 'c_bell', bp: [-4.5, 2.4], style: 'ladder' }
+  { id: 'c_trap', a: 'c_tower', ap: [-4.5, 3.1], b: 'c_bell', bp: [-4.5, 2.4], style: 'ladder', lock: 'trap' }
 );

@@ -1,5 +1,5 @@
 /* ---------- act one: what hands can do in Blackwood House, and what happens after they have done it ---------- */
-const at3_ = (room, x, z, y = 0) => ({ room, x, z, y }), sees_ = (r, s, t) => { for (const a of us_()) if (a.room === r) tell(a, s, t); }, lootN = (n, lo = 1) => Math.max(lo, Math.round(n * DF().loot)), alone_ = () => G.party.filter(alive).length < 2;
+const at3_ = (room, x, z, y = 0) => ({ room, x, z, y }), sees_ = (r, s, t) => { for (const a of us_()) if (a.room === r) tell(a, s, t); }, lootN = (n, lo = 1) => Math.max(lo, Math.round(n * DF().loot)), alone_ = () => sides_() < 2 || G.party.filter(alive).length < 2;
 /* where the helicopter is boarded, how much cable there is on the drum, and how long she takes to come down */
 const HDOOR_ = [-4.55, -.95], HBOX_ = [-9, -.42, -1.75, 1.64], CABL = 12.5, LANDT = 8.5;
 const tags_ = p => { const n = tagN(G.flags); if (n > 3) mark('tags'); after(2.4, 'tellP', p.i, n > 3 ? 'That is all four of them. They hardly weigh anything.' : n > 1 ? `That is ${num_(n)} of the four names.` : 'A name, a number, and a blood group. There are three more somewhere.', 3.5); };

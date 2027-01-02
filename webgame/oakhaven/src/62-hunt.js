@@ -62,7 +62,7 @@ const Hunt = {
     release(f); a.ifr = 0; this.hurt(f, a, 1.15, { force: 1, bleed: .4 }); a.kx = Math.sin(w) * 5; a.kz = Math.cos(w) * 5; sfx('slam', f, .8); f.st = 'chase'; f.t = 0; f.cool = rr(2, 3);
   },
   step(f, dt) {
-    const S_ = Stage.get(f.room), ox = f.x, oz = f.z, H = HUNT[f.ty], D = FOE[f.ty], C = f.torn ? TORN[f.ty] : 0, V = SCN[G.scn], al = G.party.length < 2 && DF().set < 2; let mv = 0;
+    const S_ = Stage.get(f.room), ox = f.x, oz = f.z, H = HUNT[f.ty], D = FOE[f.ty], C = f.torn ? TORN[f.ty] : 0, V = SCN[G.scn], al = sides_() < 2 && DF().set < 2; let mv = 0;
     if (f.st === 'down') { if (f.t > f.dur) { f.st = 'rise'; f.t = 0; f.hp = f.mhp * (f.back || .6); sfx('roar', f); Script.on('bossUp', f); } return; }
     if (f.st === 'rise') { if (f.t > 2.4) { f.st = 'chase'; f.t = 0; f.cool = .8; f.known = 3; } return; }
     /* somebody he knows. He stands and looks, until somebody hurts him */ if (f.stay > 0) { f.stay -= dt; if (f.hurtT > 0) f.stay = 0; else { if (f.st !== 'chase') { f.st = 'chase'; f.t = 0; } f.swp = .12 * Math.sin(G.t * .7); f.yaw = turnTo(f.yaw, f.stY || f.yaw, 2.4 * dt); f.cool = Math.max(f.cool, .9); return moveFoe(f, 0, dt, S_, ox, oz, 2); } }

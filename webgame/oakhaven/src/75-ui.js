@@ -136,7 +136,9 @@ const Select = {
   id: 'valerie', diff: 'normal', scn: 'estate', endless: 0, guests: [], mode: 0,
   /* who is in this chapter from the start, and so how many people can play it */
   cast() { return (SCN[this.scn] || {}).cast || IDS.slice(0, 2); }, seats() { return Math.max(1, this.cast().length); },
-  fit() { if (!SCN[this.scn] || !SCN[this.scn].ord) this.scn = NIGHTS()[0]; if (!this.cast().includes(this.id)) this.id = this.cast()[0]; },
+  fit() { if (!SCN[this.scn] || !SCN[this.scn].ord) this.scn = NIGHTS()[0]; if (!this.lead().includes(this.id)) this.id = this.lead()[0]; },
+  /* some chapters begin with one particular person, and whoever starts the night is that one */
+  lead() { return (SCN[this.scn] || {}).lead || this.cast(); },
   start(join) { Object.assign(this, Store.get('pick', {})); if (Net.role !== 'guest') this.fit(); this.stage(); this.jn = join ? 1 : 0; UI.show('select'); this.panel(join ? 'join' : 'job'); this.draw(); Snd.start(); if (Net.role === 'host') for (const p of Net.peers) Net.tx(p, ['home']); this.push(); },
   /* where they stand while you make up your mind */
   cover() { return (SCN[this.scn] || {}).cover || SCN.estate.cover; },
@@ -148,7 +150,7 @@ const Select = {
   taken() { return false; },
   draw() {
     if (!G || G.mode !== 'select') return; const guest = Net.role === 'guest', S = SCN[this.scn], C = this.cast(), mk = (t, on, f, dis) => { const b = el('button', on ? 'sel' : '', t); b.setAttribute('aria-pressed', !!on); b.disabled = !!dis; b.onclick = () => { Snd.play('ui'); f(); this.draw(); this.push(); }; return b; };
-    $('who').replaceChildren(...C.map(i => mk(CAST[i].short, i === this.id, () => { this.id = i; }, guest))); const c = CAST[this.id], k = KIT[this.id]; $('w-n').textContent = c.name; $('w-j').textContent = `${c.job}, ${c.age_}`; $('w-b').textContent = c.bio; $('w-s').replaceChildren(el('b', '', k.spn + '. '), document.createTextNode(k.skill));
+    $('who').replaceChildren(...C.map(i => mk(CAST[i].short, i === this.id, () => { this.id = i; }, guest || !this.lead().includes(i)))); const c = CAST[this.id], k = KIT[this.id]; $('w-n').textContent = c.name; $('w-j').textContent = `${c.job}, ${c.age_}`; $('w-b').textContent = c.bio; $('w-s').replaceChildren(el('b', '', k.spn + '. '), document.createTextNode(k.skill));
     const bar = (l, v) => { const d = el('div', 'st'); d.append(el('span', '', l)); const t = el('div'); for (let i = 0; i < 8; i++) t.append(el('i', i < Math.round(v * 8) ? 'on' : '')); d.append(t); return d; }; $('w-r').replaceChildren(bar('Health', k.hp / 135), bar('Aim', k.aim / 1.6), bar('Strength', (k.strong || .8) / 1.4), bar('Speed', (k.fast || 1) * .86)); $('w-i').textContent = [k.own, ...(S.carry && S.carry[this.id] || k.inv)].map(q => ITEMS[q[0]].n).join(', ');
     const P = this.party().slice(1); $('with').textContent = P.length ? P.map(q => `${CAST[q.id].short} comes with you${q.ctl === 'net' ? ', played by your visitor' : ''}.`).join(' ') : 'You go in by yourself.';
     $('scn').replaceChildren(...NIGHTS().map(s => { const S = SCN[s], b = mk('', s === this.scn, () => { const o = this.cover()[0]; this.scn = s; this.fit(); if (this.cover()[0] !== o || !this.cast().every(i => People.on(i))) this.stage(); }, guest); b.append(el('i', '', S.act || ''), el('b', '', S.n), el('span', '', `${S.place}, ${S.time}`)); return b; })); $('scn-d').textContent = S.d || '';

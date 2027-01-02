@@ -49,6 +49,8 @@ function brandtStep_(dt, F, V) {
   /* --- the railway --- */
   if (V.tzT) { const o = V.tz; V.tz = Math.max(0, V.tz - dt * .60); if ((V.trN = (V.trN || 0) - dt) <= 0) { V.trN = 1.05; sfx('trolley', at3_('p_train', -2.5, -3), .5); } if (o > 0 && V.tz <= 0) { V.tzT = 0; V.holdT = 0; sfx('steam', at3_('p_train', -1.5, -6), 1.3); sfx('clank', at3_('p_train', -2.5, -3), 1.5); tellAll('It stops about a yard from where it started out.', 3); brandtGoal(); }
     V.trT -= dt; const n = G.foes.filter(f => f.room === 'p_train' && f.st !== 'dead').length, cap = [2, 3, 4, 5][set] + Math.min(1, mob()); if (V.trT <= 0 && n < cap && any_('p_train')) { const i = V.trK = (V.trK || 0) + 1, S_ = i % 2, lp = set > 1 && i % 5 === 3; V.trT = [9, 7, 6.2, 5.6][set] * (al ? 1.2 : 1) * rr(.8, 1.2); newFoe(lp ? 'loper' : 'walker', 'p_train', S_ ? 2.9 + rr(-.3, .3) : rr(-.2, 1.5), S_ ? 11.9 : -12.3, { yaw: S_ ? PI : 0, hunt: 1, look: lp ? undefined : ['w_docB', 'w_merc', 'w_townE', 'w_docA', 'w_mercB'][i % 5], pace: rr(.66, .95) }); } }
+  /* whoever cannot get past him goes round */
+  if (V.late > 0 && !F.aboard) { const q = G.party.find(a => a.ctl === 'ai' && alive(a) && !a.saved && a.room !== 'p_train'); if (!q || !any_('p_train')) V.late = 0; else if (q.st !== 'down' && !q.stn && (V.late += dt) > 14) { V.late = 0; bring_(q, 'p_train', .9, -11.9, 0); q.ifr = 1.5; sfx('stepb', q, .9); after(1.6, 'say', q.i, 'I went round by the tunnel. Don’t go round by the tunnel.', 3.4); } }
   if (F.aboard) bCar_(dt, F, V, set, al);
   bMaya_(dt, F, V, set);
 }

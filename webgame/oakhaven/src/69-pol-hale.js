@@ -224,7 +224,7 @@ SCN.hale = {
     /* what there is to carry */
     put('p_yard', -2.2, 3.9, 'rounds', am(6)); put('p_yard', 6.6, -3.2, 'powder', 1);
     put('p_lock', -2.8, .5, 'rounds', am(6), .47); put('p_lock', 1.5, -1.6, 'bandage', 1, .47); put('p_lock', .25, 3.2, 'powder', 1, .43);
-    put('p_hall', -5.05, 4.85, 'rounds', am(8), .47); put('p_hall', -1.4, -3.55, 'card', [2, 2, 1, 1][D.set], 1.10); put('p_hall', 1.1, -3.6, 'rounds', am(6), 1.10); put('p_hall', -.9, -7.3, 'shells', am(4)); if (D.set < 2) put('p_hall', 6.9, 3.1, 'bandage', 1);
+    put('p_hall', -5.05, 4.85, 'rounds', am(8), .47); put('p_hall', -1.4, -3.55, 'card', [2, 2, 1, 1][D.set], 1.10); put('p_hall', 1.1, -3.6, 'rounds', am(6), 1.10); put('p_hall', -.9, -7.3, 'shells', am(4)); if (D.set < 2) put('p_hall', 6.9, 3.1, 'bandage', 1); put('p_hall', -6.5, -3.85, 'powder', 1); /* for whoever goes right round */
     put('p_break', .9, .1, 'bandage', 1, .76); put('p_break', 1.5, -2.5, 'rounds', am(8), .92); put('p_break', -.1, .45, 'alcohol', 1, .76); put('p_break', -3.0, 2.4, 'powder', 1, .76);
     put('p_arms', 3.2, 2.35, 'shells', am(4), 1.07); put('p_arms', -2.6, 1.85, 'crowbar', 1, .76); put('p_arms', -2.5, -2.72, 'powderr', 1, .47); put('p_arms', -3.75, 2.75, 'rounds', am(8), .92);
     put('p_cells', -2.35, 4.35, 'rounds', am(6), .77); put('p_cells', 2.75, 5.3, 'bandage', 1, .47); put('p_cells', 3.1, -5.8, 'powder', 1, 1.15);

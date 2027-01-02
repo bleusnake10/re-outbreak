@@ -161,7 +161,7 @@ const Dread = {
     const lv = on ? smooth(140, 620, G.t) * .62 + smooth(10, 75, nerve_(p)) * .5 : 0; for (const q of ROOMS[r].dead || []) if (q.f && q.set) this.turn(q, q.f, sc, S_, p, dt, lv, () => { q.set = 0; }); for (const f of G.foes) if (f.room === r && f.ty === 'walker' && (f.st === 'seat' || f.st === 'slump' && f.sleep)) this.turn(f, f, sc, S_, p, dt, lv, null);
   },
   turn(m, f, sc, S_, p, dt, lv, set) {
-    const W = f.rig.W[J.head], C = f.rig.W[J.chest]; if (!W || !C) return; const x = W[12], y = W[13], z = W[14]; if (this.sees(sc, x, y, z, .16) && Stage.sight(S_, sc.eye[0], sc.eye[2], x, z)) { m.un_ = 0; return; } m.un_ = (m.un_ || 0) + dt; if (m.un_ < .9) return; m.un_ = .4 - Math.random() * .5; const th = ((f.id * 61 + 17) % 97) / 97, d = hyp(p.x - x, p.z - z); if (th * .9 + .06 > lv || d < 1.5) { if (f.hk && !lv) { f.hk = 0; if (set) set(); } return; }
+    const W = f.rig.W[J.head], C = f.rig.W[J.chest]; if (!W || !C) return; const x = W[12], y = W[13], z = W[14]; if (this.sees(sc, x, y, z, .16) && Stage.sight(S_, sc.eye[0], sc.eye[2], x, z)) { m.n_un = 0; return; } m.n_un = (m.n_un || 0) + dt; if (m.n_un < .9) return; m.n_un = .4 - Math.random() * .5; const th = ((f.id * 61 + 17) % 97) / 97, d = hyp(p.x - x, p.z - z); if (th * .9 + .06 > lv || d < 1.5) { if (f.hk && !lv) { f.hk = 0; if (set) set(); } return; }
     this.aim(f, sc); f.hk = clamp((lv - th * .9) * 3, .45, 1); if (set) set();
   },
   /* which way a head has to go to be looking into the lens, as its own chest sees it */

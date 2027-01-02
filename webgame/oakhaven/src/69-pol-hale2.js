@@ -4,9 +4,11 @@ const FROZE_ = [-2.15, -8.15], HTERM_ = [4.35, 1.66], HSCR_ = [4.35, 2.855], HSL
 /* [along, across, up]: the shelf with Venus on it, the Chief's open case; and how the mirror lies in a dead man's lap */
 const VSHELF_ = [2.82, -3.02, 1.37], GCASE_ = [2.36, 2.54, .40], FMIR_ = [-2.10, .36, -7.86, .95, .12, 0];
 const worldOf_ = p => { const F = G.flags; for (const k of HWR_) if (!F['in_' + k] && holder(p, k)) return k; return null; };
+/* or somebody has it who is not here */
+const farWorld_ = p => { for (const k of HWR_) if (!G.flags['in_' + k]) { const a = G.party.find(a => a !== p && alive(a) && a.room !== p.room && a.inv.some(i => i && i.k === k)); if (a) return [a, k]; } return null; };
 const HTODO_ = [
   /* --- under the planets --- */
-  { d: 'h_stand', r: 'p_hall', x: 1.70, z: 2.20, b: [1.70, 2.88], q: 1.4, pri: .15, ok: (F, V, p) => !F.stand && !F.orrgo && !worldOf_(p), l: 'Look at the brass stand', s: .6, o: { snd: null }, bot: 14 },
+  { d: 'h_stand', r: 'p_hall', x: 1.70, z: 2.20, b: [1.70, 2.88], q: 1.4, pri: .15, ok: (F, V, p) => !F.orrgo && !F.below && wIn_(F) < 3 && !worldOf_(p) && (!F.stand || !!farWorld_(p)), l: 'Look at the brass stand', s: .6, o: { snd: null }, bot: 14 },
   { d: 'h_world', r: 'p_hall', x: 1.70, z: 2.20, b: [1.70, 2.88], q: 1.45, pri: 1.0, ok: (F, V, p) => !F.orrgo && !F.below && !!worldOf_(p), l: p => `Put ${ITEMS[worldOf_(p)].n.replace('Small ', '')} in its cup`, s: .8, o: { snd: 'clank' }, bot: 9, mate: F => wIn_(F) !== 1 || F.dome /* the second one is not for her to do */ },
   /* --- the break room, the armoury --- */
   { d: 'h_bolts', r: 'p_break', x: 3.10, z: .70, b: [2.70, .70], q: 1.2, pri: .40, ok: F => !F.open_p_cells2, l: 'Draw the bolts', s: 1.2, o: { pose: 'turn', snd: 'latch' } },
@@ -35,7 +37,7 @@ const HTODO_ = [
 ];
 
 Object.assign(DONE, {
-  h_stand(p) { const F = G.flags; F.stand = 1; tell(p, 'Three small cups, for three small worlds: VENUS, MARS, SATURN. They are all empty. There is a brass line in the floor, and it runs from under your feet to the middle of the room.', 6); haleGoal(); },
+  h_stand(p) { const F = G.flags, q = farWorld_(p); if (F.stand && q) return tell(p, `${q[0].c.short} has ${ITEMS[q[1]].n.replace('Small ', '')}. ${q[0].c.short} is not here.`, 3); F.stand = 1; tell(p, 'Three small cups, for three small worlds: VENUS, MARS, SATURN. They are all empty. There is a brass line in the floor, and it runs from under your feet to the middle of the room.', 6); haleGoal(); },
   h_world(p) {
     const F = G.flags, k = worldOf_(p); if (!k) return; const h = holder(p, k); if (h !== p) say(h, 'I have that. Here.', 1.6); if (!spend(h, k)) return; F.stand = F['in_' + k] = 1; const n = wIn_(F); sfx('clank', p, 1.1); sfx('creak', at3_('p_hall', 0, 0, 5), 1.2); haleGoal();
     if (n === 1) return tell(p, `It drops into its cup. High over your head ${k === 'saturn' ? 'something with a ring round it' : 'something the size of a football'} turns a little way, to see who it was.`, 5);

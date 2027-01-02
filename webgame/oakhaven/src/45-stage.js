@@ -46,11 +46,18 @@ const Stage = {
       }
     }
   },
+  /* bits of floor that no door leads to: behind a desk, between a chair and a wall. Nobody who has to find their own way ever gets out of one */
+  iso(s) {
+    if (s.io && s.ioB === s.bar) return s.io; const w = s.nw, h = s.nh, g = s.g, I = new Uint8Array(w * h), q = [], D = DOORS[s.id] || []; s.ioB = s.bar; if (!D.length) return s.io = I; I.fill(1);
+    for (const d of D) { const c = this.near(s, d.ix, d.iz, g); if (c >= 0 && I[c]) { I[c] = 0; q.push(c); } } for (let i = 0; i < q.length; i++) { const c = q[i], x = c % w, z = c / w | 0; for (const [dx, dz] of _dirs) { const X = x + dx, Z = z + dz, n = Z * w + X; if (X < 0 || Z < 0 || X >= w || Z >= h || g[n] || !I[n] || dx && dz && (g[z * w + X] || g[Z * w + x])) continue; I[n] = 0; q.push(n); } }
+    for (let c = 0; c < I.length; c++) if (g[c]) I[c] = 0; return s.io = I;
+  },
   /* shoved in behind something, where nobody fits: out again, the short way */
   unpin(s, o, dt) {
     if (!o.hop) {
-      o.pin = this.blocked(s, o.x, o.z, .17) ? (o.pin || 0) + dt : 0; if (o.pin < .45) return; const C = this.CELL, [i, j] = this.cell(s, o.x, o.z); let b = null, bd = 9;
-      for (let q = Math.max(0, j - 7); q <= Math.min(s.nh - 1, j + 7); q++) for (let p = Math.max(0, i - 7); p <= Math.min(s.nw - 1, i + 7); p++) { if (s.g[q * s.nw + p]) continue; const x = -s.W / 2 + (p + .5) * C, z = -s.D / 2 + (q + .5) * C, d = hyp(x - o.x, z - o.z); if (d < bd) { bd = d; b = [x, z, 0]; } }
+      const I = this.iso(s), lost = () => { if (o.ctl === 'me' || o.ctl === 'net' || o.sleep || o.pen) return 0; const [i, j] = this.cell(s, o.x, o.z); return I[j * s.nw + i]; };
+      o.pin = this.blocked(s, o.x, o.z, .17) || lost() ? (o.pin || 0) + dt : 0; if (o.pin < .45) return; const C = this.CELL, [i, j] = this.cell(s, o.x, o.z); let b = null, bd = 9;
+      for (let q = Math.max(0, j - 7); q <= Math.min(s.nh - 1, j + 7); q++) for (let p = Math.max(0, i - 7); p <= Math.min(s.nw - 1, i + 7); p++) { if (s.g[q * s.nw + p] || I[q * s.nw + p]) continue; const x = -s.W / 2 + (p + .5) * C, z = -s.D / 2 + (q + .5) * C, d = hyp(x - o.x, z - o.z); if (d < bd) { bd = d; b = [x, z, 0]; } }
       o.pin = 0; if (!b) return; o.hop = b;
     }
     const h = o.hop, dx = h[0] - o.x, dz = h[1] - o.z, d = hyp(dx, dz), m = Math.min(d, 2 * dt); if (d < .02 || (h[2] += dt) > 1.5) { o.hop = null; return; } o.x += dx / d * m; o.z += dz / d * m;

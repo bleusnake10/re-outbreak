@@ -34,6 +34,7 @@ const BTODO_ = [
   { d: 'b_cord', r: 'p_train', x: CORD_[0], z: CORD_[1], b: [1.42, 12.30], q: 1.2, pri: .5, ok: F => F.b_met && !F.b_light, l: 'Open the door to the passage', s: .9, o: { pose: 'pull', snd: 'clank' } },
   { d: 'b_board', r: 'p_train', x: -1.55, z: -2.80, b: [-1.0, -2.8], q: 1.5, pri: .5, ok: (F, V) => F.b_met && !F.aboard, l: (p, F, V) => V.tz > .1 || V.holdT > 0 ? 'Look at the train' : 'Get on the train', s: .5, o: { snd: 'step' } },
   { d: 'b_pin', r: 'n_car', x: PIN_[0], z: PIN_[1], b: [.05, -.98], q: 1.3, pri: .6, ok: F => F.cburst && !F.pin, l: 'Pull the pin', s: .75, o: { pose: 'low', snd: 'clank' } },
+  /* for whoever has nothing left to shoot with */ { d: 'b_stamp', r: 'n_car', at: () => MND.arm, b: [.05, -1.02], q: 1.4, pri: .8, ok: F => F.cburst && !F.pin && armOver_(mound_()), l: 'Stamp on the hand', go: q => { q.yaw = Math.atan2(MND.arm[0] - q.x, MND.arm[1] - q.z); Act.set(q, 'stomp', { dur: .72, tg: null }); after(.3, 'b_stamp', q.i); } },
   { d: 'b_bait', r: 'n_car', x: .5, z: -.35, b: [.55, -1.45], q: 1.7, pri: .1, ok: (F, V, p) => F.cburst && !F.pin && !F.b_bait && !!holder(p, 'gcase'), l: 'Throw him the case', s: .6, o: { pose: 'push', snd: 'swing' } }
 ];
 
@@ -75,7 +76,7 @@ Object.assign(DONE, {
   /* --- freight --- */
   b_bar(p) {
     const F = G.flags, V = G.v, f = tho_(), late = G.party.find(a => alive(a) && !a.saved && a.room === 'n_ward'), m = may_(); if (F.b_bar || F.b_broke || f && f.room === 'n_freight') return; if (late) return tell(p, `${late.c.short} is still in there with him.`, 2.5); if (m && m.room === 'n_ward') bMay_(p);
-    F.b_bar = 1; delete F.open_n_frt; V.barT = bHold_(); V.baN = 1.2; if (f) { if (f.grab) release(f); f.trail = null; f.path = null; } sfx('slam', p, 1); tell(p, left2_() ? 'A steel bar, in two brackets. On the other side you can hear Theo, telling him that they have all gone that way.' : 'A steel bar, in two brackets. He tries the handle first. He was always very well brought up.', 4.8); brandtGoal();
+    F.b_bar = 1; delete F.open_n_frt; V.barT = V.barM = bHold_(); V.baN = 1.2; V.baS = 0; if (f) { if (f.grab) release(f); f.trail = null; f.path = null; } sfx('slam', p, 1); tell(p, left2_() ? 'A steel bar, in two brackets. On the other side you can hear Theo, telling him that they have all gone that way.' : 'A steel bar, in two brackets. He tries the handle first. He was always very well brought up.', 4.8); brandtGoal();
   },
   b_drop(p) {
     const F = G.flags, V = G.v, f = thrU_(), m = may_(), n = npc('theo'), late = onS_(p) && G.party.find(a => a !== p && alive(a) && !a.saved && a.room === 'n_freight' && a.z < ROWZ + .4); if (V.crD) return; if (late && !f) return tell(p, `${late.c.short} is not through yet.`, 2.5); if (onS_(p)) { if (m && (m.room === 'n_ward' || m.room === 'n_freight' && m.z < ROWZ + .5)) bMay_(p); }
@@ -103,6 +104,8 @@ const bMay_ = p => { const n = may_(); if (!n || n.st === 'lie') return; if (n.t
 const gather_ = (room, L, ok = () => true) => { let j = 1; for (const a of G.party) if (alive(a) && !a.saved && ok(a)) { const lead = a.i === G.v.mw, [x, z, y] = L[lead ? 0 : Math.min(L.length - 1, j++)]; if (a.st === 'down') { Act.set(a, 'free'); a.hp = Math.max(a.hp, a.mhp * .3); } if (a.by) release(a.by); bring_(a, room, x, z, y); } };
 
 Object.assign(Late, {
+  b_bedt(far) { for (const q of us_()) if (q.room === 'n_freight') tell(q, far ? 'He is not coming. He has stopped at her bed. You can hear him putting the blanket straight.' : 'He has stopped on the other side of it. He is trying to remember what it is called.', 4.5); },
+  b_stamp(i) { const p = G.party[i], M = mound_(), V = G.v; if (!p || p.st !== 'stomp' || p.room !== 'n_car' || !armOver_(M) || hyp(p.x - MND.arm[0], p.z - MND.arm[1]) > 1.6) return; sfx('crunch', p, 1); sfx('splash', p, .5); Fx.go('spray', 'n_car', MND.arm[0], .14, MND.arm[1], Math.sin(p.yaw) * .5, Math.cos(p.yaw) * .5, 7); hurtFoe(M, 17, p, { part: -1, quiet: 1 }); if (!V.stN) { V.stN = 1; if (armOver_(M)) tell(p, 'It does not let go. But it notices.', 2.6); } },
   /* --- the station --- */
   b_hear(n) { const F = G.flags; if (F.kid) return; const at = at3_('p_hall', -2.86, 8.5, .3); sfx('breath', at, 1.2); after(.35, 'sfx', 'skit', 'p_hall', -2.86, 8.5, .7); if (!n) for (const a of us_()) if (a.room === 'p_hall') tell(a, 'Somebody sneezes, quite near. There is nobody there.', 3.5); },
   b_tug(k, i) {
@@ -193,7 +196,7 @@ Object.assign(Late, {
   },
   b_hoist(i) { const F = G.flags, V = G.v, p = G.party[i]; if (F.b_hoist) return; F.b_hoist = 1; for (const a of G.party) if (a.stn === 'n_crane') Post.leave(a); if (p) tell(p, 'It hangs over the gap, and it turns a little. You can walk underneath it. The switch is on the same chain, and it can be reached from both sides.', 5); brandtGoal(); },
   b_land() {
-    const F = G.flags, V = G.v, f = thrU_(), at = at3_('n_freight', GAPX, ROWZ), by = G.party[V.crI] || us_()[0]; sfx('slam', at, 2); sfx('smash', at, 1.6); Fx.go('quake', 'n_freight', 1.9); Fx.go('bits', 'n_freight', GAPX, .5, ROWZ, [.5, .42, .28], 40); Fx.go('mist', 'n_freight', GAPX, .4, ROWZ, [.34, .32, .28], 18, .45);
+    const F = G.flags, V = G.v, f = thrU_(); if (!f && !V.crE) { V.crE = 1; after(.24, 'b_land'); return; } /* nobody's shoulders in the way: it has further to go */ V.crL = 1; const at = at3_('n_freight', GAPX, ROWZ), by = G.party[V.crI] || us_()[0]; sfx('slam', at, 2); sfx('smash', at, 1.6); Fx.go('quake', 'n_freight', 1.9); Fx.go('bits', 'n_freight', GAPX, .5, ROWZ, [.5, .42, .28], 40); Fx.go('mist', 'n_freight', GAPX, .4, ROWZ, [.34, .32, .28], 18, .45);
     for (const a of G.party) if (a.room === 'n_freight' && able(a) && Math.abs(a.x - GAPX) < .8 && Math.abs(a.z - ROWZ) < .75) { hurtPerson(a, 34, 0, at, { force: 1 }); a.z = onS_(by) ? ROWZ + 1.0 : ROWZ - 1.0; } for (const q of [...G.foes]) if (q !== f && q.room === 'n_freight' && q.st !== 'dead' && !FOE[q.ty].boss && Math.abs(q.x - GAPX) < .9 && Math.abs(q.z - ROWZ) < .8) killFoe(q, by, 1);
     if (f) { V.crO = 1; V.crK = bPin_(); mark('crate'); if (f.grab) release(f); Object.assign(f, { st: 'down', t: 0, dur: 1e9, x: GAPX + .05, z: ROWZ + .15, yaw: 0, fall: 1, path: null, trail: null, pinz: 1, poise: 0 }); f.hp = Math.max(f.hp - f.mhp * .3, f.mhp * .3); sfx('crunch', at, 1.9); sfx('roar', at, 1.3); Fx.go('splash', 'n_freight', GAPX, .5, ROWZ, [.24, .02, .012], 40); tellAll('Half a ton of press for the tablets. It does not stop when it gets to him. It only stops when it gets to the floor.', 4.5); }
     else { V.crK = [26, 20, 16, 13][DF().set]; tellAll(tho_() && tho_().room === 'n_freight' ? 'It comes down in the gap, and there was nobody under it. He looks at it. Then he puts his shoulder to it.' : 'It comes down in the gap, and it stays there.', 4); } brandtGoal();

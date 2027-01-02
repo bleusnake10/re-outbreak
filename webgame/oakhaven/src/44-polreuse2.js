@@ -86,13 +86,14 @@ reuse('n_freight', 'l_works', {
     /* overhead: a rail right across, and a hoist that runs on it. The hoist is 69-pol2-parts.js */
     { const st = S(0x6a5320, P.metal, .5, { m: .3 }), fr = LM.frame; for (const x of [-3.6, -.6, 2.4, 5.4]) { o.box(x, 4.16, .45, .10, .12, 2.72, fr, .008); o.box(x, CRAY + .10, ROWZ, .14, .06, .16, fr, .006); } o.box(1.45, CRAY, ROWZ, 11.0, .12, .10, st, .008); for (const s of [-1, 1]) o.box(1.45, CRAY - .05, ROWZ + s * .09, 11.0, .025, .10, st, .004); for (const x of [-4.02, 6.92]) o.box(x, CRAY - .12, ROWZ, .06, .26, .24, fr, .01); }
     /* the flex the buttons hang on */ k.lead([[-.95, CRAY - .06, ROWZ], [-.60, 3.5, ROWZ], [-.42, 2.5, ROWZ], [-.40, 1.96, ROWZ]], .014, 0x161614);
+    /* two hooks for a bar, one on either side of the door to the ward. They are on this side of it */ for (const s of [-1, 1]) k.on('N', -3.2 + s * .865, .98, m => { const c = S(0x4a4e4c, P.metal, .5, { m: .35 }); m.box(0, 0, .006, .11, .26, .012, c, .004); m.box(0, .060, .050, .060, .016, .090, c, .003); m.box(0, .060, .100, .060, .115, .014, c, .003); for (const y of [.032, .228]) for (const x of [-.033, .033]) m.rod([x, y, .010], [x, y, .020], .0105, .0095, mats.steel, 6); });
     /* beside the shutter: up, and a hole where DOWN used to be */ k.on('S', SBUT_[0], 1.08, m => { const c = S(0x3c4644, P.metal, .46, { m: .4 }); m.box(0, 0, .045, .15, .30, .09, c, .012); m.box(0, .02, .0915, .115, .26, .004, S(0xa8841e, P.smooth, .5), .001); m.rod([0, .20, .09], [0, .20, .112], .030, .028, S(0x1f6a34, P.smooth, .3, { e: .55 }), 22); m.rod([0, .09, .0935], [0, .09, .0945], .026, .026, mats.black, 20); m.pipe([[0, .30, .035], [0, .8, .035], [0, 2.3, .035]], .012, c, 9); });
     /* somebody took off a good coat, and folded it, and did not come back for it */ k.live({ on: 'b_kc' }, (q, m) => coat_(m, 6.93, 1.62, -3.35, -PI / 2, 0x8d9096));
     /* the watchman's lamp, on the end of the counter, still pointing at what he was told to watch */ fieldlamp_(o, 3.72, .975, -3.85, -.44, 9);
     k.sign('b_mani', 'N', 5.25, 1.72, 1.12, .80, .10, .03); k.sign('a_shield', 'N', .9, 2.75, 1.2, 1.2, .14, .05); k.sign('u_line', 'S', -1.6, 2.0, 2.4, .66, .10, .03);
     k.body(-1.9, -2.2, 1.9, 'w_merc', 1); k.R.dead[k.R.dead.length - 1].off = 'dr_frt1'; k.pool(-2.1, -2.6, .5, 0x340706, 0, .8); k.body(5.5, -2.2, -2.4, 'w_docB', 0); k.pool(5.3, -2.4, .45, 0x340706, 0, 1.5); k.smear('k_claw', 'W', -2.9, 2.2, .6, 1.0, 'bare'); k.shells(-1.2, -1.2, 1.1, 20, 4); k.papers(3.2, .012, -2.2, 5, 1.6); k.trolley(-2.5, 3.6, .3);
     /* two of the ice cans, out of the way of the lane behind the tank */ for (let i = 0; i < 2; i++) o.at(-2.44 + i * .38, 0, 4.60, .07 * i - .03, m => icecan_(m)); k.solid(-2.25, 4.60, .86, .60, 1.1);
-    /* this side of it nobody has walked since it was shut */ k.crate(-3.5, 2.9, .7, .6, .15); k.drum(4.9, 4.3, 0x3a4a50);
+    /* this side of it nobody has walked since it was shut */ k.drum(4.9, 4.3, 0x3a4a50);
   }
 });
 LINKS.push(

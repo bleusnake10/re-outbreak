@@ -8,7 +8,7 @@ const may_ = () => { const n = npc('maya'); return n && n.st !== 'gone' ? n : nu
 /* down there by the books: these are the rooms that stay up here when the shelf shuts */
 const UPPER_ = ['p_hall', 'p_lock', 'p_arms', 'p_break', 'p_cells', 'p_squad', 'p_chief', 'p_yard'], BKEY_ = ['pendant', 'plasma', 'wardkey', 'antiv', 'gcase'];
 /* how long she has, once it has started; how long the doors hold; how long he lies under half a ton */
-const bIll_ = () => [0, 420, 360, 310][DF().set] * (alone_() ? 1.1 : 1), bHold_ = () => [26, 20, 15, 12][DF().set] * (alone_() ? 1.15 : 1), bPin_ = () => [150, 115, 90, 75][DF().set] * (alone_() ? 1.2 : 1), bBack_ = () => [26, 34, 40, 46][DF().set];
+const bIll_ = () => [0, 420, 360, 310][DF().set] * (alone_() ? 1.1 : 1), bHold_ = () => [110, 84, 62, 50][DF().set] * (alone_() ? 1.2 : 1), bPin_ = () => [150, 115, 90, 75][DF().set] * (alone_() ? 1.2 : 1), bBack_ = () => [26, 34, 40, 46][DF().set];
 /* where things are in the ward: her bed, his bed, the bench, and the thing that goes round */
 const WB_ = { kid: [-3.9, -2.35], theo: [-.02, -2.35], up: [-2.85, -1.70], tst: [.85, -1.60], ben: [4.60, 2.25] };
 /* in the cold store: the rack with the one bottle on it, and the edge that the case is hung up on */
@@ -29,7 +29,7 @@ function brandtGoal() {
   if (F.theo) s = F.b_str ? 'See to them both' : 'Get the straps off him';
   if (F.ill) s = F.g_plasma || F.b_set ? F.b_set ? F.filled ? F.clear ? 'Give it to her' : F.b_sp ? 'It wants to go round until it is clear' : 'Put it in the spinner, and balance it' : 'At the white bench: fill the glass' : have_e('pendant') ? 'Set it all up on the white bench in the ward' : 'You want the pendant as well' : 'Bottle eleven is in the cold store, across the passage. She has not got very long';
   if (F.well) s = 'Out by the freight door, and bolt it behind you';
-  if (F.seen_n_freight) s = F.b_hoist || V.crD ? V.crD ? V.crX || V.crO ? 'The shutter to the platform. The button is beside it' : 'The shutter to the platform. The button is beside it' : 'Go through underneath it. Then let go of it, when there is somebody under it who deserves it' : 'There is a packing case in the gap, and it is the size of a car. There is a hoist';
+  if (F.seen_n_freight) s = !F.b_bar && !F.b_broke && !(tho_() && tho_().room === 'n_freight') ? 'There is a steel bar beside the door. Put it across, before he remembers about doors' : F.b_hoist || V.crD ? V.crD ? V.crX || V.crO ? 'The shutter to the platform. The button is beside it' : 'The shutter to the platform. The button is beside it' : 'Go through underneath it. Then let go of it, when there is somebody under it who deserves it' : 'There is a packing case in the gap, and it is the size of a car. There is a hoist';
   if (F.seen_p_train) s = F.b_met ? F.b_theo === 'leave' && !F.b_back ? 'Get on the train. Or open the light door, and go back for your brother' : 'Get everybody on the train' : 'There is a lamp on, in the cab. Go and see who it is';
   if (F.aboard) s = F.cburst ? F.pin ? 'Let him go' : V.slack > 0 ? 'Pull the pin. Now, while it is slack' : V.pinN ? `The pin has come up ${V.pinN > 1 ? 'two notches. There is one more' : 'one notch. There are two more'}. Hold the brake again` : 'Hold the brake, until the coupling goes slack. Then pull the pin' : 'Sit down. It is all right now';
   return goal(s);
@@ -43,7 +43,7 @@ SCN.brandt = {
   get noBoss() { const F = G && G.flags || {}, all = ['p_hall', 'p_lock', 'p_arms', 'p_break', 'p_cells', 'p_squad', 'p_chief', 'p_yard', 'p_cable', 'n_hang', 'n_spine', 'n_ctrl', 'n_cold', 'p_train', 'n_car', 'p_lift', 'p_cage']; return F.th2 ? [...all, 'p_sewer'] : [...all, 'n_ward', 'n_freight']; },
   noSpawn: ['p_yard', 'p_break', 'p_chief', 'p_cable', 'p_sewer', 'n_hang', 'n_ctrl', 'n_cold', 'n_ward', 'n_freight', 'p_train', 'n_car', 'p_lift', 'p_cage'], noRoam: ['p_yard', 'p_lock', 'p_break', 'p_chief', 'p_cable', 'p_sewer', 'n_hang', 'n_ward', 'n_freight', 'n_car', 'p_lift', 'p_cage'],
   looks: ['theob', 'maya', 'mayab', 'pike', 'x_pike', 'marcus', 'kira', 'tanner', 'x_tanner', 'w_townA', 'w_townB', 'w_townC', 'w_townD', 'w_townE', 'w_townF', 'w_copA', 'w_copB', 'w_copC', 'w_merc', 'w_mercB', 'w_docA', 'w_docB', 'w_inmate', 'loper'], also: ['enfor', 'thornA', 'thornB', 'docA', 'docB', 'merc', 'inmate'],
-  parts: ['dome', 'shutgone', 'b_wet', 'b_out', 'books', 'pikegone', 'b_up', 'b_str', 'b_ill', 'wbreak', 'hole', 'b_cold', 'b_th1', 'b_kc', 'b_kid', 'well'], aim: () => brandtGoal(),
+  parts: ['dome', 'shutgone', 'b_wet', 'b_out', 'books', 'pikegone', 'b_up', 'b_str', 'b_ill', 'wbreak', 'hole', 'b_cold', 'b_th1', 'b_kc', 'b_kid', 'well', 'orrgo'], aim: () => brandtGoal(),
   get lost() { return G && G.flags && G.flags.gone ? 'He has got her back. She was the only thing that he ever wanted to keep, and nobody has been able to say that he did not keep her.' : 'In the morning somebody comes round with a list, and there is nobody on it who has not been counted.'; },
 
   intro: [

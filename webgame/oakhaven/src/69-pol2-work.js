@@ -51,7 +51,7 @@ function crPose(V) {
 BENCH.n_crane = {
   at: [CRC0[0], CRC0[1], ROWZ, PI, 0], size: [8.0, 3.95], f: 54, dmax: 5.7, eye: [-.03, .07], lit: 6, n: 'The hoist', h: 'Clear what is standing on the big case, and lift it. Nothing heavy will stand on anything light.',
   say(F, V) { const L = Bench.lay('n_crane'), s = Bench.st('n_crane'); return crBusy(V) ? 'It is moving.' : !s.slice(0, L.n - 1).includes(1) ? 'There is nothing on it. Lift it.' : null; },
-  make(rg, hard) { const L = { n: CRN_[hard], cap: CRC_[hard] }, [lo, hi] = [[2, 2], [3, 3], [4, 4], [5, 6]][hard], D = [...crFar(L)].filter(([, d]) => d >= lo && d <= hi).map(([k]) => k).sort(); if (!D.length) throw new Error('crane'); return { ...L, s0: [...D[Math.floor(rg() * D.length)]].map(Number) }; },
+  make(rg, hard) { const L = { n: CRN_[hard], cap: CRC_[hard] }, [lo, hi] = [[2, 2], [3, 3], [4, 4], [4, 5]][hard], D = [...crFar(L)].filter(([, d]) => d >= lo && d <= hi).map(([k]) => k).sort(); if (!D.length) throw new Error('crane'); return { ...L, s0: [...D[Math.floor(rg() * D.length)]].map(Number) }; },
   first: L => [...L.s0, 0],
   won: (L, s) => !!s[L.n - 1],
   parts(L, s, F, V) {

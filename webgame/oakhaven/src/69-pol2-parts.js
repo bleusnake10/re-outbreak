@@ -20,6 +20,8 @@ Object.assign(Dyn, {
   brkw: () => mesh('b_brkw', () => { const b = new MB(), ir = S(0x8a2a1a, P.metal, .42, { m: .3 }), dk = S(0x2a3132, P.metal, .46, { m: .45 }); hoop_(b, 0, 0, 0, .215, .0165, ir, 1, 40, 10); for (let i = 0; i < 5; i++) { const a = i * TAU / 5; b.rod([Math.cos(a) * .035, -.012, Math.sin(a) * .035], [Math.cos(a) * .205, 0, Math.sin(a) * .205], .013, .010, ir, 10); } b.rod([0, -.045, 0], [0, .022, 0], .046, .040, ir, 22); b.rod([0, .022, 0], [0, .040, 0], .020, .018, dk, 6); b.rod([.205, .010, 0], [.205, .028, 0], .016, .016, dk, 12); b.rod([.205, .028, 0], [.205, .125, 0], .0145, .0125, S(0x6a4a26, P.wood, .4), 14); return b; }),
   /* an inch and a half of steel, with a ring on it */
   cpin: () => mesh('b_cpin', () => { const b = new MB(), st = S(0x7c807a, P.metal, .30, { m: .6 }); b.rod([0, -.36, 0], [0, .040, 0], .034, .034, st, 22); b.rod([0, .040, 0], [0, .062, 0], .052, .050, st, 24); b.rod([-.030, .078, 0], [.030, .078, 0], .010, .010, st, 10); hoop_(b, 0, .135, 0, .062, .0095, st, 2, 26, 8); return b; }),
+  /* two yards of inch-and-a-half bar. v: what has been done to it so far; 9, when he had finished with it */
+  dbar: v => mesh('b_dbar' + v, () => { const b = new MB(), h = [0, .022, .060, .115, .185][v] ?? .52, st = S(0x8a3a22, P.metal, .46, { m: .3 }), br = S(0x8a8c86, P.metal, .30, { m: .6 }), L = .97 - h * h * .9, R_ = []; for (let i = 0; i <= 26; i++) { const u = -1 + i / 13, x = u * L, z = h * (1 - Math.abs(u) ** (v > 5 ? 1.15 : 1.5)); R_.push({ p: [x, 0, z], r: [.025, .025], u: [0, 1, 0], v: [0, 0, 1], k: 24, st: Math.abs(u) > .90 || v > 2 && Math.abs(u) < .10 ? br : st }); } b.loft(R_, 12, 1); return b; }),
   carlamp: () => mesh('b_carlamp', () => { const b = new MB(); b.hose([[0, 0, 0], [0, -.10, 0], [0, -.26, 0]], .007, mats.black, 7); b.lathe(0, 0, [[.012, -.24], [.030, -.255], [.040, -.285], [.128, -.335], [.132, -.345], [.120, -.338], [.036, -.300], [.001, -.296]], S(0x2c4448, P.metal, .4, { m: .25 }), 26, 0); b.ball(0, -.345, 0, .040, LAMP(0xffd6a0, 8), 14, 10, 1.15); for (let i = 0; i < 3; i++) { const a = i * PI / 3, c = Math.cos(a) * .070, s = Math.sin(a) * .070; b.pipe([[c, -.33, s], [c * .95, -.39, s * .95], [c * .4, -.425, s * .4], [-c * .4, -.425, -s * .4], [-c * .95, -.39, -s * .95], [-c, -.33, -s]], .0032, mats.steel, 6); } return b; }),
   bookbay: () => mesh('b_bookbay', () => { const b = new MB(); bookbay_(b, BOOKW, 40); return b; })
 });
@@ -51,6 +53,12 @@ SCN.brandt.draw = (r, sc, add, dt, time) => {
 
   /* she let go of it when she fell, and it stopped at the edge */
   if (r === 'n_cold' && F.b_cas && !F.b_case) add(itemMesh('gcase'), M4.trs(CEDGE_[0], .035, CEDGE_[1] + .12, .10, .55, -.16, 1.3));
+
+  /* across the door, in two brackets. Before that it stands beside it, and afterwards it is no use to anybody */
+  if (r === 'n_freight') {
+    const q = F.b_bar && V.barM ? 1 - V.barT / V.barM : 0; if (F.b_bar && V.baN > (T.baN ?? 9)) T.baJ = 1; T.baN = V.baN ?? 9; const j = T.baJ = damp(T.baJ || 0, 0, 9, dt), w = (.010 + .022 * q) * j * Math.sin(time * 70);
+    add(Dyn.dbar(F.b_broke ? 9 : F.b_bar ? Math.min(4, Math.max(0, Math.floor((q - .34) * 7))) : 0), F.b_broke ? M4.trs(-2.55, .026, -3.75, 0, .7, 0) : F.b_bar ? M4.trs(-3.2, 1.085 + w * .6, -4.862 + .035 * j * (.4 + q), 0, w * .3, w * .5) : M4.trs(-4.30, .965, -4.80, 0, 0, PI / 2 - .05));
+  }
 
   if (r === 'n_ctrl') { const q = F.call || V.ringT > 0 ? .7 + .3 * Math.sin(time * 9) * Math.sin(time * 5.3) : .45; lit(RBUT_[0], 1.12, RBUT_[1] - .42, 1.1, [1.3 * q, .78 * q, .30 * q]); }
 

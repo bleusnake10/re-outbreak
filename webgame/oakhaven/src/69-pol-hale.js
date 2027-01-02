@@ -289,7 +289,8 @@ SCN.hale = {
     o.push(F.enfdead || F.blk0 && F.blk1 ? 'What came through the roof is lying under a good deal of concrete, and it is getting warm again.' : 'Something is walking about in the cold, from one end to the other, and it has begun to try the doors.');
     o.push(F.gave === 'rounds' ? 'A bicycle courier has ten rounds in her jacket pocket, and nothing to fire them out of. She has decided to be pleased about it.' : F.gave ? 'A bicycle courier has a police dressing round her hand, and she has got a window open.' : F.elena ? 'A bicycle courier is going round the building, trying the windows. She is counting them.' : 'Nobody answered the front door.'); return o;
   },
-  tale: (F, V, won) => ({ act2a: won ? 1 : 0, h_tan: F.tanfix ? 'fixed' : F.tal === 'in' ? 'in' : 'out', h_gun: F.rtaken ? 1 : 0, h_fuse: F.fuse || 'none', h_enf: F.hole ? 'hole' : F.enfdead ? 'shot' : 0, h_train: F.train || 'wait', h_gave: F.gave || 0, h_case: F.fell || 0, h_kira: F.kira ? 1 : 0, h_front: F.elena ? 1 : 0 }),
+  /* a night that was lost never happened: whoever comes after it finds what the last good one left */
+  tale: (F, V, won) => !won ? {} : ({ act2a: 1, h_tan: F.tanfix ? 'fixed' : F.tal === 'in' ? 'in' : 'out', h_gun: F.rtaken ? 1 : 0, h_fuse: F.fuse || 'none', h_enf: F.hole ? 'hole' : F.enfdead ? 'shot' : 0, h_train: F.train || 'wait', h_gave: F.gave || 0, h_case: F.fell || 0, h_kira: F.kira ? 1 : 0, h_front: F.elena ? 1 : 0, chest: (V.chest || []).filter(i => i && !['key', 'personal'].includes(ITEMS[i.k].type)).map(i => ({ k: i.k, n: i.n })) }),
   objs(p, add, F, r) { const V = G.v; for (const T of HTODO_) if ((!T.r || T.r === r) && T.ok(F, V, p)) { const q = T.at ? T.at(F, V, p) : [T.x, T.z]; if (q) add(q[0], q[1], T.q || 1.15, typeof T.l === 'function' ? T.l(p, F, V) : T.l, w => doIt_(w, T), T.pri); } },
   job: a => haleJob_(a), draw() { }, zero() { }
 };

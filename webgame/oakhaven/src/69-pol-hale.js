@@ -114,7 +114,11 @@ SCN.hale = {
     lifttop: { msg: () => G.flags.ridden ? 'The shaft goes up into the dark. There is no lift in it.' : G.flags.called ? 'You can hear it. It is in no hurry.' : 'A gate, and behind it a shaft. There is a slot for a card, and a red lamp.' },
     liftfoot: { msg: 'Not while it is moving.' },
     cold: { when: () => !!G.flags.netpow, msg: 'COLD STORE. It is as thick as a mattress, and it opens by motor. There is no current.' },
-    light: { msg: 'Steel, and the height of the tunnel. There is no handle. Beside it is a table with little mirrors on it, and one of them has been taken away.' }
+    light: { msg: 'Steel, and the height of the tunnel. There is no handle. Beside it is a table with little mirrors on it, and one of them has been taken away.' },
+    hang: { msg: 'HANGING STORE. It is bolted on the other side. Something in there is going round and round on a hook.' },
+    ward: { msg: 'OBSERVATION. Locked. There is light under it, and it is the yellow of four in the afternoon, in June.' },
+    plat: { msg: 'FREIGHT. Shut, from the other side, and there is a good deal of freight leaning on it.' },
+    books: { msg: 'It is a shelf.' }
   },
 
   posts: {

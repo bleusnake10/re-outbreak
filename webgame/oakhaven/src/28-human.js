@@ -31,6 +31,7 @@ const DRESS = {
   tanner: { ...OPD_, skin: 0xf0e2d8, hair: 0x9c988f, iris: 0x74889a, stub: 1, beard: [.007, 0x8f8b82], s: .99 },
   kira: { skin: 0xf6ebe3, hair: 0xb59a68, iris: 0x7f9aa6, top: [0x6b6e74, .92], legs: [0x33353b, .92], lapel: [0x5f6268, .92], shirt: [0x17181b, .94], tie: [0x17181b, .94], metal: [0x2b2c2e, .4], shoe: [0x0f0f10, .28], glove: [0x131314, .42, .022], s: .985 },
   thorne: { skin: 0xeadfd6, hair: 0x5b544b, iris: 0x7f9480, top: [0xb3b4aa, .92], legs: [0x3b3a3c, .92], shirt: [0x8f9a9c, .92], tie: [0x38423a, .8], shoe: [0x17130f, .36], stub: .9, s: 1.012 },
+  thornA: { skin: 0xb9ada2, hair: 0x4a443c, iris: 0xc8a860, top: [0xa6a69b, .92], legs: [0x343336, .92], shirt: [0x868f90, .92], tie: [0x38423a, .8], shoe: [0x17130f, .36], stub: 1, s: 1.03 },
   maya: { skin: 0xf6e8de, hair: 0x5a3d28, iris: 0x6a7f86, top: [0x7a3a2c, .95], legs: [0x34405a, .92], shoe: [0x9c9a90, .75], s: .765 },
   /* the relief column */
   mateo: { ...RELIEF_, skin: 0xe2c4ac, hair: 0x17120f, iris: 0x35241a, glove: [0x2b2a26, .85, .012, 1], beard: [.011, 0x1a1411], stub: 1, s: 1.055 },

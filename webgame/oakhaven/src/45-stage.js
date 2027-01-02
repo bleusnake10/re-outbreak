@@ -14,9 +14,9 @@ const Stage = {
   /* the chip has forgotten what this room looks like. Only its shapes are made again: who sits where, and what has been moved, stays as it is */
   rekit(s) { const R = s.R, { dead, live } = R, k = new RoomKit(s.id, R), q = R.live; R.build(k); k.dress(); k.safe_(); k.frames(); NightPrint.decorate(k, s.id); live.forEach((l, i) => { l.o = R.live[i] ? R.live[i].o : new MB(); l.t = R.live[i] ? R.live[i].t : new MB(); }); R.dead = dead; R.live = live; for (const e of ['o', 't', 'c', 'f', 'w']) s.kit[e] = k[e]; },
   forget() { for (const k in this.cache) { const s = this.cache[k]; s.up = 0; s.item = s.walls = s.back = s.glass = s.cones = null; for (const l of s.R.live) l.mo = l.mt = null; } this.leaves = {}; },
-  leaf(L) { const k = L.style + (L.w || 1.1) + (L.skin || ''); if (!(k in this.leaves)) { const b = buildLeaf(L.style, (L.w || 1.1) - .06, doorH(L), undefined, L.skin); this.leaves[k] = b && R3.gl ? R3.mesh(b) : null; } return this.leaves[k]; },
+  leaf(L) { const k = L.style + (L.w || 1.1) + (L.hh || '') + (L.skin || ''); if (!(k in this.leaves)) { const b = buildLeaf(L.style, (L.w || 1.1) - .06, doorH(L), undefined, L.skin); this.leaves[k] = b && R3.gl ? R3.mesh(b) : null; } return this.leaves[k]; },
   /* a pair of doors: each half hangs from its own side */
-  half(L) { const k = L.style + (L.w || 1.1) + (L.skin || '') + 'h'; if (!(k in this.leaves)) this.leaves[k] = [0, 1].map(i => R3.gl ? R3.mesh(buildLeaf(L.style, (L.w || 1.1) - .06, doorH(L), i, L.skin)) : null); return this.leaves[k]; },
+  half(L) { const k = L.style + (L.w || 1.1) + (L.hh || '') + (L.skin || '') + 'h'; if (!(k in this.leaves)) this.leaves[k] = [0, 1].map(i => R3.gl ? R3.mesh(buildLeaf(L.style, (L.w || 1.1) - .06, doorH(L), i, L.skin)) : null); return this.leaves[k]; },
   ht(s, x, z) { return s.R.ht ? s.R.ht(x, z) : 0; },
   /* throw away the meshes of a finished scenario */
   drop(keep) { for (const k in this.cache) if (!inScn(k, keep)) { const s = this.cache[k]; if (s.up) for (const q of [s.item, s.glass, s.cones, s.back, ...Object.values(s.walls), ...s.R.live.flatMap(l => [l.mo, l.mt])]) if (q) R3.freeMesh(q.mesh); delete this.cache[k]; } },

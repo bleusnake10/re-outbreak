@@ -43,7 +43,7 @@ const horn_ = (b, pts, r, st, o = {}) => {
 const BIG_ = {
   apex: { pleats: 5.0, belt: .050, strap: 0x2b2c29, seed: 5 },
   enfor: { blouse: .55, pleats: 4.6, tall: .104, cw: .70, long: .22, belt: .074, strap: 0x15120f, dry: 1, glove: 1, dress: 'storm', seed: 41 },
-  thornB: { pleats: 5.5, belt: .040, strap: 0x17130f, dry: 1, seed: 23 },
+  thornB: { pleats: 5.5, belt: .040, strap: 0x17130f, dry: 1, dress: 'storm', seed: 23 },
   nemx: { blouse: .95, pleats: 6.2, tall: .090, cw: 1.1, belt: .066, strap: 0x17110c, dress: 'hunter', seed: 9 }
 };
 const Giant = {
@@ -299,6 +299,8 @@ const Giant = {
 };
 /* which body each of the big ones wears */
 const GIANT_ = { apex: 'apex', enforcer: 'enfor', thorne: 'thornB', nemesis: 'nemx' };
+/* and the one of them who starts as a man, and how tall he is then */
+const FIRST_ = { thorne: ['thornA', 1.10, 'thornB'] };
 /* a piece of what he was wearing: five shapes, each torn along its own threads, and a seam or a button left on it */
 const ragMesh = (k, n) => mesh('rag' + k + n, () => {
   const b = new MB(), rg = mulberry(61 + n * 7 + k), L = [.34, .24, .40, .20, .30][n], W = [.075, .15, .05, .12, .095][n], st = k > 1 ? S(0x4a514e, 45, .40, { m: .5 }) : k ? S(0x181d16, 45, .44, { m: .5 }) : S(0x2e0c0b, 45, .84, { m: .5 }), N = 22, A = 9, P_ = [], e0 = [...Array(A + 1)].map(() => .66 + .40 * rg()), e1 = [...Array(A + 1)].map(() => .58 + .52 * rg());

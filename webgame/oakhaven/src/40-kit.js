@@ -14,7 +14,7 @@ const V = (r, g, b, k = 1) => [r * k, g * k, b * k];
 const LC = { bulb: k => V(1, .68, .36, k), tube: k => V(.80, .92, .70, k), moon: k => V(.42, .55, .72, k), fire: k => V(1, .42, .12, k), red: k => V(1, .10, .05, k), film: k => V(.80, .86, .92, k), sod: k => V(1, .56, .20, k) };
 
 const NOLEAF_ = s => ({ stair: 1, down: 1, ladder: 1, arch: 1, shutter: 1, gate: 1 })[s];
-const doorH = L => ({ shutter: 2.6, double: 2.4, glass: 2.5, gate: 3, ladder: 2.2 })[L.style] || 2.12;
+const doorH = L => L.hh || ({ shutter: 2.6, double: 2.4, glass: 2.5, gate: 3, ladder: 2.2 })[L.style] || 2.12;
 /* the builder handed to each room: solid mesh, transparent mesh, colliders */
 class RoomKit {
   constructor(id, R) { this.id = id; this.R = R; this.o = new MB(); this.t = new MB(); this.c = new MB(); this.f = new MB(); /* f: what is outside, which throws no shadow in here. w: what is fixed to each wall, which goes when the camera is behind it */ this.w = { N: new MB(), S: new MB(), W: new MB(), E: new MB() }; this.solids = []; this.shots = []; this.fr = {}; R.dead = []; R.live = []; }

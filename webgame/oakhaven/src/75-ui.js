@@ -142,7 +142,7 @@ const Select = {
   cover() { return (SCN[this.scn] || {}).cover || SCN.estate.cover; },
   /* a place measured from whoever is chosen: to their left, up, and towards the lens */
   at(x, y, z) { const [r, X, Z, Y] = Select.cover(), c = Math.cos(Y), s = Math.sin(Y); return [X + x * c + z * s, y + Stage.ht(Stage.get(r), X, Z), Z - x * s + z * c]; },
-  stage() { G = Game.blank('select'); G.scn = 'menu'; G.view = this.cover()[0]; this.crew = {}; Looks.need(this.cast()); Game.dark(); },
+  stage() { G = Game.blank('select'); G.scn = 'menu'; G.view = this.cover()[0]; this.crew = {}; Looks.need(this.cast()); Game.dark(); /* the signs in that room belong to another act than the ones of the title */ const pg = (SCN[this.scn] || {}).page || 1; if (pg !== Sheet.page) { const g = G; Game.soon(() => { if (G === g) Sheet.turn(pg); }); } },
   panel(n) { this.pn = n; for (const s of document.querySelectorAll('[data-p]')) s.hidden = s.dataset.p !== n; for (const b of document.querySelectorAll('[data-tab]')) b.classList.toggle('sel', b.dataset.tab === n); },
   party() { const P = Net.peers, rest = this.cast().filter(i => i !== this.id); return [{ id: this.id, ctl: 'me' }, ...rest.map((id, n) => P[n] ? { id, ctl: 'net', p: P[n] } : { id, ctl: 'ai' }).filter(q => q.p || !((SCN[this.scn].later || []).includes(q.id)))]; },
   taken() { return false; },

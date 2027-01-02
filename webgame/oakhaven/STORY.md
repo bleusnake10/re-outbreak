@@ -98,16 +98,23 @@ Oakhaven Police Department, in what was the Museum of Natural Science. Below it,
 
 What A leaves for B: the gun, the fuse, Tanner, the Enforcer, the train, and what is in the trunk.
 
-### 3. The Precinct: Brandt. The same night, 21:05. Elena
-1. In by the gap in the front doors. The dome is open, it rains inside. Small wet footprints that go nowhere.
-2. Squad room: Theo's file, and his voice on a tape. Brought here on 19 August, taken below.
-3. **Maya is in the walls.** The brass plan of the hot-air ducts: turn the dampers so that there is one way through, and it is the one to the Chief's office.
-4. **Pike** wants the pendant. *Give / talk / run.* Thorne comes through the wall for his daughter and takes the Chief on the way. Out behind the bookcase.
-5. Service gallery, storm drain: what the strike team dropped, and why the water is what it is. Thorne, the first form.
-6. The Undercroft as Marcus left it. The hanging store. The ward: **Theo, strapped down.** Get him out, or leave him.
-7. Maya falls ill. The antiviral, beside Theo's bed: fill, spin, light.
-8. The freight hall: Thorne, the second form, and a crane.
-9. **The train.** The third form fills the last car. Uncouple it.
+### 3. The Other Way Down. The same night, 21:05. Elena (Marcus, from the platform on)
+1. In by the window over the front doors. The dome is open, and it rains inside. Small wet footprints go up to a grating in the wall, and stop. Somebody is in there.
+2. **The hot-air ducts.** A brass plan in the locker room: turn the dampers so that there is one way through, and it is the one to the Chief's office. Two of them are
+stuck, because of what has been pushed into the gratings: a coat in the squad room, a blanket in the cells, with something on the other end of it (*pull / let go*).
+Theo's voice is on a tape in the squad room. He was given a cup of tea.
+3. **Maya** comes out in the Chief's office, and then the Chief does. He wants the pendant: *give it to him / talk / push the lamp over.* Thorne reaches through the wall
+for his daughter, and takes the Chief instead. Out behind the bookcase.
+4. Service gallery, city drain: what the strike team dropped, and why the water is what it is. Weights on a beam lift the flood door. Thorne, the first form, walks in under it.
+5. The hanging store: bring the one with the key along the rail. Then the Undercroft, as Marcus left it. The Enforcer is still in his hole, and his arm is two metres long.
+6. **The ward.** Theo, strapped down. Maya falls ill. Bottle eleven is in the cold store, with Theo's number on it. Fill, spin, give it to her. Thorne comes in by the
+window that was only ever painted on: *Theo on your shoulder / "Go," says Theo.*
+7. **The freight hall.** Thorne, the second form. A bar for the door, a hoist, five cases in the way of each other, and the sixth one is two tons. Lead him under it. Let go.
+8. **The platform.** Marcus. There is a minute in which you can go back for Theo, if you left him.
+9. **The last car.** The third form is everybody he has met that evening. Brake on until the coupling is slack, pin up one notch; three times, with an arm lying across it.
+Then the car rolls back down the hill, and he has still got hold of the edge: *let her talk to him / shoot the hand.*
+
+What is carried on: whether Theo is on the train, what became of the Chief and of Tanner, who has the case, and how her father let go.
 
 In both: text is dry, short, plain. The company's words for things are on the walls.
 

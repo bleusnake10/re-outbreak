@@ -5,7 +5,7 @@ const b = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftsha
 await p.addInitScript(() => { window.__shot = 1; }); await p.goto('file://' + (process.env.LS || new URL('../dist/oakhaven.html', import.meta.url).pathname)); await p.waitForFunction(() => window.__game && document.body.classList.contains('ready'), null, { timeout: 60000 });
 const out = await p.evaluate(only => {
   const g = __game, { Game, Stage, ROOMS, DOORS, SCN } = g, rows = [], bad = [], DT = 1 / 30; Game.hold = 1; Game.auto = 2; R3.render = () => { }; Opt.cam = 'fixed'; Opt.shake = false; let sd = 5; const rn = () => (sd = (sd * 16807) % 2147483647) / 2147483647;
-  for (const scn of Object.keys(SCN).filter(s => SCN[s].ord && (!only || s === only))) {
+  for (const scn of Object.keys(SCN).filter(s => only ? s === only : SCN[s].ord)) {
     Opt.walk = 'modern'; Game.start({ scn, diff: 'gentle', seed: 3, party: [{ id: SCN[scn].cast[0], ctl: 'me' }] }); const G = g.G, a = G.me; G.foes.length = 0; G.npcs.length = 0; G.god = 1;
     for (const r of Object.keys(ROOMS).filter(r => inScn(r, scn))) {
       const s = Stage.get(r), q = Cam.of(r), D = DOORS[r].map(d => [d.ix, d.iz]), P = [...D]; for (let i = 0; i < 9;) { const c = rn() * s.nw * s.nh | 0; if (!s.g[c]) { P.push([-s.W / 2 + (c % s.nw + .5) * .25, -s.D / 2 + ((c / s.nw | 0) + .5) * .25]); i++; } }

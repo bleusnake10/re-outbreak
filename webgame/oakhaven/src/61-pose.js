@@ -78,7 +78,7 @@ function posePerson(a, dt, time) {
   a.rig.solve(k, dt, a.x, a.y, a.z, a.yaw);
   Stride.ground(a,m,dt);
   Stride.weapon(a,m,w,dt,time);
-  Stride.follow(a,J.aR,dt); if (a.rig.s !== 1 && a.st === 'man' && a.pose !== 'talk') a.rig.level(a.x, a.y, a.z); if (a.st === 'man' && (HANDY[a.pose] || (Post.def(a.stn) || {}).tap) || a.st === 'hush' || a.st === 'hang' || a.st === 'prop' || a.st === 'work' && a.pose === 'grip') handsOn(a, time); grips(a, dt); if (a.rig.HB || People.on(a.id)) People.face(a, dt, time, 0);
+  Stride.follow(a,J.aR,dt); if (a.rig.s !== 1 && a.st === 'man' && a.pose !== 'talk') a.rig.level(a.x, a.y, a.z); if (a.st === 'man' && (HANDY[a.pose] || (Post.def(a.stn) || {}).tap) || a.st === 'hush' || a.st === 'hang' || a.st === 'prop' || a.st === 'sit' || a.st === 'work' && a.pose === 'grip') handsOn(a, time); grips(a, dt); if (a.rig.HB || People.on(a.id)) People.face(a, dt, time, 0);
 }
 /* how fast a handle goes round: the arm and the handle both read this. And how a receiver sits against a face */
 const CRKV = 5.6, HANDY = { crank: 1, phone: 1 }, axes_ = (X, Y, p) => { const n = v => { const l = Math.hypot(...v); return v.map(q => q / l); }; X = n(X); const k = X[0] * Y[0] + X[1] * Y[1] + X[2] * Y[2]; Y = n(Y.map((v, i) => v - X[i] * k)); return new Float32Array([...X, 0, ...Y, 0, X[1] * Y[2] - X[2] * Y[1], X[2] * Y[0] - X[0] * Y[2], X[0] * Y[1] - X[1] * Y[0], 0, ...p, 1]); };
@@ -91,6 +91,8 @@ function handsOn(a, time) {
   if (a.st === 'hush') return lay(8, M4.pt(W[J.head], .014, .096 / a.rig.s - .1125, .176), [-c * .92 + s * .38, 0, s * .92 + c * .38], [-c * .20 + s * .06, -.97, s * .20 + c * .06]);
   /* both of them on the blanket */
   if (a.st === 'prop') { const b = Math.sin(time * 1.1 + a.i) * .003; lay(5, at([.135, .815 + b, .33]), [.10 * c, 1, -.10 * s], [c * .62 - s * .62, .42, -s * .62 - c * .62]); return lay(8, at([-.15, .815 + b, .27]), [-.10 * c, 1, .10 * s], [-c * .62 - s * .62, .42, s * .62 - c * .62]); }
+  /* sitting, with a hand on each knee */
+  if (a.st === 'sit') { const z = a.rig.s || 1, b = Math.sin(time * 1.1 + a.x * 3) * .002; for (const [arm, hip, k] of [[5, J.tL, 1], [8, J.tR, -1]]) { const A = W[hip], B = W[hip + 1], q = .68 - .05 * k; lay(arm, [A[12] + (B[12] - A[12]) * q, A[13] + (B[13] - A[13]) * q + .088 * z + b, A[14] + (B[14] - A[14]) * q], [.16 * k * c, 1, -.16 * k * s], [k * .34 * c - .78 * s, .52, -k * .34 * s - .78 * c]); } return; }
   /* one hand in another */
   if (a.st === 'hang') return on(8, at([-.02, .235, .48]), -.02);
   if (a.pose === 'grip') { on(8, at([0, .225, .47]), .03); return on(5, at([.075, .20, .43]), .05); }
@@ -99,7 +101,7 @@ function handsOn(a, time) {
   if (a.pose !== 'crank') return; const C = P.crk || [-.14, .84, .42, 0, .10], A = time * CRKV, R = C[4]; on(C[0] > .12 ? 5 : 8, at([C[0] + (C[3] ? 0 : Math.sin(A) * R), C[1] + Math.cos(A) * R, C[2] + (C[3] ? Math.sin(A) * R : 0)]));
 }
 /* what each hand is doing, and the left one brought to whatever takes two */
-const EMPTY = new Set(['down', 'gone', 'help', 'held', 'work', 'hold', 'hide', 'sit', 'slumped', 'out', 'man', 'lean', 'hush', 'hang', 'lie', 'prop']), PALM = new Set(['help', 'held', 'hold', 'shove', 'work', 'down', 'duck', 'hang', 'lie', 'prop']), _open = { open: 1 }, _point = { point: 1 };
+const EMPTY = new Set(['down', 'gone', 'help', 'held', 'work', 'hold', 'hide', 'sit', 'slumped', 'out', 'man', 'lean', 'hush', 'hang', 'lie', 'prop']), PALM = new Set(['help', 'held', 'hold', 'shove', 'work', 'down', 'duck', 'hang', 'lie', 'prop', 'sit']), _open = { open: 1 }, _point = { point: 1 };
 function grips(a, dt) {
   const it = Bag.cur(a), k = it && !a.npc && !a.lean && !EMPTY.has(a.st) && !(a.clm && a.st === 'cross') && IM[it.k] ? it.k : null, h = k ? HOLD[k] : null, L = h && h.L, D = k && ITEMS[k], W = a.rig.W[J.hR], weak = a.hp < a.mhp * .2 && !a.aim; let on = 0;
   if (L && !weak && !(a.wave > 0) && (a.st === 'free' || a.st === 'swing')) on = L.gun || L.all ? !(a.bleed && !a.aim) : D.type === 'melee' ? a.st === 'swing' : a.aim; if (L) a.lh = L; const u = a.lw = damp(a.lw || 0, on ? 1 : 0, on ? a.st==='swing'?23:18 : a.st==='reload'?32:18, dt), q = a.lh;

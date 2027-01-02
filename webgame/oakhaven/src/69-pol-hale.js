@@ -1,7 +1,7 @@
 /* ---------- act two, the first half: the police station, and what is under it ---------- */
 const HWR_ = ['venus', 'mars', 'saturn'], wIn_ = F => HWR_.filter(k => F['in_' + k]).length, enf_ = () => G.foes.find(f => f.ty === 'enforcer' && f.st !== 'dead'), kira_ = () => { const k = who_('kira'); return k && alive(k) ? k : null; }, marc_ = () => { const k = who_('marcus'); return k && alive(k) ? k : null; };
 /* how long things take, from gentle to grim: the yard door, the shutters, the lift, the brakes, and a girl on a bicycle */
-const hDoorT_ = () => [12, 16, 19, 22][DF().set], hShutT_ = () => [200, 160, 130, 110][DF().set], hLiftT_ = () => [22, 28, 34, 40][DF().set], hAirT_ = () => [70, 85, 95, 105][DF().set], hWaitT_ = () => [30, 40, 50, 60][DF().set], RIDE_ = 26;
+const hDoorT_ = () => [12, 16, 19, 22][DF().set], hShutT_ = () => [200, 160, 130, 110][DF().set], hLiftT_ = () => [22, 28, 31, 32][DF().set], hAirT_ = () => [70, 85, 92, 98][DF().set], hWaitT_ = () => [30, 40, 50, 60][DF().set], RIDE_ = 26;
 /* the people at their desks: where each chair is, and who has not got up from it */
 const SQUAD_ = [[-4.3, -1.84, 0, 'w_copB'], [-1.15, -1.99, .15, 'w_copA'], [-4.45, .60, PI + .05, 'w_copC']], COLE_ = [5.85, -3.88, -.15, 'w_copC'];
 /* who is behind which bars. 0 Okoro, 1 Dot, 2 the lady, 3 five gentlemen off a bus */
@@ -36,7 +36,7 @@ function haleGoal() {
 SCN.hale = {
   n: 'The Fallen Precinct', ord: 2, act: 'Act II', page: 2, nofev: 1, time: '20:10', place: 'Oakhaven Police Department', start: 'p_yard', exit: 'p_train', d: 'Two months later. Oakhaven has been drinking the water. A young policeman comes in for his first night, and a woman with three passports is looking for her boyfriend.',
   cast: ['marcus', 'kira'], later: ['kira'], keep: ['kira', 'marcus'], cover: ['p_hall', 0, 3.0, 0], carry: { marcus: [['pistol', 12], ['bandage', 1]], kira: [['revolver', 6], ['bandage', 1]] },
-  crowd: ['w_townA', 'w_townB', 'w_copA', 'w_townE', 'w_townC'], at: [[1.4, .2, -1.66], [1.7, -1.0, -1.5]], fev: [0, 0, 0, 0], dmg: [.7, .9, 1, 1.15],
+  crowd: ['w_townA', 'w_townB', 'w_copA', 'w_townE', 'w_townC'], at: [[1.4, .2, -1.66], [1.7, -1.0, -1.5]], fev: [0, 0, 0, 0], dmg: [.7, .9, 1, 1],
   /* where it does not go. Until the mirror has been found it stays upstairs; if you leave the floor open behind you it takes the stair, after a while */
   get noBoss() { const F = G && G.flags || {}, V = G && G.v || {}; return ['p_break', 'p_yard', 'p_lock', 'p_cage', 'n_ctrl', ...(F.coldboss ? ['p_train'] : ['n_spine', 'n_cold', 'p_train', ...(F.floor && G.t - (V.downT || 1e9) > 16 ? [] : ['p_lift'])])]; },
   noSpawn: ['p_yard', 'p_lock', 'p_break', 'p_cells', 'p_chief', 'p_lift', 'p_cage', 'n_ctrl', 'n_cold', 'p_train'], noRoam: ['p_yard', 'p_lock', 'p_cells', 'p_lift'],
@@ -285,7 +285,7 @@ SCN.hale = {
     o.push(F.enfdead || F.blk0 && F.blk1 ? 'What came through the roof is lying under a good deal of concrete, and it is getting warm again.' : 'Something is walking about in the cold, from one end to the other, and it has begun to try the doors.');
     o.push(F.gave === 'rounds' ? 'A bicycle courier has ten rounds in her jacket pocket, and nothing to fire them out of. She has decided to be pleased about it.' : F.gave ? 'A bicycle courier has a police dressing round her hand, and she has got a window open.' : F.elena ? 'A bicycle courier is going round the building, trying the windows. She is counting them.' : 'Nobody answered the front door.'); return o;
   },
-  tale: (F, V, won) => ({ act2a: won ? 1 : 0, h_tan: F.tanfix ? 'fixed' : F.tal === 'in' ? 'in' : 'out', h_gun: F.rtaken ? 1 : 0, h_fuse: F.fuse || 'none', h_enf: F.enfdead ? 1 : 0, h_train: F.train || 'wait', h_gave: F.gave || 0, h_case: F.fell || 0, h_kira: F.kira ? 1 : 0, h_front: F.elena ? 1 : 0 }),
+  tale: (F, V, won) => ({ act2a: won ? 1 : 0, h_tan: F.tanfix ? 'fixed' : F.tal === 'in' ? 'in' : 'out', h_gun: F.rtaken ? 1 : 0, h_fuse: F.fuse || 'none', h_enf: F.hole ? 'hole' : F.enfdead ? 'shot' : 0, h_train: F.train || 'wait', h_gave: F.gave || 0, h_case: F.fell || 0, h_kira: F.kira ? 1 : 0, h_front: F.elena ? 1 : 0 }),
   objs(p, add, F, r) { const V = G.v; for (const T of HTODO_) if ((!T.r || T.r === r) && T.ok(F, V, p)) { const q = T.at ? T.at(F, V, p) : [T.x, T.z]; if (q) add(q[0], q[1], T.q || 1.15, typeof T.l === 'function' ? T.l(p, F, V) : T.l, w => doIt_(w, T), T.pri); } },
   job: a => haleJob_(a), draw() { }, zero() { }
 };

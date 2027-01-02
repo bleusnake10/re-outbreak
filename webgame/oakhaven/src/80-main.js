@@ -12,7 +12,7 @@ const Save = {
   /* after the worst has happened. On the gentlest setting, the last doorway; otherwise the last card */
   back() { const s = Store.get('save'), d = G && G.done; if (s && SCN[s.scn]) return this.load(s); const c = Store.get('cards', []).find(c => SCN[c.scn] && (!d || c.scn === d.scn)); if (c) this.load(c.d); else Select.start(); },
   load(data) {
-    const s = data || this.last(); if (!s || !SCN[s.scn]) return; UI.show('load'); Game.soon(() => { G = Game.blank('intro'); Object.assign(G, { scn: s.scn, diff: s.diff, endless: s.endless, t: s.t, kills: s.kills, flags: s.flags, v: s.v_, doors: s.doors, got: s.got, later: s.later, items: s.items, zones: s.zones }); Stage.drop(G.scn); G.party = s.party.map((p, i) => Object.assign(newPerson(p.id, p.ctl, i), p, { ifr: 2.5 })); for (const a of G.party) { while (a.inv.length < POCKETS) a.inv.push(null); for (const o of a.inv.splice(POCKETMAX)) if (o) drop(a.room, a.x, a.z, o.k, o.n); } G.me = G.party.find(a => a.ctl === 'me'); for (const f of s.foes) newFoe(f.ty, f.room, f.x, f.z, f); G.npcs = s.npcs.map((n, i) => Object.assign(newPersonLike(n.id), n)); foeId = Math.max(foeId, ...G.foes.map(f => f.id), 1) + 1000; Game.dress(); Game.cast(() => Game.begin(1)); });
+    const s = data || this.last(); if (!s || !SCN[s.scn]) return; UI.show('load'); Game.soon(() => { G = Game.blank('intro'); Object.assign(G, { scn: s.scn, diff: s.diff, endless: s.endless, t: s.t, kills: s.kills, flags: s.flags, v: s.v_, doors: s.doors, got: s.got, later: s.later, items: s.items, zones: s.zones }); Stage.drop(G.scn); G.party = s.party.map((p, i) => Object.assign(newPerson(p.id, p.ctl, i), p, { ifr: 2.5 })); for (const a of G.party) { while (a.inv.length < POCKETS) a.inv.push(null); for (const o of a.inv.splice(POCKETMAX)) if (o) drop(a.room, a.x, a.z, o.k, o.n); } G.me = G.party.find(a => a.ctl === 'me'); G.view = G.me.room; for (const f of s.foes) newFoe(f.ty, f.room, f.x, f.z, f); G.npcs = s.npcs.map((n, i) => Object.assign(newPersonLike(n.id), n)); foeId = Math.max(foeId, ...G.foes.map(f => f.id), 1) + 1000; Game.dress(); Game.cast(() => Game.begin(1)); });
   }
 };
 
@@ -133,7 +133,7 @@ const Game = {
     try { this.paint(dt); } finally { for (const [o, x, y, z, a] of B) { o.x = x; o.y = y; o.z = z; o.yaw = a; } }
   },
   paint(dt) {
-    const time = G.time, sh = ['intro', 'end', 'play'].includes(G.mode) && Intro.shot; let sc, blk = 0; if (!G.view || this.gone) return; if (this.busy) { R3.tend(12); return; } /* there is nothing to see behind the loading screen */
+    const time = G.time, sh = ['intro', 'end', 'play'].includes(G.mode) && Intro.shot; let sc, blk = 0; if (this.gone) return; if (this.busy) { R3.tend(12); return; } /* there is nothing to see behind the loading screen */ if (!G.view) return;
     if(G.mode==='title'&&(document.body.classList.contains('stillTitle') || UI.cur!=='title'||time%30<17.1 || time%30>29.8 || G.wait)){this.tt0=0; $('s-title').classList.remove('projection');R3.tend(10);return;}
     if (G.wait) G.black = 1; if (this.warm && this.warm.length && (G.mode === 'intro' || G.mode === 'play')) this.warm.shift()(); const R = ROOMS[G.view], deg_ = PI / 180;
     if(G.mode==='title')$('s-title').classList.toggle('projection',time%30>18.35&&time%30<27.5);

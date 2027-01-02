@@ -99,7 +99,7 @@ const Bag = {
 };
 /* who in this room, starting with whoever is asking, is carrying the thing? */
 const holder = (p, k) => [p, ...G.party].find(a => able(a) && a.room === p.room && Bag.find(a, k) >= 0);
-const spend = (p, k) => { const a = holder(p, k); if (!a) return null; Bag.take(a, Bag.find(a, k)); return a; };
+const spend = (p, k) => { const a = holder(p, k); if (!a) return null; const i = Bag.find(a, k), it = a.inv[i]; if (k === 'card' && it.n > 1) it.n--; /* one at a time, off the pile */ else Bag.take(a, i); return a; };
 
 /* ---------- particles and marks ---------- */
 const FXN = ['spray', 'mist', 'flash', 'mark', 'bits', 'splash', 'quake', 'scraps', 'flick'];

@@ -126,7 +126,7 @@ BENCH.rotor = {
   first: L => L.w.map(() => 0),
   won: (L, s) => s.every(h => h) && hyp(...rotU(L, s)) < .01,
   parts(L, s, F, V) {
-    const t = rotT(L, s), A = Bench.A.rotor, r = A && A.rot ? A.rot.r : [-t[1], t[0], 0], w = this.won(L, s), sp = V.spin ? (G.t - V.spin) : 0, an = V.spin && !F.clear ? -Math.min(sp * sp * 1.5, sp * 9) : 0, o = [{ id: 'rot', m: Wk.rotor(), p: [0, 0, 0], r: [-t[1], t[0], an], rate: V.spin ? 60 : 4.5 }], up = (x, y) => -(r[1] * x - r[0] * y), N = L.w.length, rs = j => [(L.slot[j] - (N - 1) / 2) * .112, -.465];
+    const t = rotT(L, s), A = Bench.A[this.as || 'rotor'], r = A && A.rot ? A.rot.r : [-t[1], t[0], 0], w = this.won(L, s), sp = V.spin ? (G.t - V.spin) : 0, an = V.spin && !F.clear ? -Math.min(sp * sp * 1.5, sp * 9) : 0, o = [{ id: 'rot', m: Wk.rotor(), p: [0, 0, 0], r: [-t[1], t[0], an], rate: V.spin ? 60 : 4.5 }], up = (x, y) => -(r[1] * x - r[0] * y), N = L.w.length, rs = j => [(L.slot[j] - (N - 1) / 2) * .112, -.465];
     for (let h = 1; h < 7; h++) { const a = rotA(h), x = Math.cos(a) * RTR, y = Math.sin(a) * RTR; o.push({ id: 'h' + h, k: w ? 0 : 'hole', p: [x, y, up(x, y) + .03], hit: .062, fits: q => q[0] === 't' }); } L.w.forEach((v, j) => { const [x, y] = rs(j); o.push({ id: 's' + j, k: w ? 0 : 'hole', p: [x, y, .02], hit: .058, fits: q => q === 't' + j }); });
     L.w.forEach((v, j) => { const h = s[j], a = rotA(h) + an, x = Math.cos(a) * RTR, y = Math.sin(a) * RTR, p = h ? [x, y, up(x, y) - .035] : [...rs(j), -.045]; o.push({ id: 't' + j, k: w ? 0 : 'item', main: !j, in: h ? 'h' + h : 's' + j, m: Wk.vial(v, j ? 0 : 1), p, r: h ? [r[0], r[1], 0] : [0, 0, 0], q: [0, .035], hit: .046, rate: V.spin ? 60 : 15, bright: .8 }); }); return o;
   },

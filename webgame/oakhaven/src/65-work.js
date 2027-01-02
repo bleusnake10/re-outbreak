@@ -74,7 +74,7 @@ const Bench = {
   wheel(e) { const q = this.E && this.E[this.under(e.clientX, e.clientY) ?? this.sel]; if (q && this.hand === null && (q.k === 'turn' || q.k === 'slide')) { this.sel = q.id; this.send(q.id, e.deltaY > 0 ? 1 : -1); } },
   /* the next thing that way */
   step(d) {
-    if (!this.E) return; const L = Object.values(this.E).filter(q => this.can(q)); if (!L.length) return; const o = this.hand !== null ? { p: this.pt } : this.E[this.sel]; if (!o) { this.sel = L[0].id; return; } const from = this.hand !== null && this.sel !== this.hand && this.E[this.sel] ? this.E[this.sel] : o; let b = null, bd = 1e9; for (const q of L) { if (q === from) continue; const x = (q.p[0] - from.p[0]) * d[0] + (q.p[1] - from.p[1]) * d[1], y = Math.abs((q.p[0] - from.p[0]) * d[1]) + Math.abs((q.p[1] - from.p[1]) * d[0]); if (x < .004) continue; const s = x + y * 2.1; if (s < bd) { bd = s; b = q; } }
+    if (!this.E) return; const L = Object.values(this.E).filter(q => this.can(q)); if (!L.length) return; const o = this.hand !== null ? { p: this.pt } : this.E[this.sel]; if (!o) { this.sel = L[0].id; return; } const from = this.hand !== null && this.sel !== this.hand && this.E[this.sel] ? this.E[this.sel] : o, f = from.kp || from.p; let b = null, bd = 1e9; for (const q of L) { if (q === from) continue; const g = q.kp || q.p, x = (g[0] - f[0]) * d[0] + (g[1] - f[1]) * d[1], y = Math.abs((g[0] - f[0]) * d[1]) + Math.abs((g[1] - f[1]) * d[0]); if (x < .004) continue; const s = x + y * 2.1; if (s < bd) { bd = s; b = q; } }
     if (b) { this.sel = b.id; if (this.hand !== null) this.pt = [b.p[0], b.p[1] + .015]; Snd.play('ui', .5); }
   },
   keys(P) {

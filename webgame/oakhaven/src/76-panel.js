@@ -358,7 +358,7 @@ const NightPrint = {
     for(let i=0;i<(steam?26:14);i++){
       const z=(h(i+225)-.5)*(R.size[1]-.5),x=(h(i+421)-.5)*(R.size[0]-1.8)+Math.sin(t*.19+i)*.71;
       const life=(t*.063+h(i+256))%1,height=.06+life*(steam?.52:.31);
-      put(x,floor(x,z)+height,z,1.15+h(i+917)*.91,cold?[.22,.34,.42]:bath?[.21,.31,.28]:[.21,.22,.22],Math.sin(PI*life)*(steam?.048:.022),.06*t+.5*i,0,0,2);
+      put(x,floor(x,z)+height,z,1.15+h(i+917)*.91,cold?[.22,.34,.42]:bath?[.21,.31,.28]:[.21,.22,.22],Math.sin(PI*life)*(steam?.048:.022)*(R.mist||1),.06*t+.5*i,0,0,2);
     }
     // Rain glimmering on the carpet of light below the emergency fixtures
     const pool={r_lobby:[[1.6,2.71,-4.80,1],[-4.21,2.63,-4.81,0]],w_foyer:[[-2.18,2.67,-3.8,0],[3.01,2.63,-3.8,1]],d_gate:[[2.98,2.64,-3.3,0]]}[r];

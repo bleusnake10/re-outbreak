@@ -494,16 +494,16 @@ void main(){ float f=0.,a=.5,k=0.,b=.5; vec2 P=vec2(4.),Q=vec2(2.,16.);
   o=vec4(clamp((f-.52)*1.75+.5,0.,1.),clamp(sqrt(m),0.,1.),h(gl_FragCoord.xy,50.),clamp((k-.56)*1.7+.5,0.,1.)); }`;
 const PVERT = `#version 300 es
 layout(location=0) in vec4 aA; layout(location=1) in vec4 aC; layout(location=2) in vec4 aV;
-uniform mat4 uVP; uniform vec3 uR,uU,uEye,uF; uniform float uBk; out vec2 q; out vec4 c; out vec3 kh; out float zd;
-void main(){ vec2 s=vec2(gl_VertexID&1,gl_VertexID>>1)*2.-1.; q=s; c=aC; int k=int(aV.w+.5); kh=vec3(aV.w,aV.yz); vec3 p=aA.xyz; float d0=max(.05,(uVP*vec4(p,1.)).w),bl=uF.x>0.?abs(clamp((1./uF.x-1./d0)*uF.y,-1.,1.))*d0*uBk:0.,W=aA.w; if(k!=4){W=sqrt(W*W+bl*bl);c.a*=k==1?aA.w/W:(aA.w*aA.w)/(W*W);}
+uniform mat4 uVP; uniform vec3 uR,uU,uEye,uF; uniform float uBk; out vec2 q; out vec4 c; out vec3 kh; out float zd,wd;
+void main(){ wd=aA.w; vec2 s=vec2(gl_VertexID&1,gl_VertexID>>1)*2.-1.; q=s; c=aC; int k=int(aV.w+.5); kh=vec3(aV.w,aV.yz); vec3 p=aA.xyz; float d0=max(.05,(uVP*vec4(p,1.)).w),bl=uF.x>0.?abs(clamp((1./uF.x-1./d0)*uF.y,-1.,1.))*d0*uBk:0.,W=aA.w; if(k!=4){W=sqrt(W*W+bl*bl);c.a*=k==1?aA.w/W:(aA.w*aA.w)/(W*W);}
   if(k==6){vec3 d=aV.xyz;float l=length(d);d=l<1e-4?vec3(0.,1.,0.):d/l;vec3 w=cross(d,uEye-p);float n=length(w);w=n<1e-3?uR:w/n;p+=d*s.y*max(l,W)+w*s.x*W;}else
   if(k==1){vec3 d=aV.xyz;float l=length(d);d/=max(l,1e-4);vec3 w=normalize(cross(d,uEye-p));p+=d*s.y*l+w*s.x*W;}
   else if(k==4){p+=vec3(s.x,0.,s.y)*aA.w;}
   else{float a=aV.x,cs=cos(a),sn=sin(a);vec2 r=vec2(s.x*cs-s.y*sn,s.x*sn+s.y*cs);p+=(uR*r.x+uU*r.y*(k==5?1.7:1.))*W;}
   gl_Position=uVP*vec4(p,1.); zd=gl_Position.w; }`;
 const PFRAG = `#version 300 es
-precision highp float; in vec2 q; in vec4 c; in vec3 kh; in float zd; uniform sampler2D uNz,uD; uniform vec4 uPj; out vec4 o; vec4 c_;
-void main(){ int k=int(kh.x+.5); vec2 ph=kh.yz; float d=dot(q,q),a,dz=textureLod(uD,gl_FragCoord.xy/vec2(textureSize(uD,0)),0.).r*2.-1.,zs=uPj.y/(dz+uPj.x),fd=k==4?step(zd,zs*1.012+.03):k==1||k>5?step(zd,zs):clamp((zs-zd)/(k==2?.30:k==5?.05:.10)+(k==5?.6:.35),0.,1.); if(fd<=0.)discard; c_=c; c_.a*=fd;
+precision highp float; in vec2 q; in vec4 c; in vec3 kh; in float zd,wd; uniform sampler2D uNz,uD; uniform vec4 uPj; out vec4 o; vec4 c_;
+void main(){ int k=int(kh.x+.5); vec2 ph=kh.yz; float d=dot(q,q),a,dz=textureLod(uD,gl_FragCoord.xy/vec2(textureSize(uD,0)),0.).r*2.-1.,zs=uPj.y/(dz+uPj.x),fd=k==4?step(zd,zs*1.012+.03):k==1||k>5?step(zd,zs):k==2?clamp((zs-zd)/max(.30,wd*.85)+.35*(1.-smoothstep(.5,1.,wd)),0.,1.):clamp((zs-zd)/(k==5?.05:.10)+(k==5?.6:.35),0.,1.); if(fd<=0.)discard; c_=c; c_.a*=fd;
   if(k==5){float y=q.y*.5+.5,n1=texture(uNz,vec2(q.x*.10+ph.x,y*.16-ph.y*.30)).r,n2=texture(uNz,vec2(q.x*.22-ph.x,y*.34-ph.y*.62)).g,w=(1.-y)*smoothstep(-.02,.20,y),e=w*(.42+.95*n1)-abs(q.x+(n2-.5)*.75*y)*.62,h=clamp(e*2.6,0.,1.);a=smoothstep(.0,.20,e);if(a<=.003)discard;
     vec3 f=mix(vec3(.85,.085,.008),mix(vec3(1.75,.50,.060),vec3(2.9,1.70,.52),smoothstep(.50,1.,h)),smoothstep(.05,.60,h));f=mix(f,vec3(.25,.32,.8),smoothstep(.16,.0,y)*.35);o=vec4(f*c_.rgb*c_.a*a,.72*c_.a*a);return;}
   if(k==1)a=(1.-q.x*q.x)*(1.-abs(q.y));

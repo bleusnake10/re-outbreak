@@ -1,7 +1,7 @@
 /* ---------- rooms that have been somewhere else before ----------
    A good room is worth using twice. reuse() takes one from an older house, gives it another name, other papers on the walls, other
    doors, and puts away what does not belong there. swap: this sign instead of that one. mute: words of the kit that stay silent.
-   shell: changes to walls and floor. dress: 0 leaves out the second layer. more(k, o): what is there now and was not before.       */
+   wrap: a word of the kit that says something else here. shell: changes to walls and floor. dress: 0 leaves out the second layer. more(k, o): what is there now and was not before.       */
 const FAM_ = { reel: RG, water: BT, dam: DM, lab: LM };
 /* what a room was before, for everything that goes by the name of a room: what it sounds like underfoot, how it rings, where there is a pool in the floor */
 const likeRoom = id => (ROOMS[id] && ROOMS[id].as) || id;
@@ -12,10 +12,10 @@ function reuse(id, as, o) { /* mute: kit words that say nothing here; skip: pict
     for (const q in o.swap || {}) put(AT, q, AT[o.swap[q]] || AT.blank); for (const q in o.mat || {}) put(FAM_[R.fam], q, o.mat[q]);
     const sk = new Set(o.skip || []), un = ['sign', 'smear', 'pict', 'mark', 'tag', 'sheet', 'thing'].map(w => { const f = k[w]; k[w] = function (n, a2, a3, a4, a5) { return sk.has(w === 'pict' ? a5 : n) ? k : f.apply(k, arguments); }; return w; });
     /* what changed in the old place while nobody looked only changes here if this chapter says so. A lamp that may go out goes by the new name */
-    { const lv = k.live, ids = new Set([...(SHIFTS[R.scn] || []).map(c => 'dr_' + c.id), ...(LAMPS_[R.scn] || []).map(c => 'dr_lamp_' + c[0])]); k.live = function (q, f) { q = { ...q }; for (const w of ['on', 'off']) if (/^dr_/.test(q[w] || '')) { if (q[w].startsWith('dr_lamp_')) q[w] = 'dr_lamp_' + id; if (!ids.has(q[w])) { if (w === 'on') return k; delete q.off; } } return lv.call(k, q, f); }; }
-    for (const q of o.mute || []) k[q] = () => k; if (o.shell) { const f = k.shell; k.shell = q => f.call(k, { ...q, ...(typeof o.shell === 'function' ? o.shell(q) : o.shell) }); }
+    { const lv = k.live, my = T => [].concat(R.scn).flatMap(s => T[s] || []), ids = new Set([...my(SHIFTS).map(c => 'dr_' + c.id), ...my(LAMPS_).map(c => 'dr_lamp_' + c[0])]); k.live = function (q, f) { q = { ...q }; for (const w of ['on', 'off']) if (/^dr_/.test(q[w] || '')) { if (q[w].startsWith('dr_lamp_')) q[w] = 'dr_lamp_' + id; if (!ids.has(q[w])) { if (w === 'on') return k; delete q.off; } } return lv.call(k, q, f); }; }
+    for (const q in o.wrap || {}) k[q] = o.wrap[q](k[q].bind(k), k); for (const q of o.mute || []) k[q] = () => k; if (o.shell) { const f = k.shell; k.shell = q => f.call(k, { ...q, ...(typeof o.shell === 'function' ? o.shell(q) : o.shell) }); }
     try { B.build.call(R, k); if (o.dress !== 0 && DRESS_[as]) DRESS_[as](k, k.o); } finally { for (const [T, q, v, had] of keep.reverse()) if (had) T[q] = v; else delete T[q]; }
-    for (const q of [...o.mute || [], ...un, 'live']) delete k[q]; if (o.shell) delete k.shell; R.dead = []; if (o.more) o.more.call(R, k, k.o);
+    for (const q of [...o.mute || [], ...Object.keys(o.wrap || {}), ...un, 'live']) delete k[q]; if (o.shell) delete k.shell; R.dead = []; if (o.more) o.more.call(R, k, k.o);
   };
 }
 

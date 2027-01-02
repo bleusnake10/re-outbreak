@@ -202,7 +202,7 @@ const Game = {
     for (const z of G.zones) if (z.room === r && z.k === 'fire') { const y = Stage.ht(S_, z.x, z.z), f = Math.min(1, (z.l - z.t) * .7); for (let k = 0; k < 5; k++) { const a = k * 1.256, q = z.r * .55 * (k ? 1 : 0); flame(z.x + Math.cos(a) * q, y, z.z + Math.sin(a) * q, .55 * f, 14, z.id + k * 31); } }
     for (const f of G.foes) if (f.room === r && f.st !== 'dead') { if (f.ty === 'chandler' && f.rig.HB) candleFire(put, f.rig.HB, TIPS[f.torn ? 'z_chand' : 'chand'] || [], time, f.id, 1.25); if (f.ty === 'wick' && f.lit !== 0 || f.burn > 0) for (const [j, s] of f.rig.FL || [[J.chest, .26], [J.head, .20], [J.fL, .13], [J.fR, .13], [J.tL, .15], [J.tR, .15]]) { const c = f.rig.joint(j, 0, .02, 0); flame(c[0], c[1], c[2], s, 9, f.id * 7 + j); } }
     if (G.mode === 'play') for (const i of G.items) if (i.room === r && !i.hide) { const g = Math.max(0, Math.sin(time * 1.9 + i.x * 3)) ** 6; if (g > .02) put(i.x, i.y + .10, i.z, (.03 + .11 * g) * clamp(Math.hypot(i.x - E[0], i.y - E[1], i.z - E[2]) / 5, .22, 1), [1.7, 1.5, 1.1], .75 * g, time * .3, 0, 0, 3); }
-    NightPrint.vapour(put,r,R,time,h);if (R.scr) R.scr(put, sc, time);
+    NightPrint.vapour(put,r,R,time,h);if (R.scr) R.scr(put, sc, time, flame);
   },
   loop(now) { requestAnimationFrame(t => Game.loop(t)); if (Game.hold) return; const real = Math.min(.1, (now - this.last) / 1000 || .016); this.gap = now - this.last; this.last = now; this.frame(real); },
   frame(real) {

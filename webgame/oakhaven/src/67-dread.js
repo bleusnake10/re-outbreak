@@ -47,6 +47,7 @@ const SHIFTS = {
   ]
 };
 /* lamps that may die, one or two in a night, while you are standing under them: the room, and where the lamp is */
+const lampsOf_ = id => [].concat(ROOMS[id].scn).flatMap(s => LAMPS_[s] || []);
 const LAMPS_ = { reel: [['r_mezz', 3.4, .4], ['r_wash', .4, .4]], water: [['w_change', 1.6, 0], ['w_gall', 2, 0]], dam: [['d_gate', -1, .6]], lab: [['l_kennel', .4, .2]] };
 /* what speaks up by itself, once, when somebody is near enough to make out the words. near: how close, t: not before, then: what somebody says to it */
 const CALLS_ = {
@@ -61,6 +62,8 @@ const WHISPER_ = ['Sit down a minute.', 'You could stop here.', 'They only want 
 
 /* how much of what is seen is not there. Where nobody runs a fever, it is the dark, and the hours, and what has been done to them so far */
 const nerve_ = p => sickly(p) ? p.fever : clamp(smooth(60, 900, G.t) * 46 + (1 - clamp(p.hp / p.mhp, 0, 1)) * 44, 0, 84);
+/* the long room whose lamps go out one after another and come back on with somebody in it */
+const CAB_ = 'p_cable';
 const Dread = {
   /* picture and test scripts do without the fever unless they ask for it */
   off: typeof window !== 'undefined' && !!window.__shot, g: null, h: null, l: null, k: 1, tk: 1, hs: 1, dr: 0, rattle: 0, fk: {}, wc: {}, want: '',
@@ -113,19 +116,19 @@ const Dread = {
   lamps(h, F, H) {
     if (!h.lamps) { const L = (LAMPS_[G.scn] || []).filter(l => !F['dr_lamp_' + l[0]]); h.lamps = L.sort(() => rnd() - .5).slice(0, 1 + (rnd() < .6)).map(l => ({ l, t: 1.5 + rnd() * 5 })); }
     for (const q of h.lamps) { const r = q.l[0]; if (q.done || G.t < 100 || !H.some(a => a.room === r && a.st === 'free' && !a.tr) || this.awake(r).length) continue; if ((q.t -= .25) > 0) continue; q.done = 1; h.n = Math.max(h.n, G.t + 15); Fx.go('flick', r, 1.5); sfx('sag', { room: r, x: q.l[1], z: q.l[2] }, .8); after(1.5, 'lampout', r, q.l[1], q.l[2]); return; }
-    const a = G.scn === 'dam' && !F.dr_cable && G.t > 60 && H.find(a => a.room === 'd_cable' && a.st === 'free' && Math.abs(a.z) < 4.5); if (a && !this.awake('d_cable').length && (h.cab = (h.cab || 0) + .25) > 1) { F.dr_cable = G.t; G.v.cabz = a.z; G.v.quiet = Math.max(G.v.quiet || 0, 12); for (let i = 0; i < 4; i++) after(.1 + i * .62, 'sfx', 'clank', 'd_cable', 0, a.z < 0 ? 7 - i * 2.4 : -7 + i * 2.4, .9 - i * .08); after(6.3, 'sfx', 'power', 'd_cable', 0, 4, .6); }
+    const a = G.scn === 'brandt' && !F.dr_cable && G.t > 60 && H.find(a => a.room === CAB_ && a.st === 'free' && Math.abs(a.z) < 4.5); if (a && !this.awake(CAB_).length && (h.cab = (h.cab || 0) + .25) > 1) { F.dr_cable = G.t; G.v.cabz = a.z; G.v.quiet = Math.max(G.v.quiet || 0, 12); for (let i = 0; i < 4; i++) after(.1 + i * .62, 'sfx', 'clank', CAB_, 0, a.z < 0 ? 7 - i * 2.4 : -7 + i * 2.4, .9 - i * .08); after(6.3, 'sfx', 'power', CAB_, 0, 4, .6); }
   },
 
   /* ================= what a room shows ================= */
   /* the lamp that may die in this room: is this it? */
-  lamp(id, x, z) { const L = LAMPS_[ROOMS[id].scn], l = L && L.find(l => l[0] === id); return !!l && hyp(x - l[1], z - l[2]) < 1.7; },
+  lamp(id, x, z) { const L = lampsOf_(id), l = L && L.find(l => l[0] === id); return !!l && hyp(x - l[1], z - l[2]) < 1.7; },
   out(id, x, z, F) { return !!F['dr_lamp_' + id] && this.lamp(id, x, z); },
   /* and with the lamp goes what the walls gave back of it */
-  amb(id, F) { if (F['dr_lamp_' + id]) return .62; const L = LAMPS_[ROOMS[id].scn], l = L && L.find(l => l[0] === id); return l ? lerp(.62, 1, this.lit(id, l[1], l[2])) : id === 'd_cable' ? lerp(.45, 1, this.lit(id, 0, G && G.v.cabz || 0)) : 1; },
+  amb(id, F) { if (F['dr_lamp_' + id]) return .62; const L = lampsOf_(id), l = L && L.find(l => l[0] === id); return l ? lerp(.62, 1, this.lit(id, l[1], l[2])) : id === CAB_ ? lerp(.45, 1, this.lit(id, 0, G && G.v.cabz || 0)) : 1; },
   /* how much is left of a lamp at the moment */
   lit(id, x, z) {
     let k = 1; if (!G) return 1; const q = this.fk[id]; if (q && G.time > q.t && G.time < q.t + q.d && this.lamp(id, x, z)) { const t = (G.time - q.t) / q.d; k = t < .16 ? .45 : t < .30 ? .95 : t < .52 ? .30 : t < .66 ? .8 : t < .9 ? .16 : .55; if (!Opt.haunt) k = 1 - t * .9; }
-    if (id === 'd_cable' && G.flags.dr_cable > 1) { const t = G.t - G.flags.dr_cable, far = Math.abs(z - (G.v.cabz || 0)), o = .1 + (1 - clamp(far / 10, 0, 1)) * 2.1; if (t > o && t < 6.3) k *= .012; else if (t >= 6.3 && t < 6.8) k *= t < 6.5 ? .5 : .15; } return k;
+    if (id === CAB_ && G.flags.dr_cable > 1) { const t = G.t - G.flags.dr_cable, far = Math.abs(z - (G.v.cabz || 0)), o = .1 + (1 - clamp(far / 10, 0, 1)) * 2.1; if (t > o && t < 6.3) k *= .012; else if (t >= 6.3 && t < 6.8) k *= t < 6.5 ? .5 : .15; } return k;
   },
   /* colliders of what has moved */
   walls(r, base) {
@@ -144,7 +147,7 @@ const Dread = {
     for (let i = L.run.length - 1; i >= 0; i--) if (L.run[i].t <= time) L.run.splice(i, 1)[0].f();
     for (const q of L.dips) { q.t += dt; const u = q.t / q.d, e = Math.min(smooth(0, .10, u), smooth(1, .55, u)) * (q.d > 1.5 ? .86 + .14 * Math.sin(time * 15) * Math.sin(time * 6.1) : 1); this.k *= 1 - q.a * e; if (q.f && u > .2) { q.f(); q.f = null; } } L.dips = L.dips.filter(q => q.t < q.d);
     if (!p || !alive(p)) return; const on = Opt.haunt && !this.off; if (L.path.length === 0 || hyp(p.x - L.path[L.path.length - 1][0], p.z - L.path[L.path.length - 1][1]) > .34) { L.path.push([p.x, p.z]); if (L.path.length > 34) L.path.shift(); }
-    L.walk = p.sp > .5 ? L.walk + dt : Math.max(0, L.walk - dt * 3); this.heads(sc, r, S_, p, dt, on); this.figure(sc, r, S_, p, dt, time); this.feet(sc, r, S_, p, dt); this.face(sc, r, S_, dt); this.shade(sc, r, S_, p, dt, time); this.phone(r, dt); if (on && r === 'd_cable' && G.flags.dr_cable > 1) this.gallery(sc, S_, p, dt, time);
+    L.walk = p.sp > .5 ? L.walk + dt : Math.max(0, L.walk - dt * 3); this.heads(sc, r, S_, p, dt, on); this.figure(sc, r, S_, p, dt, time); this.feet(sc, r, S_, p, dt); this.face(sc, r, S_, dt); this.shade(sc, r, S_, p, dt, time); this.phone(r, dt); if (on && r === CAB_ && G.flags.dr_cable > 1) this.gallery(sc, S_, p, dt, time);
     if (L.torch) { const q = L.torch; q.t += dt; const u = q.t / q.d; this.tk = u > 1 ? 1 : u < .12 ? .4 : u < .22 ? .85 : u < .30 ? .3 : u < .74 ? .015 : u < .80 ? .5 : u < .86 ? .08 : .9; if (u > 1) L.torch = null; }
     if (L.arm && L.was > .5 && p.sp < .12) { L.arm = 0; const k = UNDER[likeRoom(r)] || (ROOMS[r].out || (ROOMS[r].wet || 0) > .6 ? 'stepw' : 'step'), v = (Math.random() - .5) * .8; this.later(.30, () => Snd.play(k, .9, 0, v)); if (Math.random() < .5) this.later(.86, () => Snd.play(k, .55, 0, v * .8)); } L.was = L.walk > 1 ? 1 : p.sp < .12 ? 0 : L.was; if (L.arm && time > L.arm) L.arm = 0;
     if (on) this.mind(sc, r, S_, p, dt, time);

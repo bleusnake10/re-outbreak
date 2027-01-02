@@ -7,7 +7,7 @@ const out = await p.evaluate(only => {
   const g = __game, { Game, Stage, ROOMS, DOORS, SCN, LINKS, Pass, Act, In } = g, bad = [], times = []; Game.hold = 1; Game.auto = 2; let n = 0;
   for (const scn of Object.keys(SCN).filter(s => SCN[s].ord && (!only || s === only))) {
     Game.start({ scn, diff: 'gentle', seed: 3, party: [{ id: SCN[scn].cast[0], ctl: 'me' }] }); const G = g.G; G.foes.length = 0; G.npcs.length = 0; for (const L of LINKS) if (L.lock) G.flags['open_' + L.lock] = 1;
-    for (const L of LINKS) if (ROOMS[L.a].scn === scn) for (const e of ['a', 'b']) for (const run of [0, 1]) for (const [ox, oz, turn] of [[0, 0, 0], [.55, .1, 0], [-.6, .25, 1.2], [.1, .75, 2.6]]) {
+    for (const L of LINKS) if (inScn(L.a, scn)) for (const e of ['a', 'b']) for (const run of [0, 1]) for (const [ox, oz, turn] of [[0, 0, 0], [.55, .1, 0], [-.6, .25, 1.2], [.1, .75, 2.6]]) {
       const a = G.me, d = DOORS[L[e]].find(d => d.L === L), S0 = Stage.get(L[e]); if (g.ROOMS[d.to].dead === undefined) Stage.get(d.to);
       let x = d.ix + d.n[0] * oz - d.n[1] * ox, z = d.iz + d.n[1] * oz + d.n[0] * ox; if (Stage.blocked(S0, x, z, .26)) { const q = { x, z }; Stage.resolve(S0, q, .26, []); x = q.x; z = q.z; if (Stage.blocked(S0, x, z, .24)) continue; }
       Object.assign(a, { room: L[e], x, z, y: Stage.ht(S0, x, z), yaw: Math.atan2(-d.n[0], -d.n[1]) + turn, st: 'free', t: 0, tr: null, hp: a.mhp, fever: 5, path: null }); G.view = a.room; G.foes.length = 0; const name = `${L.id} from ${L[e]}${run ? ' running' : ''} (${ox}, ${oz})`; Pass.begin(a, d); n++;

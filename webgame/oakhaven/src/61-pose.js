@@ -178,5 +178,8 @@ function poseFoe(f, dt, time) {
   /* looking at you. It lets go of that when it has something better to do */
   if (f.hk > .01) { if (!['dead', 'down', 'seat', 'slump', 'idle', 'cross'].includes(f.st)) f.hk = Math.max(0, f.hk - dt * 1.6); const T = r.tgt, q = f.hk; for (const [j, a, b] of [[J.neck, .5, .55], [J.head, .5, .45]]) { T[j * 3] = lerp(T[j * 3], f.hv * a, q); T[j * 3 + 1] = lerp(T[j * 3 + 1], f.hu * b, q); T[j * 3 + 2] *= 1 - q; } }
   if(m)k=Stride.infected(f,m,dt,time,k);
+  if (f.push > .01 && f.st === 'idle') { /* up against something with gaps in it: one arm through to the shoulder, a hand round a bar, and the face as near as it will go */
+    const q = f.push, T = r.tgt, L = id % 2 ? 1 : -1, [A, E, H, a, e, h] = L > 0 ? [J.aL, J.fL, J.hL, J.aR, J.fR, J.hR] : [J.aR, J.fR, J.hR, J.aL, J.fL, J.hL], u = Math.sin(time * (1.1 + id % 4 * .23) + id * 2), v = Math.sin(time * 2.7 + id * 1.7), w = Math.max(0, Math.sin(time * .7 + id)) ** 4; for (let i = 0; i < T.length; i++) T[i] *= 1 - q;
+    r.root(.02 * u * q, 0, 0, .04 * u * q, 0, .10 * q).r(J.spine, (.06 + .05 * v) * q, 0, .05 * u * q).r(J.chest, .05 * q, -.35 * L * q).r(J.neck, (-.10 + .05 * v) * q, .30 * L * q, .14 * u * q).r(J.head, -.06 * q, .10 * L * q).r(A, (-1.46 + .10 * v) * q, (-.10 + .22 * u) * q, 0).r(E, (-.10 - .30 * w) * q).r(H, (.25 * v) * q).r(a, -1.05 * q, .1 * q, -.20 * L * q).r(e, -1.05 * q).r(h, .4 * q).r(J.tL, .06 * q, 0, .05 * q).r(J.tR, -.14 * q, 0, -.05 * q).r(J.sR, .16 * q); k = 7; }
   if (B) stoop(f, dt); f.rig.solve(k, dt, f.x, f.y, f.z, f.yaw); if(m)Stride.ground(f,m,dt); if (f.ty === 'porter') Porter.hands(f); People.face(f, dt, time, 1);
 }

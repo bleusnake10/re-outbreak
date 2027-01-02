@@ -26,3 +26,10 @@ const carload_ = (m, i) => { const w = S(0x6a5436, P.wood, .7), st = S(0x8f8a78,
 const orrA_ = k => k * TAU / 12;
 /* what is over the heads of everybody in the rotunda: V.or = [three steps], V.orl how far down it has come, 0 to 1 */
 const orrDraw_ = (add, V, T, dt, fresh) => { const d = -ORR.low * (T.orl = fresh || T.orl === undefined ? V.orl || 0 : damp(T.orl, V.orl || 0, 1.6, dt)), M = M4.trs(0, d, 0), W = V.or || ORR.start; add(Dyn.orrt(), NOMOVE); add(Dyn.orrb(), M); T.or = T.or && !fresh ? T.or.map((a, i) => damp(a, orrA_(W[i]), 3.2, dt)) : W.map(orrA_); for (let i = 0; i < 3; i++) add(Dyn.orra(i), M4.trs(0, d, 0, 0, T.or[i], 0)); };
+/* ---------- the yard: the van does not stand still, and the light on the roof of the car is still going round ---------- */
+Object.assign(Dyn, { dogvan: k => mesh('p_van' + (k ? 1 : 0), () => { const b = new MB(); dogvan_(b, k ? 1 : 0); return b; }) });
+/* V.vr: how hard they are throwing themselves about in there, nothing to one */
+const yardDraw_ = (sc, add, V, F, time) => {
+  const q = F.vanopen ? 0 : V.vr || 0, a = (Math.sin(time * 9.1) * .6 + Math.sin(time * 14.7 + 1) * .4) * .020 * q; add(Dyn.dogvan(F.vanopen ? 1 : 0), M4.trs(YVAN[0], Math.abs(a) * .5, YVAN[1], Math.sin(time * 12.3) * .004 * q, PI, a));
+  const w = time * 5.2, x = YCAR[0] - 1.62, z = YCAR[1] - .30; for (const [p, y, c] of [[0, .72, [1, .07, .03]], [PI, 1.26, [.07, .20, 1]]]) { const k = Math.max(0, Math.sin(w + p)) ** 1.5 * 4.2; if (k > .05) sc.lights.unshift({ x, y, z, r: 8.5, h: 0, c: c.map(v => v * k) }); }
+};

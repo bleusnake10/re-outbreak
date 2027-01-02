@@ -59,7 +59,7 @@ const drop = (room, x, z, k, n = 1, o) => { const it = Object.assign({ room, x, 
 const Late = {}, after = (t, f, ...a) => G.later.push({ f, a, t: G.t + t });
 
 /* guns that are worked like another gun */
-const LIKE_ = { pistol2: 'pistol', magnum: 'revolver' };
+const LIKE_ = { pistol2: 'pistol', magnum: 'revolver', riot: 'coach', riot2: 'coach' }, PUMPS = new Set(['riot', 'riot2']), pumped = t => smooth(.26, .38, t) * (1 - smooth(.44, .58, t));
 /* ---------- bag ---------- */
 const WEAPON = { gun: 1, melee: 1, throw: 1 };
 const Bag = {
@@ -152,7 +152,7 @@ const DONE = {}; /* finished pieces of work, by name */
 const Act = {
   set(a, st, o) { a.st = st; a.t = 0; a.did = 0; if (o) Object.assign(a, o); },
   work(a, dur, done, args = [], o) { this.set(a, 'work', Object.assign({ dur, done, args, pose: 'use', snd: null }, o)); },
-  reload(a) { const w = Bag.cur(a), D = w && ITEMS[w.k]; if (a.st !== 'free' || !D || D.type !== 'gun' || D.ammo === 'none' || w.n >= D.mag) return; if (!Bag.ammoFor(a, w)) return tell(a, `No ${ITEMS[D.ammo].n.toLowerCase()} left.`); this.set(a, 'reload', { dur: D.mag <= 2 ? 1.1 : 1.35 }); sfx('reload', a); },
+  reload(a) { const w = Bag.cur(a), D = w && ITEMS[w.k]; if (a.st !== 'free' || !D || D.type !== 'gun' || D.ammo === 'none' || w.n >= D.mag) return; if (!Bag.ammoFor(a, w)) return tell(a, `No ${ITEMS[D.ammo].n.toLowerCase()} left.`); this.set(a, 'reload', { dur: PUMPS.has(w.k) ? 1.15 + .17 * Math.min(D.mag - w.n, 5) : D.mag <= 2 ? 1.1 : 1.35 }); sfx('reload', a); },
   fire(a, tg) {
     const w = Bag.cur(a), D = w && ITEMS[w.k]; if (!D || a.cool > 0 || a.st !== 'free') return; if (D.type === 'throw') return this.toss(a, tg); if (D.type !== 'gun') return this.strike(a);
     if (w.n <= 0) { a.cool = .3; sfx('dry', a); if (D.ammo === 'none') { if (w.k !== 'extinguisher') { tell(a, `${D.n}: empty`); Bag.take(a, a.eq); } else this.strike(a, 1); } else if (Bag.ammoFor(a, w)) this.reload(a); return; }
@@ -160,7 +160,7 @@ const Act = {
     const I = a.I || {}, by = I.vy !== undefined, hv = by && Math.abs(angDiff(a.yaw, I.vy)) < .6 ? I.vy : a.yaw, vp = by ? I.vp || 0 : 0, f = [Math.sin(hv), Math.cos(hv)], [mx, my, mz] = a.mz && a.room === G.view && hyp(a.mz[0] - a.x, a.mz[2] - a.z) < 1.5 ? a.mz : [a.x + f[0] * .75 - f[1] * .1, a.y + 1.36, a.z + f[1] * .75 + f[0] * .1];
     if (D.foam || D.steam || D.flame) { a.recoil = .2; if (G.t - (a.jetT || 0) > .28) { sfx(D.flame ? 'flame' : 'spray', a, .8); a.jetT = G.t; } Net.ev('j', a.room, +mx.toFixed(2), +my.toFixed(2), +mz.toFixed(2), +f[0].toFixed(2), +f[1].toFixed(2), D.foam ? 0 : D.steam ? 1 : 2, R2(vp)); this.jet(a.room, mx, my, mz, f[0], f[1], D.foam ? 0 : D.steam ? 1 : 2, vp);
       for (const o of G.foes) if (o.room === a.room && o.st !== 'dead' && dist2(a, o) - FOE[o.ty].r < D.range && Math.abs(angDiff(hv, Math.atan2(o.x - a.x, o.z - a.z))) < .42) hurtFoe(o, D.dmg, a, { jet: D.foam ? 'foam' : D.steam ? 'steam' : 'flame', gun: 1 }); for (const z of G.zones) if (z.k === 'fire' && D.foam && z.room === a.room && hyp(z.x - a.x - f[0] * 1.8, z.z - a.z - f[1] * 1.8) < 1.8) z.t = Math.max(z.t, z.l - .3); return Script.on('jet', a, D); }
-    Stride.shot(a); a.recoil = 1; sfx(D.heavy ? 'coach' : w.k === 'nailgun' ? 'nail' : 'shot', a, a.ctl === 'ai' ? .7 : 1); if (w.k !== 'nailgun') Fx.go('flash', a.room, mx, my, mz); Fx.go('quake', a.room, D.heavy ? .9 : .22); noiseAt(a, w.k === 'nailgun' ? 5 : 11);
+    Stride.shot(a); a.recoil = 1; if (PUMPS.has(w.k)) after(.30, 'sfxAt', 'latch', a.i, .7); sfx(D.heavy ? 'coach' : w.k === 'nailgun' ? 'nail' : 'shot', a, a.ctl === 'ai' ? .7 : 1); if (w.k !== 'nailgun') Fx.go('flash', a.room, mx, my, mz); Fx.go('quake', a.room, D.heavy ? .9 : .22); noiseAt(a, w.k === 'nailgun' ? 5 : 11);
     const S_ = Stage.get(a.room), s = a.steady, d = tg ? dist2(a, tg) : 0; let at = null;
     if (tg && tg.st !== 'dead' && Math.abs(angDiff(hv, Math.atan2(tg.x - a.x, tg.z - a.z))) < .5 + Math.atan(FOE[tg.ty].r / Math.max(.4, d)) * (by ? 1 : 0)) {
       const sure = a.sure || a.crit > 0, hitC = sure ? 1 : clamp(1.12 - d * .055 * (1.15 - s), .25, 1);
@@ -800,7 +800,7 @@ const Stride={
     const back=smooth(.239,.4,t)*(1-smooth(.414,.592,t));
     const rack=id==='pistol'?smooth(.65,.74,t)*(1-smooth(.83,.927,t)):0;
     const low=(id==='nailgun'?-.119:-.087)-m.mag*.061;
-    const q=M4.pt(gun,.061,pivot?.035:lerp(low,.053,rack),pivot?.006:lerp(.002,-.044,rack));
+    const q=PUMPS.has(id)?M4.pt(gun,.046,-.030+.020*Math.sin(t*44),.070):M4.pt(gun,.061,pivot?.035:lerp(low,.053,rack),pivot?.006:lerp(.002,-.044,rack));
     const waist=r.joint(J.hips,.24,.067,.084);
     for(let i=0;i<3;i++)q[i]=lerp(q[i],waist[i],back);
     const M=M4.trs(q[0],q[1],q[2],-.9-.38*rack+.61*back,a.yaw-.7,.22,S);
@@ -820,6 +820,7 @@ const Stride={
         const rot=Math.PI/3*smooth(0,.11,m.shotT)+1.18*m.load;
         matrix=M4.mul(base,M4.mul(M4.trs(.048*m.breach,.042,0,0,0,rot),M4.trs(0,-.042,0)));
       }else if(k==='slide')matrix=M4.mul(base,M4.trs(0,0,-.036*m.slide));
+      else if(k==='pump')matrix=M4.mul(base,M4.trs(0,0,-.068*pumped(m.shotT)));
       else if(k==='mag'&&m.mag){
         const leave=smooth(.32,.4,m.load)*(1-smooth(.427,.553,m.load));
         const M=M4.trs(.015*m.mag,-.107*m.mag,-.035*m.mag);

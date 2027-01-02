@@ -58,6 +58,8 @@ function pursuitStep_(dt, F, V) {
     if (!V.ask && G.t > 1.2) { V.rdW = (V.rdW || 0) + dt; if (V.rdW > 1.6) Late.c_go('out'); } return;
   }
   if (V.nUp > 0 && !F.c_in) { V.nUp -= dt; if (V.nUp <= 0) Late.c_nup(); } if (F.c_rung && !F.c_rel && (V.relT -= dt * (m && m.ctl !== 'ai' ? .3 : 1)) <= 0) Late.c_released();
+  /* he can see the street from up there, and there is one thing in the box that he can do about it */
+  if (V.mqL > 0) V.mqL -= dt; if (F.c_rung && F.tr_over && !F.c_in && !F.c_mq && f && f.room === 'c_mill' && f.st !== 'down' && !(f.stay > 0) && !(f.lull > 0)) { V.mqT = (V.mqT || 0) + dt; if (V.mqT > [3, 4.5, 6, 9][set]) Late.c_marq(); }
   /* whoever is holding it: what it has on its chest goes off every now and then, and it is never anybody who is still alive */
   if (f && !['down', 'away'].includes(f.st) && (V.rsT -= dt) <= 0) { const n = L.filter(a => a.room === f.room || routeLen(a.room, f.room) < 2); V.rsT = rr(5, 9); if (n.length) { sfx('radio', f, n.some(a => a.room === f.room) ? 1 : .5); if (n.some(a => a.room === f.room) && (V.olN = (V.olN || 0) + 1) % 3 === 1) { const q = OLDV_[V.olI = ((V.olI ?? -1) + 1) % OLDV_.length]; after(.5, 'voice', q[0], q[1], q[2]); } } }
   /* --- the Regent --- */
@@ -83,7 +85,7 @@ function pursuitStep_(dt, F, V) {
   if (F.in1_c_square) {
     if (any_('c_square') || V.bqN) queueStep_(dt, F, V, set); if (V.cdT > 0 && any_('c_square') && (V.cdT -= dt) <= 0) { F.c_card = 1; tm_('card'); sees_('c_square', 'Something small and white comes down out of the sky, turning over, and lands by the seats.', 3.6); }
     if (V.airT > 0) { if ((V.airN = (V.airN || 0) - dt) <= 0) { V.airN = 1.1; sfx('engine', at3_('c_square', .6, 3.2), .35); } V.airT -= dt; if (V.airT <= 0) { V.airT = 0; F.c_air = 1; sfx('steam', at3_('c_square', .6, 3.2), 1.1); sees_('c_square', 'It coughs, and then it holds its breath. There is air in it.', 3); pursuitGoal(); } }
-    if (!F.linego && !qdoor_()) { F.linego = 1; pursuitGoal(); } if (F.linego && !F.c_drop && any_('c_square') && ((V.bdN || 0) > 7 || L.some(a => a.room === 'c_square' && hyp(a.x - TWX_, a.z + 8) < 4.2))) Late.c_dropin(); if (V.busQ && !F.v_bus && !V.ask) { V.bsW = (V.bsW || 0) + dt; if (V.bsW > 1.6) Late.c_bus('tower'); }
+    if (!F.linego && !qdoor_() && (queue_().length < 4 || F.qwoke)) { F.linego = 1; pursuitGoal(); } if (F.linego && !F.c_drop && any_('c_square') && ((V.bdN || 0) > 7 || L.some(a => a.room === 'c_square' && hyp(a.x - TWX_, a.z + 8) < 4.2))) Late.c_dropin(); if (V.busQ && !F.v_bus && !V.ask) { V.bsW = (V.bsW || 0) + dt; if (V.bsW > 1.6) Late.c_bus('tower'); }
   }
   /* --- the clock --- */
   if (F.c_barred && f && f.room === 'c_square') { V.tbT = (V.tbT ?? 1.3) - dt; if (V.tbT <= 0) { V.tbN = (V.tbN || 0) + 1; V.tbT = 2.3; sfx('slam', at3_('c_shaft', 0, 3.9, 1.4), 1.6); Fx.go('quake', 'c_shaft', .8); if (V.tbN > 2) { nemOff_(); V.nr = []; after(2.2, 'sfx', 'scrab', 'c_shaft', 0, 3.9, 1.2); } } }
@@ -153,3 +155,20 @@ Object.assign(SCN.pursuit, {
   },
   tale: (F, V, won) => !won ? {} : ({ act3a: 1, v_road: V.road || 0, v_hall: F.port || 0, v_mateo: F.v_mateo || 'whole', v_bus: F.v_bus || 0, v_ruth: V.ln === 'jump' ? 'hit' : 'ok', v_ln: V.ln || 0, v_can: have_e('trial2') ? 1 : 0, v_log: F.vlog ? 1 : 0, v_ack: F.ack ? 1 : 0, v_parts: V.parts || 0, v_shots: score_().shots, v_hits: score_().hits, chest: (V.chest || []).map(i => i ? { k: i.k, n: i.n } : null) })
 });
+
+/* ---------- what is not where it was. Only while she is looking for the way up to the box: before that there is no time, and after it there is less ---------- */
+SHIFTS.pursuit = [
+  { id: 'bag1', r: 'c_lobby', at: [-1.42, 4.12], snd: 'drag', say: ['That bag was with the others. It has got as far as the door.', 'Somebody has packed.'] },
+  { id: 'bag2', r: 'c_lobby', at: [-1.42, 4.12], of: 'bag1', snd: 'settle', say: ['The bag has gone. I didn’t hear the door.'] },
+  { id: 'stood1', r: 'c_aud', at: [-2.7, 7.3], when: F => !F.c_up, say: ['One of them has stood up. At the back.', 'They were all sitting down. I looked.'] },
+  { id: 'stood2', r: 'c_aud', at: [-2.7, 7.3], of: 'stood1', when: F => !F.c_up, say: ['The one at the back isn’t there now.'] },
+  { id: 'cot1', r: 'c_stage', at: [-4.3, 2.05], snd: 'creak', say: ['That bed was empty.'] },
+  { id: 'case1', r: 'c_alley', at: [1.62, -3.12], snd: 'settle', say: ['Somebody has put a case down under that sign.', 'They’ve started a queue.'] }
+];
+LAMPS_.pursuit = [['c_stage', -5.3, -1.7]];
+CALLS_.pursuit = [
+  { id: 'horn', r: 'c_stage', at: [1.5, 1.9], near: 3.4, t: 70, who: 'The loudspeaker', s: '“Ladies and gentlemen, we are sorry for the wait. Will whoever is behind the screen please come and sit down.”', then: ['That isn’t in the picture.', 'I’ve seen this picture. Nobody says that.'] },
+  { id: 'box', r: 'c_square', at: [-9.9, -2.2], near: 1.6, t: 60, who: 'The receiver', s: '“Thank you for waiting. You are number thirteen in the queue.”', then: ['There are twelve of them. I counted.', 'Hang it up. Hang it up and come away.'] }
+];
+PHONES_.c_square = [-10.6, -2.2]; /* the call box. Not the two in the picture house: those ring for a reason */
+Object.assign(UNDER, { c_tower: 'stepb', c_shaft: 'stepb', c_bell: 'stepw' });

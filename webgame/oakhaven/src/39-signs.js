@@ -2,12 +2,12 @@
 const AT = {}; /* name -> [u0,v0,u1,v1] */
 const SIGNS = []; /* more of them, drawn by whoever needs them */
 /* signs of a town that is not this one: nobody here has any use for them */
-const UNSIGNS = new Set('marquee w_keys w_water w_flit w_shelter w_id truck w_keyf d_g1 d_g2 d_g3 d_t3 l_no17 s_mezz s_aud s_box s_booth s_kiosk s_wash s_office s_boil s_roof s_stage b_show b_change b_turk b_clin b_yard b_laun b_gall b_pool b_boil b_adm l_spine l_gate l_store l_four l_works l_plant l_office l_adit l_ward l_lab l_kennel d_board d_drain d_cable d_turb d_lift d_crew d_crest d_ctrl l_van p_salt p_lantern p_swim b_plaque'.split(' '));
+const UNSIGNS = new Set('marquee w_keys w_water w_flit w_shelter w_id truck w_keyf d_g1 d_g2 d_g3 d_t3 l_no17 s_mezz s_wash s_office s_boil s_roof b_show b_change b_turk b_clin b_yard b_laun b_gall b_pool b_boil b_adm l_spine l_gate l_store l_four l_works l_plant l_office l_adit l_ward l_lab l_kennel d_board d_drain d_cable d_turb d_lift d_crew d_crest d_ctrl l_van p_swim b_plaque'.split(' '));
 /* one act at a time. What only the rooms of one act hang on their walls shares its place on the sheet with what the other acts hang on theirs: the sheet is painted again when the act changes */
 const PAGE_ = {}; [
   'e_news e_rose e_port1 e_port2 e_cure e_port3 e_quiet k_ph1 l_black b_fill e_mast e_guests e_land e_hunt e_ledger e_map b_hot e_four e_tele l_visit e_house l_straw l_xray e_menu e_law e_orch e_spray e_twig e_scr1 e_scr2 e_seats b_depth v_truck b_steam a_lift a_clear e_s_cons e_s_smoke e_s_kennel e_s_dine e_s_bath e_s_gate e_s_tank e_s_hot e_s_lab e_s_study e_s_hall l_no23 l_no9 e_s_roof k_ph3 l_law k_w_hear l_tues l_tag l_no31 k_paw',
   'd_sync d_valley k_ph5 d_kpa d_kpb l_view d_lva d_lvb l_forty l_loaf scope l_price l_chart l_nh3 k_w_hold k_w_knock k_w_still k_w_count k_w_sing d_tel d_lvp d_t1 d_t2 k_oil k_ph6 d_volt d_bulk',
-  'k_pane d_tach k_beds b_dial k_flat b_fire k_w_ans d_gpos k_w_open b_main d_near b_bed6 d_rel d_gov k_w_dad',
+  'k_pane d_tach k_beds b_dial k_flat b_fire k_w_ans d_gpos k_w_open b_main d_near b_bed6 d_rel d_gov k_w_dad s_aud s_box s_booth s_kiosk s_stage p_salt p_lantern',
   /* and what only the four old nights used: on no sheet that anybody turns to */ 'e_book e_letter e_list e_order e_lund e_pollard e_cab e_photo e_env e_film w_proj w_hatch w_winch w_house w_neon w_bell'
 ].forEach((s, i) => { for (const n of s.split(' ')) PAGE_[n] = i + 1; });
 const Sheet = { page: 1, turn(n) { if (!n || n === this.page) return; this.page = n; if (R3.gl && R3.atlas && !R3.gl.isContextLost()) R3.setAtlas(buildAtlas(0), 'atlas', R3.level < 2 ? 4096 : 0); } };

@@ -16,7 +16,7 @@ const CTODO_ = [
   /* --- the street --- */
   { d: 'c_hammer', r: 'c_mill', x: .35, z: -5.85, b: [.35, -5.35], q: 1.45, pri: .6, ok: F => F.tr_over && !F.c_rung, l: 'Hammer on the glass', s: .9, o: { pose: 'push', snd: 'bang' } },
   { d: 'c_trbox', at: (F, V, p) => p.room === 'c_mill' ? F.tr_over ? [-7.95, -3.15] : [0, -1.1] : p.room === 'c_alley' ? F.tr_over ? [9.75, .6] : null : F.tr_in ? [1.05, 3.80] : null, q: 1.5, pri: .36, ok: (F, V, p) => !F.trbox && (F.tr_in || F.tr_over) && ['c_mill', 'c_alley', 'c_lobby'].includes(p.room), l: p => p.room === 'c_mill' ? 'Reach into the back of the truck' : p.room === 'c_alley' ? 'Reach through the gate for the box' : 'Reach in through the windscreen', s: 1.5, o: { snd: 'shove' } },
-  { d: 'c_bellr', r: 'c_alley', x: 3.20, z: -3.4, b: [3.20, -2.85], q: 1.4, pri: .55, ok: F => F.tr_in && !F.c_rung && !F.c_in, l: 'Ring the bell', s: .5, o: { pose: 'push', snd: null } },
+  { d: 'c_bellr', r: 'c_alley', x: 2.50, z: -3.4, b: [2.50, -2.85], q: 1.4, pri: .55, ok: F => F.tr_in && !F.c_rung && !F.c_in, l: 'Ring the bell', s: .5, o: { pose: 'push', snd: null } },
   /* --- the Regent --- */
   { d: 'c_unchain', at: (F, V, p) => p.room === 'c_lobby' ? [1.6, -4.9] : [0, 9.9], q: 1.5, pri: .55, ok: (F, V, p) => F.chain && (p.room === 'c_lobby' ? holder(p, 'hallkey') || holder(p, 'cutter') : p.room === 'c_aud' && holder(p, 'cutter')), l: p => p.room === 'c_lobby' && holder(p, 'hallkey') ? 'Take the chain off' : 'Cut through the chain', s: 1.6, o: { snd: 'chain' } },
   { d: 'c_cut', r: 'c_stage', x: 6.85, z: 1.55, b: [6.35, 1.55], q: 1.4, ok: F => !F.cutout && !!F.chain, l: 'Take down the bolt cutter', s: .9, o: { snd: 'clank' } },
@@ -97,6 +97,10 @@ Object.assign(Late, {
   c_released() {
     const F = G.flags, V = G.v; if (F.c_rel) return; F.c_rel = 1; V.relT = 0; tm_('rel'); if (F.tr_over) { unlock('c_front'); sfx('unlock', at3_('c_mill', 0, -5.9), 1.5); sfx('latch', at3_('c_mill', 0, -5.9), 1.4); } else { unlock('c_sdoor'); sfx('unlock', at3_('c_alley', 4, -3.4), 1.5); } for (const q of us_()) if (['c_mill', 'c_alley'].includes(q.room)) tell(q, F.tr_over ? 'A buzz, like a wasp in a tin. The bolts go back by themselves.' : 'A buzz, and the door comes open by about an inch.', 3); pursuitGoal();
   },
+  /* two hundred bulbs, and it was made to look at whatever there is */
+  c_marq() {
+    const F = G.flags, V = G.v, f = nem_(), s = DF().set; if (F.c_mq || !f) return; F.c_mq = 1; if (f.grab) release(f); f.stay = [7, 6, 5, 4][s]; f.stY = Math.atan2(-f.x, -3.4 - f.z); f.cool = Math.max(f.cool, 1); V.mqL = f.stay + .6; sfx('switch', at3_('c_mill', 0, -3.6, 3.4), 1.6); sfx('power', at3_('c_mill', 0, -3.6, 3.4), 1.2); for (const q of us_()) if (q.room === 'c_mill') tell(q, 'Every bulb on the front of the Regent comes on at once. It stops, and looks up, and begins to count them.', 4.5);
+  },
   /* in at the front */
   c_sign(i) {
     const F = G.flags, V = G.v, w = G.party[i] || vale_(); if (F.c_in) return; F.c_in = F.in1_c_lobby = 1; tm_('in'); V.mw = w.i; if (w.tr) Pass.end(w, 1); F.c_shut = 1; delete F.open_c_front; const was = nem_() && nem_().st !== 'down'; if (w.by) release(w.by); nemOff_(); V.nr = []; V.telT = 8; G.foes = G.foes.filter(f => !(f.room === 'c_lobby' && dist2(f, w) < 2.4 && f.hunt));
@@ -126,15 +130,15 @@ Object.assign(Late, {
   /* what was on it */
   c_shown(i) {
     const F = G.flags, V = G.v, w = G.party[i] || vale_(); if (F.c_burn || !F.met) return; F.c_laced = 1; V.trT = 1; mark('lace'); V.mw = w.i; for (const a of G.party) if (a.stn) Post.leave(a); tm_('burn'); Scene.play('film', () => {
-      const s = DF().set; Object.assign(F, { loose: 1, c_burn: 1, film: 0, c_up: 1, c_cov: 1, keys: 1 }); V.trT = 0; V.shade = 0; gather_('c_booth', [[.25, 1.25, -1.9], [-.95, 1.05, -2.2]], a => a.room === 'c_booth'); mjoin_(-.95, 1.05, -2.2); const L = SEATS_().filter((q, j) => j % 13 === 4).map(([x, z]) => [x, z - .55]); cover_ups([3, 4, 5, 6][s] - (alone_() ? 1 : 0), 'c_aud', L);
-      /* not all of them, if there are only two of you: the rest go on sitting there, until somebody comes too near */ dark_().sort((a, b) => b.seat_ - a.seat_).forEach((f, i) => { f.sleep = 0; f.roused = 1; if (G.party.length < 3 && i >= [4, 5, 6, 8][s]) f.seat_ = 0; else wakeFoe(f); }); zone('fire', 'c_booth', 1.9, -1.6, .8, 999); zone('fire', 'c_booth', 2.7, -.9, .6, 999); V.nhp = Math.max(.72, V.nhp || 1); V.buT = 0; sfx('flame', at3_('c_booth', 1.8, -1.5), 1.2); pursuitGoal();
+      const s = DF().set; Object.assign(F, { loose: 1, c_burn: 1, film: 0, c_up: 1, c_cov: 1, keys: 1 }); if (F.dr_stood1) F.dr_stood2 = 1; V.trT = 0; V.shade = 0; gather_('c_booth', [[.25, 1.25, -1.9], [-.95, 1.05, -2.2]], a => a.room === 'c_booth'); mjoin_(-.95, 1.05, -2.2); const L = SEATS_().filter((q, j) => j % 13 === 4).map(([x, z]) => [x, z - .55]); cover_ups([3, 4, 5, 6][s] - (G.party.length < 3 ? 1 : 0), 'c_aud', L);
+      /* not all of them, if there are only two of you: the rest go on sitting there, until somebody comes too near */ dark_().sort((a, b) => b.seat_ - a.seat_).forEach((f, i) => { f.sleep = 0; f.roused = 1; if (G.party.length < 3 && i >= [3, 4, 5, 7][s]) f.seat_ = 0; else wakeFoe(f); }); zone('fire', 'c_booth', 1.9, -1.6, .8, 999); zone('fire', 'c_booth', 2.7, -.9, .6, 999); V.nhp = Math.max(.72, V.nhp || 1); V.buT = 0; sfx('flame', at3_('c_booth', 1.8, -1.5), 1.2); pursuitGoal();
       Choice.ask('port', 'It has gone round to the stairs. It isn’t in any hurry.', [['up', 'Up, by the hatch'], ['down', 'Down, and past it']], 5, 'down');
     });
   },
   c_port(k) {
     const F = G.flags, V = G.v, s = DF().set, al = alone_(); if (F.port) return; F.port = k; V.exT = 0; const m = who_('mateo');
     if (k === 'up') { unlock('c_hatch'); delete F.open_c_box; nemOff_(); V.nr = []; zone('fire', 'c_booth', 1.4, 2.0, .8, 999); sfx('smash', at3_('c_booth', 1.4, 2.4), 1.2); if (m) say(m, 'It wants two. On three.', 2.4); sees_('c_booth', 'The stairs have caught. The hatch weighs what two people weigh, and there are two of you.', 4.5); }
-    else { nemOn_('c_aud', 0, -.3, { stay: [8, 6, 4.5, 3.5][s] * (al ? 1.2 : 1), stY: 0, yaw: 0 }); V.nr = ['c_aud', 'c_stage']; cover_ups(1 + (s > 1 ? 1 : 0), 'c_lobby', [[2.4, -3.2], [-2.6, -2.2]]); if (m) say(m, 'They’ll be all right if we don’t run. I think that they’ll be all right.', 3.4); sees_('c_booth', 'It is standing in the middle of the hall, with the whole of the audience round it, and it is waiting for you to come down.', 5); }
+    else { nemOn_('c_aud', 0, -.3, { stay: [9, 7.5, 6, 5][s] * (al ? 1.2 : 1), stY: 0, yaw: 0 }); V.nr = ['c_aud', 'c_stage']; cover_ups(1 + (s > 1 ? 1 : 0), 'c_lobby', [[2.4, -3.2], [-2.6, -2.2]]); if (m) say(m, 'They’ll be all right if we don’t run. I think that they’ll be all right.', 3.4); sees_('c_booth', 'It is standing in the middle of the hall, with the whole of the audience round it, and it is waiting for you to come down.', 5); }
     pursuitGoal();
   },
   /* it has landed */
@@ -190,7 +194,7 @@ Object.assign(Late, {
     v('…on the half hour. This is Hollis. Is there anybody on this?', 3.6); v('Ruth. It’s Valerie.', 2, 1); v('Well, I’m damned.', 1.9); v('Where are you? I can see eleven fires. Which one are you?', 3.8); v('I’m in the clock.', 1.8, 1); v('I can see the clock. It’s lit. Put the arms straight out for me, both of them. I’ll come to that.', 5); after(t, 'tellP', w.i, 'Straight out, both of them: that is a quarter to three. All four faces have to say so. She could be coming from anywhere.', 6); pursuitGoal();
   },
   c_level(i) {
-    const F = G.flags, V = G.v, s = DF().set, al = alone_(); if (F.c_lev) return; F.c_lev = F.faces = 1; V.mw = i; mark('arms'); for (const a of G.party) if (a.stn === 'c_faces') Post.leave(a); V.clock = { t: [100, 115, 130, 145][s], l: 'until she is over the clock' }; V.glT = V.clock.t * .56; V.wvT = F.c_barred ? 34 : 7; V.wvN = 0; V.shade = Math.max(V.shade || 0, .35); sfx('strike8', at3_('c_tower', 0, 0, 2), .8); after(.7, 'voice', 'Ruth', 'Quarter to three. I have you. Two minutes, and don’t go anywhere.', 4.2); after(6, 'tellAll', 'Everybody else in Oakhaven can see it as well.', 3); void al; pursuitGoal();
+    const F = G.flags, V = G.v, s = DF().set, al = alone_(); if (F.c_lev) return; F.c_lev = F.faces = 1; V.mw = i; mark('arms'); for (const a of G.party) if (a.stn === 'c_faces') Post.leave(a); V.clock = { t: [95, 108, 120, 135][s], l: 'until she is over the clock' }; V.glT = V.clock.t * .60; V.wvT = F.c_barred ? 34 : 7; V.wvN = 0; V.shade = Math.max(V.shade || 0, .35); sfx('strike8', at3_('c_tower', 0, 0, 2), .8); after(.7, 'voice', 'Ruth', 'Quarter to three. I have you. Two minutes, and don’t go anywhere.', 4.2); after(6, 'tellAll', 'Everybody else in Oakhaven can see it as well.', 3); void al; pursuitGoal();
   },
   c_glass() {
     const F = G.flags, V = G.v, s = DF().set, in_ = here_('c_tower'); if (F.ndial) return; for (const a of G.party) { if (a.stn) Post.leave(a); } const go = () => {

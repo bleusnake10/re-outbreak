@@ -28,7 +28,7 @@ function pursuitGoal() {
 }
 
 SCN.pursuit = {
-  n: 'The Last Bus', act: 'Act III', page: 3, film: 1, nofev: 1, time: '05:10', place: 'Mill Street', start: 'c_mill', exit: 'c_bell',
+  n: 'The Last Bus', ord: 4, act: 'Act III', page: 3, film: 1, nofev: 1, time: '05:10', place: 'Mill Street', start: 'c_mill', exit: 'c_bell',
   d: 'Valerie Marsh walked out of the house in the mountains in August, and has told nobody. Now the town is shut, and something with a dead man’s radio is coming up Mill Street to put that right. Mateo, who has two hundred people in a cinema and cannot leave them, comes in later.',
   cast: ['valerie', 'mateo'], lead: ['valerie'], later: ['mateo'], keep: ['valerie'], cover: ['c_mill', 1.6, .35, .5], carry: { valerie: [['pistol', 15], ['rounds', 15], ['bandage', 1]], mateo: [['pistol', 12], ['bandage', 1]] },
   crowd: ['w_townA', 'w_townB', 'w_townC', 'w_townE', 'w_townF'], at: [[3.56, .9, -PI / 2], [3.2, 2.2, -PI / 2]], fev: [0, 0, 0, 0], dmg: [.7, .9, 1, 1],

@@ -7,7 +7,7 @@ ROOMS.c_bell = {
   scn: 'pursuit', fam: 'street', name: 'Belfry', size: [9, 9], h: 6.2, out: 1, open: 1, wet: .8, refl: 1, sky: [1, .2, .6], amb: [V(.044, .050, .062), V(.046, .027, .014)], fog: [.040, .026, .018, .006], grade: { exp: 1.22, lo: [.95, 1, 1.03], hi: [1.08, 1, .88], sat: .84 }, probe: [0, 1.7, 2.8], wear: [.6, .7, .5, 0], storm: .35, mist: .5,
   key: { p: [7.8, 6.2, 9.5], t: [0, .6, -.5], c: V(.62, .72, .92, 15), in: .93, out: .80, range: 26, near: 5.5 },
   lights: [{ x: 0, y: -1.5, z: 7, r: 12, c: LC.fire(5), fl: .25 }, { x: -7, y: -1.5, z: 0, r: 12, c: LC.fire(4), fl: .25 }, { x: 7, y: -1.5, z: -1, r: 12, c: LC.fire(4.4), fl: .25 }, { x: 0, y: -1.5, z: -7, r: 11, c: LC.fire(3), fl: .25 }, { x: -3.0, y: 2.6, z: 1.6, r: 5, c: LC.bulb(2.1) }, { x: .35, y: .4, z: -.25, r: 4, c: V(1, .9, .66, 1.5) }],
-  perch: [[3.9, 3.9, 4.4], [-3.9, 3.9, 4.4], [3.9, -3.9, 4.4], [-3.9, -3.9, 4.4]],
+  perch: [[3.35, 3.35, 3.7], [-3.35, 3.35, 3.7], [3.35, -3.35, 3.7], [-3.35, -3.35, 3.7], [.35, 3.95, 3.5], [.35, -3.95, 3.5], [-3.95, -.25, 3.5], [3.95, -.25, 3.5]],
   build(k) {
     const o = k.o, f = k.f, ST = CT.stone, SD = CT.stoned, w = OK.oakd, ir = CT.iron, [bx, bz] = BELL_.at; k.grid(-4.5, -4.5, 9, 9, 0, CT.lead, 1); for (let i = 0; i < 9; i++) o.box(-4 + i, 0, 0, .035, .028, 9, CT.lead, .010); 
     /* piers, and a wall between them that comes up to your ribs. Two of the shutters have gone, and the other two are in the street */

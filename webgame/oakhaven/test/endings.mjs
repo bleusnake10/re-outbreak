@@ -6,7 +6,7 @@ const R = await p.evaluate(() => {
   const out = [], real = Game.finish;
   /* who: one letter a person. S saved, T turned and gone, W turned and still walking, A alive and able, D down. Capitals are players, small letters partners run by the computer */
   const night = (scn, who, set) => {
-    Game.auto = 2; Game.start({ scn, diff: 'normal', seed: 5, party: [...who].map((c, i) => ({ id: [...new Set([...SCN[scn].cast, 'valerie', 'theo', 'marcus', 'elena'])][i], ctl: i ? 'ai' : 'me' })) }); G.foes.length = 0; let r = null; Game.finish = (won, why) => { if (!r) r = { won, why }; };
+    Game.auto = 2; Game.start({ scn, diff: 'normal', seed: 5, party: [...who].map((c, i) => ({ id: [...new Set([...SCN[scn].cast, 'valerie', 'theo', 'marcus', 'elena'])][i], ctl: i ? 'ai' : 'me' })) }); G.foes.length = 0; /* these two are in different places to begin with, and each gets up alone */ if (SCN[scn].apart) Object.assign(G.flags, { met: 1, tr_over: 1, c_in: 1 }); let r = null; Game.finish = (won, why) => { if (!r) r = { won, why }; };
     [...who].forEach((c, i) => { const a = G.party[i], k = c.toUpperCase(); if (c === k && i) a.ctl = 'net'; if (k === 'S') { a.saved = 1; a.st = 'out'; } if (k === 'T' || k === 'W') { a.st = 'gone'; a.fever = 100; } if (k === 'W') { const f = newFoe('walker', a.room, a.x, a.z, { look: 'x_' + a.id, st: 'chase' }); f.pc = a.i; a.fi = f.id; } if (k === 'D') { a.st = 'down'; a.inv = a.inv.map(() => null); } }); if (set) set(); let t = 0; while (!r && t < 20) { Script.over(1 / 30); t += 1 / 30; } Game.finish = real; return r ? `${r.won ? 'won' : 'lost'} ${t.toFixed(1)}` : 'goes on';
   };
   const T = (n, got, want) => out.push([n, got, want, got.startsWith(want)]);

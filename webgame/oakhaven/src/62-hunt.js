@@ -65,6 +65,7 @@ const Hunt = {
     const S_ = Stage.get(f.room), ox = f.x, oz = f.z, H = HUNT[f.ty], D = FOE[f.ty], C = f.torn ? TORN[f.ty] : 0, V = SCN[G.scn], al = G.party.length < 2 && DF().set < 2; let mv = 0;
     if (f.st === 'down') { if (f.t > f.dur) { f.st = 'rise'; f.t = 0; f.hp = f.mhp * (f.back || .6); sfx('roar', f); Script.on('bossUp', f); } return; }
     if (f.st === 'rise') { if (f.t > 2.4) { f.st = 'chase'; f.t = 0; f.cool = .8; f.known = 3; } return; }
+    /* somebody he knows. He stands and looks, until somebody hurts him */ if (f.stay > 0) { f.stay -= dt; if (f.hurtT > 0) f.stay = 0; else { if (f.st !== 'chase') { f.st = 'chase'; f.t = 0; } f.swp = .12 * Math.sin(G.t * .7); f.yaw = turnTo(f.yaw, f.stY || f.yaw, 2.4 * dt); f.cool = Math.max(f.cool, .9); return moveFoe(f, 0, dt, S_, ox, oz, 2); } }
     Boss.seek(f, dt); const T = f.tg && f.tg.room === f.room && alive(f.tg) ? f.tg : null, d = T ? dist2(f, T) : 99, sees = T && !(f.lull > 0) && Math.abs(angDiff(f.yaw + (f.swp || 0), Math.atan2(T.x - f.x, T.z - f.z))) < H.see && d < H.far && Stage.sight(S_, f.x, f.z, T.x, T.z);
     if (sees) f.known = H.know; f.known = Math.max(0, (f.known || 0) - dt); if (T && d < 2.4) f.known = Math.max(f.known, 2);
     /* it loses interest. Nobody has worked out why: there are four pages about it in the file. On the hardest setting it does not */

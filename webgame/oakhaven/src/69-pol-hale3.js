@@ -13,14 +13,24 @@ Late.h_arms = () => {
 };
 Late.h_hatch = () => { const F = G.flags, V = G.v, s = DF().set; if (F.hatch) return; F.hatch = 1; sfx('slam', at3_('p_cage', 0, 0, 2.5), 1.7); Fx.go('quake', 'p_cage', .9); const f = newFoe(s || !alone_() ? 'loper' : 'walker', 'p_cage', .35, .55, { look: s || !alone_() ? undefined : 'w_mercB', st: 'down', dur: .9, yaw: PI, y: 2.5, hunt: 1, drops: 1 }); f.hp *= alone_() ? .72 : .9; f.fall = 1; tellAll('The hatch.', 1.6); };
 
-function haleStep_(dt, F, V) {
-  const L = us_(), set = DF().set, H = humans(), al = alone_(); slide_(dt, V); const e = enf_();
+/* what the two halves of the night have in common: what drops from a ceiling, what stands behind bars, and who is still at their desk */
+const polDrops_ = dt => {
   for (const f of G.foes) if (f.drops) { f.vy = (f.vy || 0) + 9.8 * dt; f.y -= f.vy * dt; const g = Stage.ht(Stage.get(f.room), f.x, f.z); if (f.y <= g) { f.y = g; f.drops = 0; f.t = 0; sfx('fall', f, 1.7); Fx.go('quake', f.room, .7); if (f.ty !== 'loper') { sfx('crack', f, 1.4); Fx.go('splash', f.room, f.x, f.y + .15, f.z, [.24, .02, .012], 18); } } }
-  /* --- behind bars: they know where you are, and they have long arms --- */
+};
+const polPens_ = (dt, F) => {
   for (const f of G.foes) if (f.pen && f.st !== 'dead') {
     f.sleep = 1; f.wake = f.alert = 0; f.hunt = 0; if (f.st !== 'idle') { f.st = 'idle'; f.t = 0; } let a = null, d = 9; for (const q of G.party) if (q.room === f.room && alive(q)) { const k = dist2(q, f); if (k < d) { d = k; a = q; } } const near = clamp((3.7 - d) / 1.7, 0, 1); f.push = damp(f.push || 0, f.cell === undefined ? .75 : .2 + .8 * near, 2.2, dt);
     if (a && d < 5) { f.hk = damp(f.hk || 0, 1, 2, dt); f.hu = damp(f.hu || 0, clamp(angDiff(f.yaw, Math.atan2(a.x - f.x, a.z - f.z)), -1.0, 1.0), 3, dt); f.hv = -.08; if (rnd() < dt * .10 * near) sfx(pick(['moan', 'hiss', 'clank']), f, .8); if (d < .98 && able(a) && !['hurt', 'cross'].includes(a.st) && !(a.ifr > 0) && f.push > .7) { f.pnT = (f.pnT || 0) + dt; if (f.pnT > .55) { f.pnT = -1.4; sfx('grab', a, 1); hurtPerson(a, 7, 0, f, { force: 1 }); if (!F.barsaid && a.ctl !== 'ai') { F.barsaid = 1; tell(a, 'Keep to the middle.', 2); } } } } else f.hk = damp(f.hk || 0, 0, .8, dt);
   }
+};
+const polDesks_ = (dt, V, set, al) => {
+  if (V.sqT !== undefined && any_('p_squad')) { V.sqT += dt; const k = [0, 1, 2, 3][set] - (al && set > 1 ? 1 : 0); for (const f of G.foes) if (f.desk && f.desk <= k && f.st === 'seat' && V.sqT > 6 + f.desk * 8) { f.desk = 0; Late.h_wake(f.id); sfx('creak', f, 1.2); } }
+  for (const f of G.foes) if (f.st === 'seat' && f.room === 'p_squad') { let a = null, d = 3.4; for (const q of G.party) if (q.room === f.room && alive(q) && dist2(q, f) < d) { d = dist2(q, f); a = q; } f.hk = damp(f.hk || 0, a ? 1 : 0, a ? .8 : .5, dt); if (a) { f.hu = damp(f.hu || 0, clamp(angDiff(f.yaw, Math.atan2(a.x - f.x, a.z - f.z)), -1.1, 1.1), .9, dt); f.hv = -.12; } }
+};
+
+function haleStep_(dt, F, V) {
+  const L = us_(), set = DF().set, H = humans(), al = alone_(); slide_(dt, V); const e = enf_();
+  polDrops_(dt); polPens_(dt, F);
   /* --- the yard --- */
   if (!F.inside && any_('p_yard')) {
     const P = G.party.filter(a => a.room === 'p_yard' && able(a)), Q = H.length ? P.filter(a => a.ctl !== 'ai') : P, at = at3_('p_yard', -6, 5.3);
@@ -36,8 +46,7 @@ function haleStep_(dt, F, V) {
   /* --- somebody at the front door --- */
   if (V.knock > 0 && !F.dome) { if (Post.who('front')) V.knock = Math.max(V.knock, 14); V.knock -= dt; if ((V.knN -= dt) <= 0 && !Post.who('front')) { V.knN = rr(4.2, 6.5); const at = at3_('p_hall', 0, 8.3); sfx('knock', at, 1.7); if (!F.kn1) { F.kn1 = 1; sees_('p_hall', 'Somebody is knocking on the front doors. It is a polite sort of knock.', 4); } } }
   /* --- at their desks --- */
-  if (V.sqT !== undefined && any_('p_squad')) { V.sqT += dt; const k = [0, 1, 2, 3][set] - (al && set > 1 ? 1 : 0); for (const f of G.foes) if (f.desk && f.desk <= k && f.st === 'seat' && V.sqT > 6 + f.desk * 8) { f.desk = 0; Late.h_wake(f.id); sfx('creak', f, 1.2); } }
-  for (const f of G.foes) if (f.st === 'seat' && f.room === 'p_squad') { let a = null, d = 3.4; for (const q of G.party) if (q.room === f.room && alive(q) && dist2(q, f) < d) { d = dist2(q, f); a = q; } f.hk = damp(f.hk || 0, a ? 1 : 0, a ? .8 : .5, dt); if (a) { f.hu = damp(f.hu || 0, clamp(angDiff(f.yaw, Math.atan2(a.x - f.x, a.z - f.z)), -1.1, 1.1), .9, dt); f.hv = -.12; } }
+  polDesks_(dt, V, set, al);
   /* --- the cells --- */
   V.cd = V.cd.map((v, i) => damp(v, F['gate' + i] ? 1 : 0, 3.2, dt));
   /* --- what has been holding by habit --- */

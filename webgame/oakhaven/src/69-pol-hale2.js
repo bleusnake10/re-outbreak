@@ -1,6 +1,8 @@
 /* ---------- the station, second half: what hands do, and what follows ----------
    the same form as in act one: d what happens, r x z where, q from how far, ok when, b where somebody stands to do it, bot how long a companion waits before doing it himself */
-const FROZE_ = [-2.15, -8.15], HTERM_ = [3.6, -2.45], HSLOT_ = [1.30, -7.86], HBELT_ = [3.35, 2.15], HRADIO_ = [-4.3, 4.0];
+const FROZE_ = [-2.15, -8.15], HTERM_ = [4.35, 1.66], HSCR_ = [4.35, 2.855], HSLOT_ = [1.30, -7.86], HBELT_ = [3.35, 2.15], HRADIO_ = [-4.3, 4.0];
+/* [along, across, up]: the shelf with Venus on it, the Chief's open case; and how the mirror lies in a dead man's lap */
+const VSHELF_ = [2.82, -3.02, 1.37], GCASE_ = [2.36, 2.54, .40], FMIR_ = [-2.10, .36, -7.86, .95, .12, 0];
 const worldOf_ = p => { const F = G.flags; for (const k of HWR_) if (!F['in_' + k] && holder(p, k)) return k; return null; };
 const HTODO_ = [
   /* --- under the planets --- */
@@ -15,7 +17,7 @@ const HTODO_ = [
   /* --- the squad room --- */
   { d: 'h_cole', r: 'p_squad', x: 5.55, z: -3.80, b: [4.95, -3.75], q: 1.3, ok: F => !F.cole, l: 'Go through the detective’s pockets', s: 1.5, o: { pose: 'low', snd: null }, bot: 30 },
   { d: 'h_radio', r: 'p_squad', x: HRADIO_[0], z: HRADIO_[1], b: [-4.3, 3.35], q: 1.3, ok: F => F.surge && !F.pf && !F.fuse, l: 'Take the fuse out of the radio', s: 1.6, o: { pose: 'turn', snd: 'tick' }, bot: 14 },
-  { d: 'h_gcase', r: 'p_chief', x: -1.55, z: 2.72, b: [-1.0, 2.0], q: 1.3, ok: F => !F.gcase, l: 'Look in the open case', s: .8, o: { snd: null } },
+  { d: 'h_gcase', r: 'p_chief', x: GCASE_[0], z: GCASE_[1], b: [2.30, 1.85], q: 1.3, ok: F => !F.gcase, l: 'Look in the open case', s: .8, o: { snd: null } },
   /* --- under the rotunda --- */
   { d: 'h_up', r: 'p_lift', x: 1.05, z: 7.80, b: [1.05, 7.20], q: 1.25, pri: .35, ok: F => F.floor && !F.below, l: 'Bring the floor up', s: .8, o: { snd: 'switch' }, bot: 6 },
   { d: 'h_card', r: 'p_lift', x: 1.45, z: 1.20, b: [.80, 1.35], q: 1.35, ok: F => !F.scgot, l: 'Go through his pockets', s: 1.3, o: { pose: 'low', snd: null }, bot: 10 },
@@ -42,7 +44,7 @@ Object.assign(DONE, {
   h_bolts(p) { const F = G.flags; if (F.open_p_cells2) return; unlock('p_cells2'); sfx('unlock', p, 1.1); tell(p, 'Two bolts, top and bottom. It smells of disinfectant on the other side.', 3); },
   h_picksafe(p) { const s = Bench.own('p_safe'); void s; Late.h_safe(p.i); },
   h_rack(p) { const F = G.flags; if (F.rtaken) return; F.rtaken = 1; sfx('latch', p, 1.1); gift_(p, 'riot', 5); tell(p, 'A riot gun, with five in it. The card beside it wants a name, and a time. You put HALE.', 4.5); haleGoal(); },
-  h_cage(p) { const F = G.flags; if (F.cageo || !spend(p, 'cagekey')) return; F.cageo = 1; G.v.cageT = G.t; sfx('chain', p, .8); sfx('creak', p, .9); drop('p_arms', 2.82, -3.02, 'venus', 1, { id: 'hk_venus', y: 1.37 }); tell(p, 'Boxes, with years on them. On the middle shelf there is a brass ball no bigger than an egg, with a ticket on it.', 4); haleGoal(); },
+  h_cage(p) { const F = G.flags; if (F.cageo || !spend(p, 'cagekey')) return; F.cageo = 1; G.v.cageT = G.t; sfx('chain', p, .8); sfx('creak', p, .9); drop('p_arms', VSHELF_[0], VSHELF_[1], 'venus', 1, { id: 'hk_venus', y: VSHELF_[2] }); tell(p, 'Boxes, with years on them. On the middle shelf there is a brass ball no bigger than an egg, with a ticket on it.', 4); haleGoal(); },
   h_sat(p) { const F = G.flags; if (F.satgot) return; F.satgot = 1; sfx('pick', p); gift_(p, 'saturn'); tell(p, 'He has it in his fist. Somebody gave it to him to hold, and told him that it was worth something.', 4.5); },
   h_cole(p) {
     const F = G.flags, f = G.foes.find(f => f.cole && f.st !== 'dead'); if (F.cole) return; F.cole = 1; sfx('pick', p); gift_(p, 'chiefkey'); tell(p, 'It is not in his pockets. It is in his sock. He had not told anybody, and he had written down that he had not told anybody.', 5.5); if (f && f.st === 'seat') after(DF().set ? 1.5 : 4, 'h_wake', f.id);
@@ -61,7 +63,7 @@ Object.assign(DONE, {
   h_mir(p) { const F = G.flags; if (F.mirgot) return; F.mirgot = 1; G.v.mirT = G.t; sfx('crack', p, .9); gift_(p, 'smirror'); tell(p, 'His fingers come away with it, two of them. He had carried it in here and sat down with it, so that nobody could leave.', 5); haleGoal(); after(F.enfdead ? 9999 : 2.6, 'h_cold'); },
   h_cock(p, i) { const V = G.v, F = G.flags; if (F.hole || G.t - V.nh[i] < NHT + 2.5) return; V.nh = V.nh.map((v, n) => n === i ? G.t : v); sfx('frost', p, 1.4); if (!F.cocksaid) { F.cocksaid = 1; tell(p, 'It comes out white, and it makes the noise that a kettle would make if it hated you. Nothing that stands in that is going to go on walking.', 4.5); } },
   h_drop(p) {
-    const F = G.flags, V = G.v, e = enf_(), i = [0, 1].find(i => { const [x, z] = jetAt(i); return !F['blk' + i] && e && e.room === 'n_cold' && e.soft > 1.2 && hyp(e.x - x, e.z - z) < 1.9; }); sfx('clank', p, 1.3); if (i === undefined) return tell(p, 'It moves an inch, and no further. It can tell that there is nothing cold underneath.', 3);
+    const F = G.flags, V = G.v, e = enf_(); V.lvT = G.t; const i = [0, 1].find(i => { const [x, z] = jetAt(i); return !F['blk' + i] && e && e.room === 'n_cold' && e.soft > 1.2 && hyp(e.x - x, e.z - z) < 1.9; }); sfx('clank', p, 1.3); if (i === undefined) return tell(p, 'It moves an inch, and no further. It can tell that there is nothing cold underneath.', 3);
     const [x, z] = jetAt(i); F['blk' + i] = 1; V.bk = V.bk.map((v, n) => n === i ? G.t : v); V.bkI = p.i; Object.assign(e, { x, z, st: 'stagger', t: 0, dur: 6 }); e.soft = Math.max(e.soft, 6); sfx('chain', at3_('n_cold', x, z, 5), 1.6); after(.50, 'h_block', i);
   },
   /* --- the railway --- */
@@ -99,7 +101,7 @@ Object.assign(Late, {
     const F = G.flags, V = G.v, s = DF().set; if (F.vanopen) return; F.vanopen = 1; V.yd = 0; V.vr = 0; const at = at3_('p_yard', -5, 1.5); sfx('slam', at, 1.7); sfx('snarl', at, 1.5); Fx.go('quake', 'p_yard', .7);
     const k = Math.max(1, [1, 2, 2, 3][s] + Math.min(0, mob())); for (let i = 0; i < k; i++) newFoe('lurcher', 'p_yard', -5.3 + i * .55, 1.75 + i * .2, { yaw: .6 - i * .5, hunt: 1, hp: [38, 44, 48, 52][s], mhp: 52 }); sees_('p_yard', 'The back of the dog van comes open from the inside.', 2.5); haleGoal();
   },
-  h_ydoor() { const F = G.flags, V = G.v, n = npc('tanner'); if (F.ydoor) return; F.ydoor = 1; V.tdT = 0; sfx('slam', at3_('p_yard', -6, 5.4), 1.4); if (n) { Object.assign(n, { st: 'free', t: 0, yaw: PI - .5, x: -5.5, z: 4.72, hail: 1 }); } after(.2, 'voice', 'Tanner', 'That’s it! That’s got it! Inside, son, come on!', 3); haleGoal(); },
+  h_ydoor() { const F = G.flags, V = G.v, n = npc('tanner'); if (F.ydoor) return; F.ydoor = 1; V.tdT = 0; sfx('slam', at3_('p_yard', -6, 5.4), 1.4); if (n) { Object.assign(n, { st: 'free', t: 0, yaw: PI - .5, x: -5.5, z: 4.72, hail: 1, dl: 'p_yard' }); } after(.2, 'voice', 'Tanner', 'That’s it! That’s got it! Inside, son, come on!', 3); haleGoal(); },
   h_tanner(i) {
     const F = G.flags, V = G.v; if (F.tnS || F.tal) return; F.tnS = 1; V.tnI = i; Scene.play('tanner', () => {
       const q = G.party[i], n = npc('tanner'); if (!q || !n) return; G.foes = G.foes.filter(f => f.room !== 'p_yard' || f.pen || f.ty !== 'lurcher' || hyp(f.x + 5.5, f.z - 4.6) > 2.6); Object.assign(n, { x: -5.55, z: 4.75, yaw: PI - .5 });
@@ -110,7 +112,7 @@ Object.assign(Late, {
   /* nobody came. He held it open for as long as he could */
   h_tlost() { const F = G.flags, n = npc('tanner'); if (F.tal) return; F.tal = 'out'; if (n) { sfx('hurtm', n, 1.4); sfx('snarl', n, 1.4); Fx.go('splash', 'p_yard', n.x, 1, n.z, [.24, .02, .012], 20); Fx.go('mark', 'p_yard', n.x, n.z, .6); n.st = 'gone'; } sees_('p_yard', 'He stops calling. The door is still open.', 3.5); haleGoal(); },
   h_inside(i, k) {
-    const F = G.flags, V = G.v; if (F.inside) return; F.inside = 1; const q = G.party[i] || us_()[0]; let j = 0; for (const a of G.party) if (alive(a)) { a.by = null; bring_(a, 'p_lock', [-1.0, -.2, -1.9, .4][j], [-1.9, -1.6, -1.5, -1.2][j], 0); if (a.st === 'down') { Act.set(a, 'free'); a.hp = Math.max(a.hp, a.mhp * .3); } j++; } G.foes = G.foes.filter(f => f.room !== 'p_yard'); delete F.open_p_yard; F.in1_p_lock = 1; G.view = 'p_lock'; const at = at3_('p_lock', -1, -3.4); sfx('slam', at, 1.8); after(.5, 'sfx', 'bang', 'p_lock', -1, -3.4, 1.4); Fx.go('quake', 'p_lock', .6); const n = npc('tanner');
+    const F = G.flags, V = G.v; if (F.inside) return; F.inside = 1; const q = G.party[i] || us_()[0]; let j = 0; for (const a of G.party) if (alive(a)) { a.by = null; bring_(a, 'p_lock', [-1.0, -.2, -1.9, .4][j], [-1.9, -1.6, -1.5, -1.2][j], 0); if (a.st === 'down') { Act.set(a, 'free'); a.hp = Math.max(a.hp, a.mhp * .3); } j++; } G.foes = G.foes.filter(f => f.room !== 'p_yard'); delete F.open_p_yard; F.in1_p_lock = 1; G.view = 'p_lock'; const at = at3_('p_lock', -1, -3.4); sfx('slam', at, 1.8); after(.5, 'sfx', 'bang', 'p_lock', -1, -3.4, 1.4); Fx.go('quake', 'p_lock', .6); const n = npc('tanner'); { const q = G.npcs.find(q => q.id === 'tanner'); if (q) q.dl = 0; }
     if (F.tal === 'in' && n) { Object.assign(n, { room: 'p_lock', x: -2.55, z: -2.98, yaw: .15, y: 0, st: 'slumped', rest: 'slumped', t: 0, by: null, to: null, tr: null, path: null, sp: 0 }); Fx.go('mark', 'p_lock', -2.4, -2.6, .4); if (k === 'pull') { const f = newFoe('lurcher', 'p_lock', .9, -2.3, { yaw: PI, hunt: 1, hp: 40, mhp: 52, st: 'idle' }); f.cool = 1.4; tell(q, 'You have him, and you have the door. You also have one of the dogs.', 3.5); } else tell(q, 'You get him in by the collar. The door goes home behind you, and stays there.', 3.5); after(3.8, 'npcSay', 'tanner', 'I’m all right. I’m only sitting down.'); }
     else { if (n) n.st = 'gone'; sfx('scrab', at, 1.2); after(1.6, 'sfx', 'scrab', 'p_lock', -1, -3.4, 1); tell(q, k === 'late' ? 'You shut it behind you. It sticks. His keys are in your side of it.' : 'It goes on for a little while, on the other side. Then it does not. His keys are in your side of the door.', 5); F.akey = 1; after(1.2, 'h_keys', q.i); }
     haleGoal(); after(.1, 'goal_');
@@ -148,7 +150,7 @@ Object.assign(Late, {
   },
   h_liftin() { const F = G.flags; if (F.liftin) return; F.liftin = 1; unlock('p_cage1'); const at = at3_('p_lift', 0, -7.9); sfx('bell', at, 1.6); sfx('slide', at, 1.3); tellAll('The lift is here. It has been somewhere wet.', 3); haleGoal(); },
   h_ride() {
-    const F = G.flags, V = G.v; if (F.ridden) return; F.ridden = 1; F.open_p_cage1 = 0; delete F.open_p_cage1; for (const a of G.party) if (a.stn === 'lever') Post.leave(a); unlock('p_cage2'); sfx('bell', at3_('p_cage', 0, -2.4), 1.4); sfx('slide', at3_('p_cage', 0, -2.4), 1.2); Fx.go('quake', 'p_cage', .5); tellAll('It stops so gently that you go on holding the lever.', 3.5);
+    const F = G.flags, V = G.v; if (F.ridden) return; F.ridden = 1; if (!F.rtaken) mark('rack'); F.open_p_cage1 = 0; delete F.open_p_cage1; for (const a of G.party) if (a.stn === 'lever') Post.leave(a); unlock('p_cage2'); sfx('bell', at3_('p_cage', 0, -2.4), 1.4); sfx('slide', at3_('p_cage', 0, -2.4), 1.2); Fx.go('quake', 'p_cage', .5); tellAll('It stops so gently that you go on holding the lever.', 3.5);
     const e = enf_(); if (e) { if (e.grab) release(e); Object.assign(e, { room: 'p_hall', x: 0, z: -4.9, y: 0, st: 'away', tr: null, trail: null, path: null, tg: null }); } F.orrgo = F.floor = 0; F.below = 1; delete F.open_p_down; haleGoal();
   },
   /* --- the current comes back --- */
@@ -157,7 +159,7 @@ Object.assign(Late, {
   h_blast(i) { const F = G.flags; if (F.light) return; F.light = 1; unlock('n_train'); mark('light'); const at = at3_('n_spine', 0, -12.8); sfx('unlock', at, 1.5); sfx('engine', at, .9); sees_('n_spine', 'The light goes in at a hole in the door, and the door thinks about it, and goes up.', 4); haleGoal(); },
   /* --- it has come down --- */
   h_cold() {
-    const F = G.flags, V = G.v; if (F.coldboss || F.coldend) return; if (!here_('n_cold')) return; let f = enf_(); Scene.play('cold', () => {
+    const F = G.flags, V = G.v; if (F.coldboss || F.coldend || F.cold_ || !here_('n_cold')) return; F.cold_ = 1; let f = enf_(); Scene.play('cold', () => {
       F.coldboss = 1; V.coldT = undefined; const s = DF().set; f = enf_() || newFoe('enforcer', 'n_cold', 0, 7.6, {}); if (f.grab) release(f); Object.assign(f, { room: 'n_cold', x: 0, z: 7.6, y: 0, yaw: PI, tr: null, trail: null, path: null, keep: 0, poise: 0, burn: 0, known: 0, think: 0, st: 'chase', t: 0 }); if (!f.torn) Boss.burst(f); f.hp = Math.max(f.hp, f.mhp * (alone_() ? .82 : .95)); f.st = 'chase'; f.t = 0; f.lull = [5, 3.4, 2.4, 1.6][s];
       for (const o of G.foes) if (o.room === 'n_cold' && o !== f && o.st !== 'dead' && o.sleep) o.cold = 1; sfx('roar', f, 1.5); Fx.go('quake', 'n_cold', 1); haleGoal(); const k = kira_(); if (k && k.ctl === 'ai' && k.room === 'n_cold') after(1.3, 'sayP', k.i, 'The cold. Get it into one of those rings. I’ll take the lever.', 3.5); else tellAll('Two rings in the floor, and a brass cock on each of the pillars.', 4);
     });

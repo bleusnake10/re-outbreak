@@ -64,7 +64,7 @@ function posePerson(a, dt, time) {
     /* a child, on the stairs, who would rather that you did not say anything */
     case 'hush': k = 9; r.r(J.aR, -1.02, .34, -.20).r(J.fR, -1.95).r(J.aL, -.10, 0, .05).r(J.fL, -.22).r(J.spine, .10).r(J.neck, .10, .04 * Math.sin(time * .7)).r(J.tL, -.05).r(J.tR, .05).r(J.sR, .08); break;
     /* over a hole, by one hand */
-    case 'hang': { const s = Math.sin(time * 1.25 + a.i); k = 9; r.root(0, -1.42, 0, .10 + .035 * s).r(J.aR, -2.30, 0, -.10).r(J.fR, -.20).r(J.aL, -.22 + .05 * s, 0, .16).r(J.fL, -.20).r(J.spine, -.06).r(J.neck, -.34, .05 * s).r(J.head, -.22).r(J.tL, -.34 + .10 * s, 0, .05).r(J.sL, .74).r(J.tR, .02 - .09 * s).r(J.sR, .42).r(J.ftL, .55).r(J.ftR, .55); break; }
+    case 'hang': { const s = Math.sin(time * 1.25 + a.i); k = 9; r.root(0, -1.42, 0, .10 + .035 * s).r(J.aR, -2.30, 0, -.10).r(J.fR, -.20).r(J.aL, -1.50 + .05 * s, 0, .34).r(J.fL, -.72).r(J.spine, -.06).r(J.neck, -.34, .05 * s).r(J.head, -.22).r(J.tL, -.34 + .10 * s, 0, .05).r(J.sL, .74).r(J.tR, .02 - .09 * s).r(J.sR, .42).r(J.ftL, .55).r(J.ftR, .55); break; }
     case 'out': r.r(J.aL, -.5, -.3).r(J.fL, -.9).r(J.aR, -.5, .3).r(J.fR, -.9).r(J.spine, .1); break;
   }
   if (a.lean && ['free', 'cross'].includes(a.st)) r.r(J.aL, .16, .2, .78).r(J.fL, -.62, .5).r(J.spine, .10, 0, .07).r(J.neck, 0, 0, -.06);
@@ -85,7 +85,7 @@ function handsOn(a, time) {
   /* a palm laid against something: x_ is the way the back of the hand looks, y_ the way back up the arm */
   const lay = (arm, q, x_, y_) => { const k = arm === 5 ? 1 : -1, y = axes_(y_, x_, q), H = new Float32Array(16); for (let i = 0; i < 3; i++) { H[i] = y[4 + i] * k; H[4 + i] = y[i]; H[12 + i] = q[i] + y[4 + i] * .024 + y[i] * .066; } H[8] = H[1] * H[6] - H[2] * H[5]; H[9] = H[2] * H[4] - H[0] * H[6]; H[10] = H[0] * H[5] - H[1] * H[4]; H[15] = 1; a.rig.reach(H, 1, arm); };
   /* one finger, to the lips */
-  if (a.st === 'hush') { const k = a.rig.s, M = W[J.head]; return lay(8, M4.pt(M, -.006, -.088, .142), [-c * .92 + s * .38, 0, s * .92 + c * .38], [-c * .30 + s * .06, -.94, s * .30 + c * .06]); void k; }
+  if (a.st === 'hush') return lay(8, M4.pt(W[J.head], .014, .096 / a.rig.s - .1125, .176), [-c * .92 + s * .38, 0, s * .92 + c * .38], [-c * .20 + s * .06, -.97, s * .20 + c * .06]);
   /* one hand in another */
   if (a.st === 'hang') return on(8, at([-.02, .235, .48]), -.02);
   if (a.pose === 'grip') { on(8, at([0, .225, .47]), .03); return on(5, at([.075, .20, .43]), .05); }

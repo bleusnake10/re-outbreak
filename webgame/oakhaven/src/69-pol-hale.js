@@ -40,21 +40,21 @@ SCN.hale = {
   /* where it does not go. Until the mirror has been found it stays upstairs; if you leave the floor open behind you it takes the stair, after a while */
   get noBoss() { const F = G && G.flags || {}, V = G && G.v || {}; return ['p_break', 'p_yard', 'p_lock', 'p_cage', 'n_ctrl', ...(F.coldboss ? ['p_train'] : ['n_spine', 'n_cold', 'p_train', ...(F.floor && G.t - (V.downT || 1e9) > 16 ? [] : ['p_lift'])])]; },
   noSpawn: ['p_yard', 'p_lock', 'p_break', 'p_cells', 'p_chief', 'p_lift', 'p_cage', 'n_ctrl', 'n_cold', 'p_train'], noRoam: ['p_yard', 'p_lock', 'p_cells', 'p_lift'],
-  looks: ['tanner', 'x_tanner', 'maya', 'kira', 'x_kira', 'w_townA', 'w_townB', 'w_townC', 'w_townD', 'w_townE', 'w_townF', 'w_copA', 'w_copB', 'w_copC', 'w_merc', 'w_mercB', 'w_docA', 'w_docB', 'w_inmate', 'loper'], also: ['enforcer'],
+  looks: ['tanner', 'x_tanner', 'maya', 'kira', 'x_kira', 'w_townA', 'w_townB', 'w_townC', 'w_townD', 'w_townE', 'w_townF', 'w_copA', 'w_copB', 'w_copC', 'w_merc', 'w_mercB', 'w_docA', 'w_docB', 'w_inmate', 'loper'], also: ['enfor'],
   parts: ['dome', 'orrgo', 'floor', 'shutgone', 'air', 'hatch', 'blk0', 'blk1', 'hole', 'kfirst'], aim: () => haleGoal(),
   lost: 'The planets go on turning for a while. There is nobody underneath them to be told to stand back.',
 
   intro: [
     { r: 'p_yard', e: [4.6, 1.75, -3.0], e2: [5.4, 1.7, -2.7], t: [9.4, 1.45, -1.3], f: 44, d: 6.6, dl: 1.2, snd: 'thunder', fl: { flash: 1 }, none: 1, s: 'On Thursday night the people of Oakhaven had a glass of water, and went to bed.\nOn Friday they got up.' },
     { r: 'p_yard', e: [.5, .75, -1.9], e2: [1.1, .8, -1.5], t: [4.6, .75, 1.0], f: 44, d: 5.8, none: 1, s: 'At noon the Chief sent every car to the bridges, to tell people to go home.\nCar seven came back by itself.' },
-    { r: 'p_yard', e: [-1.5, 1.42, .75], e2: [-1.1, 1.45, .65], t: [1.5, 1.42, .15], f: 38, d: 5.0, party: 1, s: 'Marcus Hale had been told to report at eight.\nIt was his first night.' },
+    { r: 'p_yard', e: [-1.5, 1.42, .75], e2: [-1.1, 1.45, .65], t: [1.5, 1.42, .15], f: 38, d: 5.0, party: 1, lit: [[.35, 1.95, 1.15, 3.4, [1.5, 1.32, 1.05]]], s: 'Marcus Hale had been told to report at eight.\nIt was his first night.' },
     { r: 'p_yard', e: [-2.5, .62, 3.0], e2: [-2.9, .62, 2.8], t: [-5.0, 1.15, .6], f: 42, roll: 3, d: 4.4, snd: 'growl', s: 'The dogs had come back as well.' },
     { r: 'p_yard', e: [-3.6, 1.5, 2.9], e2: [-3.9, 1.5, 3.2], t: [-5.9, 1.25, 5.2], f: 40, d: 5.4, snd: 'bang', s: '“That door sticks,” the sergeant had said on the telephone.\n“You get used to it.”' }
   ],
   scenes: {
     tanner: F => [
-      { r: 'p_yard', e: [-3.7, 1.45, 3.3], e2: [-4.1, 1.45, 3.5], t: [-5.9, 1.3, 5.3], f: 42, d: 3.0, dl: .4, snd: 'slam', who: [['tanner', -5.55, 4.75, .9, 'free', { talkT: 9 }]], s: 'It gave at last. It gave all at once.' },
-      { r: 'p_yard', e: [-4.2, .95, 2.9], e2: [-4.4, .95, 3.1], t: [-5.5, .95, 4.6], f: 40, d: 2.6, dl: -2, none: 1, snd: 'snarl', who: [['tanner', -5.55, 4.75, PI - .5, 'held', { by: { ty: 'lurcher' } }]], cast: [['d_lurcher', 'grab', -5.24, 4.14, -.5, 'lurcher', 0]], s: '' }
+      { r: 'p_yard', e: [-3.7, 1.45, 3.3], e2: [-4.1, 1.45, 3.5], t: [-5.9, 1.3, 5.3], f: 42, d: 3.0, dl: .4, snd: 'slam', lit: [[-4.7, 1.9, 3.7, 3.2, [1.1, .95, .72]]], who: [['tanner', -5.55, 4.75, .9, 'free', { talkT: 9, dl: 'p_yard' }]], s: 'It gave at last. It gave all at once.' },
+      { r: 'p_yard', e: [-4.2, .95, 2.9], e2: [-4.4, .95, 3.1], t: [-5.5, .95, 4.6], f: 40, d: 2.6, dl: -2, none: 1, snd: 'snarl', who: [['tanner', -5.55, 4.75, PI - .5, 'held', { by: { ty: 'lurcher' }, dl: 'p_yard' }]], cast: [['d_lurcher', 'grab', -5.24, 4.14, -.5, 'lurcher', 0]], s: '' }
     ],
     hall: [
       { r: 'p_hall', e: [-5.9, 1.45, 5.3], e2: [-5.1, 1.5, 4.5], t: [.2, 4.3, -.6], f: 62, d: 6.4, dl: .9, snd: 'creak', none: 1, s: 'It had been a museum. When the city bought it for the police,\nnobody could find out how to get the planets down.' },
@@ -63,13 +63,13 @@ SCN.hale = {
     ],
     kira: [
       { r: 'p_cells', e: [1.15, 1.52, -3.35], e2: [1.05, 1.5, -3.55], t: [-.55, 1.40, -4.5], f: 40, d: 6, dl: .7, snd: 'clank', fl: {}, who: [['kira', -.42, -4.5, 1.35, 'free', { talkT: 9 }], ['marcus', .72, -4.62, -1.5]], s: '“You’re very young,” she said. “Is there anybody else?”\nThere was not.' },
-      { r: 'p_cells', e: [-.25, 1.42, 3.5], e2: [-.4, 1.42, 3.6], t: [-1.7, 1.22, 4.55], f: 36, d: 4.6, dl: .5, snd: 'pick', who: [['kira', -1.62, 4.5, -.9, 'free', { npc: 0, own: { k: 'revolver', n: 6 }, eq: 'own' }], ['marcus', .55, 3.0, -.9]], s: 'She had the guard’s revolver before he had seen her look at it.' }
+      { r: 'p_cells', e: [-.15, 1.38, 3.3], e2: [-.3, 1.38, 3.42], t: [-1.66, 1.16, 4.55], f: 38, d: 4.6, dl: .5, snd: 'pick', who: [['kira', -1.62, 4.5, 2.5, 'free', { npc: 0, own: { k: 'revolver', n: 6 }, eq: 'own' }], ['marcus', .55, 2.6, -.9]], s: 'She had the guard’s revolver before he had seen her look at it.' }
     ],
     dome: [
       { r: 'p_hall', e: [3.9, 1.5, 4.6], e2: [3.7, 1.5, 4.3], t: [-.6, 9.6, -.6], f: 62, d: 4.6, dl: .6, none: 1, snd: 'rotor', fl: { flash: 1 }, s: 'Something went over the roof, low down, without any lights on.' },
-      { r: 'p_hall', e: [-4.6, .7, 4.8], e2: [-4.5, .7, 4.7], t: [0, 3.2, 0], f: 62, d: 1.9, dl: -2, none: 1, snd: 'smash', fl: { dome: 1, flash: 1, fallin: 1 }, s: '' },
-      { r: 'p_hall', e: [-2.1, .62, 3.7], e2: [-2.2, .9, 4.1], t: [0, 1.25, 0], f: 48, d: 6.2, dl: 1.5, none: 1, snd: 'groan', fl: { dome: 1 }, cast: [['enforcer', 'rise', 0, .1, -.35, 'enforcer', 0, 0, { t: .2, slow: .45 }]], s: 'It had been told to see that nobody was left to ask.' },
-      { r: 'p_hall', e: [4.6, 1.75, .9], e2: [4.8, 1.8, .6], t: [7.1, 2.55, -1.1], f: 30, d: 5.4, dl: .8, none: 1, snd: 'whisp', fl: { dome: 1 }, who: [['maya', 7.15, -1.15, -PI / 2 + .35, 'hush']], s: 'There was a child on the stairs.\nShe put one finger to her lips.' }
+      { r: 'p_hall', e: [-4.6, .7, 4.8], e2: [-4.5, .7, 4.7], t: [0, 3.2, 0], f: 62, d: 1.9, dl: -2, none: 1, snd: 'smash', fl: { dome: 1, flash: 1, fallin: 1 }, cast: [['enforcer', 'idle', .82, .86, .2, 'enforcer', 0, 0, { fallin: 1, y: 11 }]], s: '' },
+      { r: 'p_hall', e: [-2.1, .62, 3.7], e2: [-2.2, .9, 4.1], t: [0, 1.25, 0], f: 48, d: 6.2, dl: 1.5, none: 1, snd: 'groan', fl: { dome: 1 }, cast: [['enforcer', 'rise', .35, .45, -.55, 'enforcer', 0, 0, { t: .2, slow: .45 }]], s: 'It had been told to see that nobody was left to ask.' },
+      { r: 'p_hall', e: [3.9, 2.1, 1.1], e2: [4.2, 2.2, .7], t: [7.1, 2.92, -1.1], f: 26, lit: [[5.9, 3.7, -.3, 3.0, [.62, .50, .34]]], d: 5.4, dl: .8, none: 1, snd: 'whisp', fl: { dome: 1 }, who: [['maya', 7.15, -1.15, -PI / 2 + .35, 'hush']], s: 'There was a child on the stairs.\nShe put one finger to her lips.' }
     ],
     line: [
       { r: 'p_hall', e: [3.4, 3.0, 5.0], e2: [2.9, 2.7, 4.5], t: [0, .4, .2], f: 50, d: 5.0, dl: .6, none: 1, snd: 'shutter', fl: { orrgo: 1 }, s: 'The star turned over, and the floor went down by itself,\none board after another, like somebody putting away a fan.' },
@@ -80,7 +80,7 @@ SCN.hale = {
     ],
     fall: [
       { r: 'n_cold', e: [3.3, 2.3, -.2], e2: [3.0, 2.2, -.5], t: [0, .2, -3.6], f: 52, d: 3.0, dl: .5, none: 1, snd: 'crack', fl: { hole: 1 }, s: 'It had been poured in a hurry.' },
-      { r: 'n_cold', e: [1.55, .62, -4.75], e2: [1.45, .6, -4.7], t: [-.1, .42, -3.1], f: 46, d: 5.0, dl: .6, snd: 'creak', fl: { hole: 1, hcase: 1 }, who: [['kira', .02, -2.98, 0, 'hang'], ['marcus', 0, -2.02, PI, 'work', { pose: 'grip', dur: 99 }]], s: '“Take the case,” she said.' }
+      { r: 'n_cold', e: [1.55, .62, -4.75], e2: [1.45, .6, -4.7], t: [-.1, .42, -3.1], f: 46, d: 5.0, dl: .6, snd: 'creak', fl: { hole: 1, hcase: 1 }, lit: [[.45, .35, -3.0, 3.0, [.62, 1.05, .98]]], who: [['kira', .02, -2.98, 0, 'hang'], ['marcus', 0, -2.02, PI, 'work', { pose: 'grip', dur: 99 }]], s: '“Take the case,” she said.' }
     ],
     hand: [{ r: 'n_cold', black: 1, d: 5.6, dl: .8, snd: 'fall', s: '“You’re a nice boy,” she said. “You’ll get over it.”\nThen she let go.' }],
     case: [{ r: 'n_cold', black: 1, d: 5.6, dl: .8, snd: 'fall', s: 'It was lighter than he had expected.\nWhen he looked up there was nobody holding the other end.' }]
@@ -231,7 +231,7 @@ SCN.hale = {
     put('p_squad', -1.2, -.35, 'rounds', am(8), .77); put('p_squad', 2.5, -.9, 'shells', am(4), .77); put('p_squad', 6.6, 2.62, 'tonic', 1, .80); put('p_squad', -6.1, 4.0, 'powderr', 1, 1.38); put('p_squad', -4.6, -1.2, 'powder', 1, .77); put('p_squad', 5.35, -2.95, 'rounds', am(6), .77);
     put('p_chief', -2.35, -1.45, 'mars', 1, .775); put('p_chief', -1.7, -1.5, 'rounds', am(6), .78); put('p_chief', -.9, 2.65, 'bandage', 1); if (D.set < 3) put('p_chief', -1.8, 2.72, 'salve', 1, 1.10);
     put('p_lift', 1.75, -4.6, 'shells', am(4), .62); put('p_lift', -2.45, 5.4, 'rounds', am(10), .72); put('p_lift', -2.1, .9, 'rounds', am(8)); put('p_lift', 2.0, .4, 'bandage', 1);
-    put('n_spine', -2.5, 11.3, 'bandage', 1, .80); put('n_spine', 2.45, -10.1, 'rounds', am(10), .48); put('n_spine', -2.7, 5.0, 'powderr', 1, .47); put('n_ctrl', -3.3, 2.3, 'card', 1, .84); put('n_ctrl', -4.4, 2.35, 'bandage', 1, .84); put('n_ctrl', 4.4, 2.35, 'rounds', am(10), .84); put('n_ctrl', -1.55, -.95, 'heavy', am(2), .76);
+    put('n_spine', -2.5, 11.3, 'bandage', 1, .80); put('n_spine', 2.45, -10.1, 'rounds', am(10), .48); put('n_spine', -2.7, 5.0, 'powderr', 1, .47); put('n_ctrl', -3.3, 2.3, 'card', 1, .84); put('n_ctrl', -4.4, 2.35, 'bandage', 1, .84); put('n_ctrl', 2.5, 2.35, 'rounds', am(10), .84); put('n_ctrl', -1.55, -.95, 'heavy', am(2), .76);
     put('n_cold', -4.5, -6.7, 'shells', am(5), .84); put('n_cold', 5.0, 7.5, 'heavy', am(3), .62); put('n_cold', .2, 2.0, 'rounds', am(8), .94); put('n_cold', 5.9, 3.6, 'bandage', 1);
     put('p_train', 4.25, -7.4, 'rounds', am(12), .46); put('p_train', 4.25, 8.4, 'shells', am(5), .46); put('p_train', 3.0, 10.25, 'bandage', 1, .84); put('p_train', 2.75, -12.2, 'powder', 1, .82); put('p_train', 4.0, 6.0, 'rounds', am(8), .90); if (D.set < 2) put('p_train', .1, 11.5, 'tonic', 1, .72);
     haleGoal(); after(1.3, 'voice', 'Tanner', two ? 'Hale! Both of you! Over here. Mind the van.' : 'Hale! Over here. Mind the van.', 3.5);
@@ -249,7 +249,7 @@ SCN.hale = {
     const F = G.flags, V = G.v, hum = a && a.person && (a.ctl !== 'ai' || !humans().length);
     if (ev === 'enter') {
       if (a.room === 'p_hall' && !F.hall) return hum ? Late.h_hall() : 0;
-      if (a.room === 'p_hall' && hum && !F.knocked && !F.dome && (F.cage || F.kira && !F.kfirst || F.safe)) { F.knocked = 1; V.knock = 52; V.knN = 2.2; }
+      if (a.room === 'p_hall' && hum && !F.knocked && !F.dome && (F.cageo || F.kira && !F.kfirst || F.safe)) { F.knocked = 1; V.knock = 52; V.knN = 2.2; }
       if (a.room === 'p_lift' && !V.downT && hum) { V.downT = G.t; V.ringT = 7; }
       if (a.room === 'p_squad' && hum && V.sqT === undefined) V.sqT = 0;
       if (!hum || F['in1_' + a.room]) return haleGoal(); F['in1_' + a.room] = 1;
@@ -272,11 +272,11 @@ SCN.hale = {
     if (id === 'fall') return hFell_(k, p || marc_() || us_()[0]);
     if (id === 'wait') { const q = p || us_()[0]; F.train = k; if (k === 'wait') { V.waitT = hWaitT_(); mark('wait'); voice('Elena', 'You’re sure? All right. All right. We’re coming.', 4); } else { V.waitT = 0; tell(q, 'You say that you are sorry. You do not think that you had your thumb on the button.', 5); } haleGoal(); }
   },
-  outro: F => [{ r: 'p_train', e: [1.7, 1.25, -5.9], e2: [1.3, 1.3, -5.5], t: [-1.1, 1.0, -2.75], f: 40, d: 9.5, dof: 3.6, dk: .5, snd: F.train === 'go' ? 'engine' : 'drip' }],
+  outro: F => [F.train === 'go' ? { r: 'p_train', e: [.7, 1.25, -4.9], e2: [1.0, 1.3, -5.3], t: [3.5, .95, -7.7], f: 40, d: 9.5, dof: 3.6, dk: .5, snd: 'engine' } : { r: 'p_train', e: [1.7, 1.25, -5.9], e2: [1.3, 1.3, -5.5], t: [-1.1, 1.0, -2.75], f: 40, d: 9.5, dof: 3.6, dk: .5, snd: 'drip' }],
   ending(n, F) {
     const m = who_('marcus'), k = who_('kira'), V = G.v; if (!(m && m.saved)) return ['Three passports', 'There is one seat in the cab, and she is in it. She has three passports in her lap, and she is looking from one to another, as if one of them might have something to say.\n\nHe was ten minutes late on his first night, and he had stopped to help everybody. She puts the passports away, and turns the lamp down, and waits.'];
     const e = F.fell ? F.fell === 'case' ? '\n\nThere is a case on the seat beside him. He could have had hold of something else.' : '\n\nHis hand still has the marks of her fingernails in it. She did not hold on very hard.' : k && k.saved ? '\n\nMiss Voss has said that she will look at the other car. He gives her ten minutes, and then he goes and looks at the other car.' : '';
-    return F.train === 'go' ? ['Forty yards', 'He let the brakes off, and then he put them on again. It was forty yards. It felt a great deal longer.\n\nHe has gone back down the platform with the lamp, and he is sitting where he can see the door.' + e] : ['Twenty to eleven', 'He has turned the lamp in the cab down low, and he sits on the step with the gun across his knees, and looks at the door at the end of the platform.\n\nIt is twenty to eleven. It is still his first night.' + e];
+    return F.train === 'go' ? ['Forty yards', 'He let the brakes off, and then he put them on again. It was forty yards. It felt a great deal longer.\n\nHe has gone back down the platform with the lamp, and he is sitting where he can see the door.' + e] : ['Twenty to eleven', 'He has turned the lamp in the cab down low, and he sits on a box by the open car with ' + (m.inv.some(i => i && /^riot/.test(i.k)) ? 'the gun' : 'his stick') + ' across his knees, and looks at the door at the end of the platform.\n\nIt is twenty to eleven. It is still his first night.' + e];
   },
   coda(F, V, won) {
     if (!won) return ['Somebody in an office at Westbridge moves a pin on a map.']; const o = ['It is a goods train. It has been loaded by somebody who was told what to do if only one car would fit.'];

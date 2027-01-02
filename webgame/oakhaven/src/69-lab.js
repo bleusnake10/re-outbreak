@@ -348,14 +348,16 @@ Object.assign(Late, {
 }
 /* the two jets, in white. They are drawn by the room, with the rest of its air */
 {
-  const was = ROOMS.l_store.scr; ROOMS.l_store.scr = (put, sc, t) => {
-    was(put, sc, t); const nh = G && G.v && G.v.nh; if (!nh) return; for (const i of [0, 1]) {
-      const u = G.t - nh[i]; if (u < 0 || u > NHT + 1.1) continue; const { p, d } = nozzle_(i), on = smooth(0, .15, u) * (1 - smooth(NHT - .2, NHT + 1.1, u)), N = 54;
-      for (let j = 0; j < N; j++) { const a = (t * 1.55 + j / N) % 1, h = _h3(j, 3, i), g = _h3(j, 9, i) * TAU, l = .05 + Math.pow(a, .72) * 2.75, w = l * .20 * Math.sqrt(h), x = p[0] + d[0] * l + Math.cos(g) * w * .9 * d[2], z = p[2] + d[2] * l - Math.cos(g) * w * .9 * d[0], y = Math.max(.06, p[1] + Math.sin(g) * w * .8 - a * a * .72); put(x, y, z, .05 + a * .46, [.72, .84, .95], on * .34 * (1 - a) * (1 - a * .2), 0, 0, 0, 2); }
-      for (let j = 0; j < 26; j++) { const a = (t * .42 + j / 26) % 1, g = j * 2.4, l = .5 + a * 1.25; put(p[0] + d[0] * 2.1 + Math.cos(g) * l, .10 + .16 * a, p[2] + d[2] * 2.1 + Math.sin(g) * l, .30 + a * .5, [.62, .74, .86], on * .17 * Math.sin(a * PI), 0, 0, 0, 2); }
-      for (let j = 0; j < 30; j++) { const a = (t * 2.6 + j * .311) % 1, g = j * 2.1, l = .1 + a * 3.0, w = l * .17; put(p[0] + d[0] * l + Math.cos(g) * w * d[2], Math.max(.03, p[1] + Math.sin(g) * w - a * a * .7), p[2] + d[2] * l - Math.cos(g) * w * d[0], .007, [.9, .97, 1], on * .9 * (1 - a), 0, 0, 0, 0); }
-    }
-  };
+  const was = ROOMS.l_store.scr; ROOMS.l_store.scr = (put, sc, t) => { was(put, sc, t); jets_(put, t); };
+}
+/* whoever has a room with the two pillars in it may have them as well */
+function jets_(put, t) {
+  const nh = G && G.v && G.v.nh; if (!nh) return; for (const i of [0, 1]) {
+    const u = G.t - nh[i]; if (u < 0 || u > NHT + 1.1) continue; const { p, d } = nozzle_(i), on = smooth(0, .15, u) * (1 - smooth(NHT - .2, NHT + 1.1, u)), N = 54;
+    for (let j = 0; j < N; j++) { const a = (t * 1.55 + j / N) % 1, h = _h3(j, 3, i), g = _h3(j, 9, i) * TAU, l = .05 + Math.pow(a, .72) * 2.75, w = l * .20 * Math.sqrt(h), x = p[0] + d[0] * l + Math.cos(g) * w * .9 * d[2], z = p[2] + d[2] * l - Math.cos(g) * w * .9 * d[0], y = Math.max(.06, p[1] + Math.sin(g) * w * .8 - a * a * .72); put(x, y, z, .05 + a * .46, [.72, .84, .95], on * .34 * (1 - a) * (1 - a * .2), 0, 0, 0, 2); }
+    for (let j = 0; j < 26; j++) { const a = (t * .42 + j / 26) % 1, g = j * 2.4, l = .5 + a * 1.25; put(p[0] + d[0] * 2.1 + Math.cos(g) * l, .10 + .16 * a, p[2] + d[2] * 2.1 + Math.sin(g) * l, .30 + a * .5, [.62, .74, .86], on * .17 * Math.sin(a * PI), 0, 0, 0, 2); }
+    for (let j = 0; j < 30; j++) { const a = (t * 2.6 + j * .311) % 1, g = j * 2.1, l = .1 + a * 3.0, w = l * .17; put(p[0] + d[0] * l + Math.cos(g) * w * d[2], Math.max(.03, p[1] + Math.sin(g) * w - a * a * .7), p[2] + d[2] * l - Math.cos(g) * w * d[0], .007, [.9, .97, 1], on * .9 * (1 - a), 0, 0, 0, 0); }
+  }
 }
 /* the boy in drawer seventeen. He has both hands round a bottle, and then he has them round where it was */
 const davyPut = (T, g, q) => {

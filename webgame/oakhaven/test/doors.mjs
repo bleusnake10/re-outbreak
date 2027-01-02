@@ -2,11 +2,11 @@
 // nobody may go through a leaf, a frame or anything solid, and everybody must be standing free on the other side
 import { createRequire } from 'module'; const require = createRequire(import.meta.url); const { chromium } = require('playwright');
 const b = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] }); const p = await b.newPage({ viewport: { width: 320, height: 180 } }); p.setDefaultNavigationTimeout(180000); p.on('pageerror', e => console.log('ERR', e.message, (e.stack || '').split('\n')[1]));
-await p.addInitScript(() => { window.__shot = 1; }); await p.goto('file://' + (process.env.LS || new URL('../dist/longshift.html', import.meta.url).pathname)); await p.waitForFunction(() => window.__game && document.body.classList.contains('ready'), null, { timeout: 60000 });
+await p.addInitScript(() => { window.__shot = 1; }); await p.goto('file://' + (process.env.LS || new URL('../dist/oakhaven.html', import.meta.url).pathname)); await p.waitForFunction(() => window.__game && document.body.classList.contains('ready'), null, { timeout: 60000 });
 const out = await p.evaluate(only => {
   const g = __game, { Game, Stage, ROOMS, DOORS, SCN, LINKS, Pass, Act, In } = g, bad = [], times = []; Game.hold = 1; Game.auto = 2; let n = 0;
-  for (const scn of Object.keys(SCN).filter(s => !only || s === only)) {
-    Game.start({ scn, diff: 'gentle', seed: 3, party: [{ id: 'walt', ctl: 'me' }] }); const G = g.G; G.foes.length = 0; G.npcs.length = 0; for (const L of LINKS) if (L.lock) G.flags['open_' + L.lock] = 1;
+  for (const scn of Object.keys(SCN).filter(s => SCN[s].ord && (!only || s === only))) {
+    Game.start({ scn, diff: 'gentle', seed: 3, party: [{ id: SCN[scn].cast[0], ctl: 'me' }] }); const G = g.G; G.foes.length = 0; G.npcs.length = 0; for (const L of LINKS) if (L.lock) G.flags['open_' + L.lock] = 1;
     for (const L of LINKS) if (ROOMS[L.a].scn === scn) for (const e of ['a', 'b']) for (const run of [0, 1]) for (const [ox, oz, turn] of [[0, 0, 0], [.55, .1, 0], [-.6, .25, 1.2], [.1, .75, 2.6]]) {
       const a = G.me, d = DOORS[L[e]].find(d => d.L === L), S0 = Stage.get(L[e]); if (g.ROOMS[d.to].dead === undefined) Stage.get(d.to);
       let x = d.ix + d.n[0] * oz - d.n[1] * ox, z = d.iz + d.n[1] * oz + d.n[0] * ox; if (Stage.blocked(S0, x, z, .26)) { const q = { x, z }; Stage.resolve(S0, q, .26, []); x = q.x; z = q.z; if (Stage.blocked(S0, x, z, .24)) continue; }

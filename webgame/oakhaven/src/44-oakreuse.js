@@ -3,7 +3,7 @@
 reuse('e_study', 'r_office', {
   scn: 'estate', name: 'Study', storm: .7, calm: 1, grade: { exp: 1.26, ...GE }, shell: { wall: OK.damask, crown: OK.oakd }, mat: { dado: OK.oak, carpet: OK.runb }, swap: { p_street: 'e_cure', map: 'e_map', k_ph2: 'e_four' }, chest: [2.68, 1.84, -PI / 2], punch: ['S', -.84, 1.02],
   lights: [{ x: -.95, y: 1.35, z: -1.2, r: 3.6, c: V(1, .85, .45, 1.9) }, { x: 1.4, y: 2.4, z: 1.2, r: 5, c: LC.bulb(1.3) }, { x: -2.6, y: 1.8, z: 1.2, r: 3.4, c: LC.moon(1.3) }, { x: 2.2, y: 1.3, z: 1.8, r: 2.4, c: LC.bulb(.7) }],
-  more(k, o) { for (const s of [-1, 1]) { const q = 1.2 + s * .78; k.drape(-2.84, q - .17, -2.84, q + .17, .06, 2.62, 0x1c2c20, .045, 3 + s); } k.on('W', 1.2, 2.66, m => m.rod([-1.05, 0, .16], [1.05, 0, .16], .018, .018, OK.gilt, 12)); k.on('N', .55, 2.45, m => trophy_(m, 'stag', mulberry(5))); k.at3(-1.72, 1.35, 2.16, PI - .2, m => { m.lathe(0, 0, [[.16, 0], [.17, .02], [.15, .035]], OK.oakd, 26, 1); m.at(0, .03, 0, .5, q => q.at(0, 0, 0, 0, w => heron_(w, 0), 0, 0, .30)); }); k.at3(-2.1, .03, -1.9, .7, m => KID_.pack(m, 0x3c4440)); k.papers(.9, .012, .2, 6, 1.1); }
+  more(k, o) { /* one of the guests, who cannot settle */ const D = b => Object.assign(this.dead[this.dead.length - 1], b); k.body(.9, .5, 2.3, 'w_robe'); D({ off: 'dr_office1' }); k.body(2.70, -.44, -PI / 2, 'w_robe', 3); D({ on: 'dr_office1', off: 'dr_office2' }); k.body(.9, .5, 2.3, 'w_robe', 1); D({ on: 'dr_office2' }); for (const s of [-1, 1]) { const q = 1.2 + s * .78; k.drape(-2.84, q - .17, -2.84, q + .17, .06, 2.62, 0x1c2c20, .045, 3 + s); } k.on('W', 1.2, 2.66, m => m.rod([-1.05, 0, .16], [1.05, 0, .16], .018, .018, OK.gilt, 12)); k.on('N', .55, 2.45, m => trophy_(m, 'stag', mulberry(5))); k.at3(-1.72, 1.35, 2.16, PI - .2, m => { m.lathe(0, 0, [[.16, 0], [.17, .02], [.15, .035]], OK.oakd, 26, 1); m.at(0, .03, 0, .5, q => q.at(0, 0, 0, 0, w => heron_(w, 0), 0, 0, .30)); }); k.at3(-2.1, .03, -1.9, .7, m => KID_.pack(m, 0x3c4440)); k.papers(.9, .012, .2, 6, 1.1); }
 });
 reuse('e_smoke', 'r_mezz', {
   scn: 'estate', name: 'Smoking room', storm: .8, grade: { exp: 1.24, ...GE }, mat: { paper: OK.damask, dado: OK.oak, carpet: OK.runb }, skip: ['p_lantern'], swap: { p_salt: 'e_port3', k_ph3: 'e_four', k_ph2: 'e_house' },
@@ -18,7 +18,7 @@ reuse('e_bath', 'w_pool', {
 });
 reuse('e_hot', 'w_turk', {
   scn: 'estate', name: 'Hot room', dress: 0, mute: ['wax'], grade: { exp: 1.24, ...GB },
-  more(k, o) { k.sheeted(.4, 0, PI / 2, { y: .515, seed: 4, c: 0x827c6b, hang: .05, blood: 1 }); k.towel('W', -1.75, 1.66, .52, .92, 0x86806c, 3).towel('W', -2.55, 1.66, .5, .86, 0x817b68, 6).towel('W', -3.30, 1.66, .5, .90, 0x86806c, 9); k.drip_(1.55, 3.45, .4); k.trolley(2.35, 3.2, .2); k.at3(2.3, .84, 3.2, .3, m => KID_.tray(m, 6, 4)); k.recorder(-1.35, .45, 4.16, .2); k.folders(1.9, 4.16, .45, 4, 2); k.sheet('e_tele', .95, 3.95, .3, .30, { y: .455 }); k.trail([[-4.3, 0], [-2.9, .6], [-1.7, 2.2], [-.9, 3.5]], { w: .36, a: .9 }); k.pool(-.95, 3.45, .40, 0x260705); k.pair(-1.9, 3.62, .2, 0x2a1a10); k.grate(-1.75, 2.35, .36, .36); k.smear('k_hands', 'N', 1.5, 1.2, .6, .6, 'old'); k.pegs('W', -4.05, 1.62, ['coat'], { gap: .24 }); }
+  more(k, o) { k.live({ off: 'dr_slab1' }, k => k.sheeted(.4, 0, PI / 2, { y: .515, seed: 4, c: 0x827c6b, hang: .05, blood: 1 })).live({ on: 'dr_slab1', off: 'dr_slab2' }, (k, o) => o.at(.4, .515, 0, PI / 2, m => sat_(m, { c: 0x827c6b, sd: 4, hang: .05, fa: -1.0 }))).live({ on: 'dr_slab2' }, (k, o) => { o.at(.4, .517, 0, PI / 2, m => empty_(m, { c: 0x827c6b, sd: 4, w: .36, l: 1.8, k: .8 })); k.prints([[.9, 1.55], [2.0, 2.35], [3.15, 3.2]], { c: 'damp', fade: .99 }); }); k.towel('W', -1.75, 1.66, .52, .92, 0x86806c, 3).towel('W', -2.55, 1.66, .5, .86, 0x817b68, 6).towel('W', -3.30, 1.66, .5, .90, 0x86806c, 9); k.drip_(1.55, 3.45, .4); k.trolley(2.35, 3.2, .2); k.at3(2.3, .84, 3.2, .3, m => KID_.tray(m, 6, 4)); k.recorder(-1.35, .45, 4.16, .2); k.folders(1.9, 4.16, .45, 4, 2); k.sheet('e_tele', .95, 3.95, .3, .30, { y: .455 }); k.trail([[-4.3, 0], [-2.9, .6], [-1.7, 2.2], [-.9, 3.5]], { w: .36, a: .9 }); k.pool(-.95, 3.45, .40, 0x260705); k.pair(-1.9, 3.62, .2, 0x2a1a10); k.grate(-1.75, 2.35, .36, .36); k.smear('k_hands', 'N', 1.5, 1.2, .6, .6, 'old'); k.pegs('W', -4.05, 1.62, ['coat'], { gap: .24 }); }
 });
 reuse('e_cellar', 'r_boil', {
   scn: 'estate', name: 'Cellar', grade: { exp: 1.34, ...GE }, mute: ['wax'], skip: ['k_seep'],
@@ -26,7 +26,7 @@ reuse('e_cellar', 'r_boil', {
 });
 reuse('e_gate', 'l_gate', {
   scn: 'estate', name: 'Guard post', calm: 1, chest: [-3.55, 2.2, PI / 2], punch: ['W', 1.2, 1.02], swap: { l_law: 'e_law', l_quiet: 'e_quiet', k_miss1: 'sheet' }, grade: { exp: 1.24, ...GA },
-  more(k, o) { k.body(-1.55, -3.0, 0, 'w_scoutB', 3); k.sign('a_shield', 'S', -1.5 - 1.9, 1.95, .52, .52, .12, .03); k.thing('pack', -.62, 0, -3.1, .5, 0x3c4440); k.solid(-.62, -3.1, .4, .35, .4); }
+  more(k, o) { k.body(-1.55, -3.0, 0, 'w_scoutB', 3); k.sign('a_shield', 'S', -1.5 - 1.9, 1.95, .52, .52, .12, .03); k.thing('pack', -1.12, 0, -3.18, .5, 0x3c4440); k.solid(-1.12, -3.2, .3, .3, .4); }
 });
 reuse('e_lab', 'l_lab', {
   scn: 'estate', name: 'Cultures', swap: { p_health: 'e_cure', l_quiet: 'e_quiet' }, grade: { exp: 1.24, ...GA, sat: .74 }, storm: 0,

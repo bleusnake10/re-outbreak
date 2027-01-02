@@ -72,8 +72,8 @@ SCN.estate.warm = () => [() => Dyn.chand(), () => Dyn.chandd(), () => { Dyn.clea
 
 /* ---------- what is not where it was ---------- */
 SHIFTS.estate = [
-  { id: 'office1', r: 'e_study', at: [2.7, -.35], say: ['There was somebody lying in there. By the safe. I walked round him.'] },
-  { id: 'office2', r: 'e_study', at: [2.7, -.35], of: 'office1', say: ['He has come back. He has come back and lain down again.'] },
+  { id: 'office1', r: 'e_study', at: [2.7, -.35], say: ['He was lying on the floor. I walked round him.', 'Did you sit him up? I did not sit him up.'] },
+  { id: 'office2', r: 'e_study', at: [.9, .5], of: 'office1', say: ['He has lain down again. On his face, this time.'] },
   { id: 'coat1', r: 'e_smoke', at: [1.7, 2.7], say: ['That was a coat on a chair.', 'I thought that was a coat.'] },
   { id: 'coat2', r: 'e_smoke', at: [-1.7, 2.5], of: 'coat1', say: ['It is in the other chair now. Nobody came past us.'] },
   { id: 'coat3', r: 'e_smoke', at: [-1.7, 2.5], of: 'coat2', say: ['It is only a coat.'] },
@@ -89,5 +89,5 @@ CALLS_.estate = [
   { id: 'kennel', r: 'e_kennel', at: [-1.18, -3.2], near: 2.1, t: 15, who: 'The receiver', s: '“Seventy-one minutes. Seventy-two.”', then: ['That’s him. That’s Vance. He is counting.', 'Who is he reading it out to?'] },
   { id: 'post', r: 'e_gate', at: [-2.3, .42], near: 1.7, t: 60, who: 'Lisk’s radio', s: '“Vanguard Two, this is home. We have nobody on the sheet for tonight. Who are you?”', then: ['They don’t know that we’re here.', 'He never told anybody.'] }
 ];
-PHONES_.e_gate = [4, -.58];
+PHONES_.e_hall = [6.18, -1.55]; /* the one on the front desk. It rings while you are next door */
 Object.assign(UNDER, { e_study: 'stepb', e_smoke: 'stepb', e_drive: 'stepw', e_cons: 'step', e_bath: 'step', e_hot: 'step', e_cellar: 'step', e_gate: 'step', e_lab: 'stepc', e_kennel: 'step', e_tank: 'stepi', e_roof: 'stepw' });

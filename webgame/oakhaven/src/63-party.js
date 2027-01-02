@@ -21,7 +21,7 @@ const _adl = {
 };
 const SHOUT = {}; for (const k in _adl) SHOUT[k] = _adl[k].split('|');
 const Talk = {
-  last: 0, say(a, k, force) { if (!able(a) && k !== 'down') return; if (!force && (G.t - (a.saidT[k] ?? -99) < 16 || G.t - this.last < 3)) return; if (a.ctl !== 'ai' && k !== 'thanks') return; const L = LINES[a.id][k]; if (!L) return; a.saidT[k] = this.last = G.t; say(a, pick(L)); },
+  last: 0, say(a, k, force) { if (!able(a) && k !== 'down') return; if (this.of !== G.v) { this.of = G.v; this.last = -9; } /* another night: nobody has said anything yet */ if (!force && (G.t - (a.saidT[k] ?? -99) < 16 || G.t - this.last < 3)) return; if (a.ctl !== 'ai' && k !== 'thanks') return; const L = LINES[a.id][k]; if (!L) return; a.saidT[k] = this.last = G.t; say(a, pick(L)); },
   any(k, p, force = 1) { const c = G.party.filter(a => a !== p && a.ctl === 'ai' && able(a) && p && a.room === p.room); if (c.length) this.say(pick(c), k, force); },
   /* a shouted word and what the others make of it */
   shout(p, n) {

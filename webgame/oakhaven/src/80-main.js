@@ -91,7 +91,7 @@ const Game = {
 
   /* ---------- what this player wants to do ---------- */
   /* walking goes by the picture: up is away from it */
-  intent() { const p = G.me, I = { mx: 0, mz: 0, run: In.run ? 1 : 0, slow: In.soft && !In.run ? 1 : 0, aim: 0, tk: 0 }; this.sight(p, I); if (UI.bagOn || UI.cur || Choice.on() || (UI.pnOn && !In.run)) return I; I.aim = In.aim ? 1 : 0; I.tk = In.atk ? 1 : 0; const s = Math.sin(Cam.yaw), c = Math.cos(Cam.yaw); I.mx = -In.my * s - In.mx * c; I.mz = -In.my * c + In.mx * s; return I; },
+  intent() { const p = G.me, I = { mx: 0, mz: 0, run: In.run ? 1 : 0, slow: In.soft && !In.run ? 1 : 0, aim: 0, tk: 0 }; this.sight(p, I); if (UI.bagOn || UI.cur || Choice.on() || (UI.pnOn && !In.run)) return I; I.aim = In.aim ? 1 : 0; I.tk = In.atk ? 1 : 0; if (Cam.keys(p, I)) return I; const s = Math.sin(Cam.yaw), c = Math.cos(Cam.yaw); I.mx = -In.my * s - In.mx * c; I.mz = -In.my * c + In.mx * s; return I; },
   /* vy vp: where the eye is, from where the person stands and not from where the lens does, which close to is not the same thing. tf who is in the middle of the picture, pt which part of them */
   sight(p, I) {
     const F = Cam.fwd(), d = p.aim ? Math.max(.8, Cam.far - Cam.arm) : 1.5, x = -Math.cos(Cam.yaw) * Cam.sh + F[0] * d, z = Math.sin(Cam.yaw) * Cam.sh + F[2] * d, h = Cam.hit && !Cam.hit.no ? Cam.hit : null;

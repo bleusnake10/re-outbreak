@@ -11,9 +11,11 @@ function reuse(id, as, o) { /* mute: kit words that say nothing here; skip: pict
     const keep = [], put = (T, q, v) => { keep.push([T, q, T[q], q in T]); T[q] = v; };
     for (const q in o.swap || {}) put(AT, q, AT[o.swap[q]] || AT.blank); for (const q in o.mat || {}) put(FAM_[R.fam], q, o.mat[q]);
     const sk = new Set(o.skip || []), un = ['sign', 'smear', 'pict', 'mark', 'tag', 'sheet', 'thing'].map(w => { const f = k[w]; k[w] = function (n, a2, a3, a4, a5) { return sk.has(w === 'pict' ? a5 : n) ? k : f.apply(k, arguments); }; return w; });
+    /* what changed in the old place while nobody looked only changes here if this chapter says so. A lamp that may go out goes by the new name */
+    { const lv = k.live, ids = new Set([...(SHIFTS[R.scn] || []).map(c => 'dr_' + c.id), ...(LAMPS_[R.scn] || []).map(c => 'dr_lamp_' + c[0])]); k.live = function (q, f) { q = { ...q }; for (const w of ['on', 'off']) if (/^dr_/.test(q[w] || '')) { if (q[w].startsWith('dr_lamp_')) q[w] = 'dr_lamp_' + id; if (!ids.has(q[w])) { if (w === 'on') return k; delete q.off; } } return lv.call(k, q, f); }; }
     for (const q of o.mute || []) k[q] = () => k; if (o.shell) { const f = k.shell; k.shell = q => f.call(k, { ...q, ...(typeof o.shell === 'function' ? o.shell(q) : o.shell) }); }
     try { B.build.call(R, k); if (o.dress !== 0 && DRESS_[as]) DRESS_[as](k, k.o); } finally { for (const [T, q, v, had] of keep.reverse()) if (had) T[q] = v; else delete T[q]; }
-    for (const q of [...o.mute || [], ...un]) delete k[q]; if (o.shell) delete k.shell; R.dead = []; if (o.more) o.more.call(R, k, k.o);
+    for (const q of [...o.mute || [], ...un, 'live']) delete k[q]; if (o.shell) delete k.shell; R.dead = []; if (o.more) o.more.call(R, k, k.o);
   };
 }
 

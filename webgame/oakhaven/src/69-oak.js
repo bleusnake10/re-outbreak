@@ -5,7 +5,11 @@ const who_ = id => G.party.find(a => a.id === id) || null, theo_ = () => { const
 /* is there one of these anywhere that we could still lay hands on? */
 const have_e = k => G.party.some(a => a.inv.some(i => i && i.k === k)) || (G.v.chest || []).some(i => i && i.k === k), apx_ = () => G.foes.find(f => f.ty === 'apex' && f.st !== 'dead');
 /* straight into the bag, and if there is no room in it then on the floor at your feet */
-const gift_ = (p, k, n = 1) => { const it = drop(p.room, p.x + Math.sin(p.yaw) * .2, p.z + Math.cos(p.yaw) * .2, k, n); if (Bag.pick(p, it)) return true; tell(p, `Your bag is full. ${ITEMS[k].n} is on the floor in front of you.`, 4); return false; };
+/* into your bag. If that is full, whoever is with you takes it, and if nobody can, it is on the floor and you are told so after whatever else there is to say */
+const gift_ = (p, k, n = 1) => {
+  if (!Bag.room(p, k)) { const t = G.party.find(b => b !== p && b.ctl === 'ai' && able(b) && b.room === p.room && Bag.room(b, k)); if (t) { const it = drop(t.room, t.x, t.z, k, n); if (Bag.pick(t, it)) { after(1.0, 'sayP', t.i, 'Your bag is full. I’ll carry that.', 2.6); return true; } } }
+  const it = drop(p.room, p.x + Math.sin(p.yaw) * .2, p.z + Math.cos(p.yaw) * .2, k, n); if (Bag.pick(p, it)) return true; const s = `Your bag is full. ${ITEMS[k].n}: on the floor in front of you.`; tell(p, s, 4); after(4.9, 'tellP', p.i, s, 4); return false;
+};
 /* somebody is to be somewhere else, now */
 const bring_ = (a, room, x, z, yaw) => { if (a.st === 'gone' || a.st === 'out') return; if (a.stn) Post.leave(a); if (a.tr) Pass.end(a, 1); if (a.by) release(a.by); if (a.lean) Lean.drop(a); Object.assign(a, { room, x, z, yaw, y: Stage.ht(Stage.get(room), x, z), path: null, sp: 0 }); if (a.st !== 'down') Act.set(a, 'free'); if (a === G.me) Cam.room = ''; };
 /* a step to one side, without having to be told */

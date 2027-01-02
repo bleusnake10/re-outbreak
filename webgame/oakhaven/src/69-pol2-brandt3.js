@@ -89,10 +89,12 @@ Object.assign(DONE, {
     if (th && !F.b_warn) { F.b_warn = 1; return tell(p, p.id === 'elena' ? 'He said that he would be along. You could go and look. There is a door to the passage at the other end of the platform.' : 'There is still somebody back there, in a bed. There is a door to the passage at the other end of the platform.', 6); } Late.b_aboard(p.i);
   },
   b_pin(p) {
-    const F = G.flags, V = G.v, M = mound_(); if (F.pin) return; if (armOver_(M)) return tell(p, 'There is an arm across it. It is as thick as you are.', 2.2); V.pinUp = .12; if (!(V.slack > 0)) { after(.25, 'b_pindn'); const was = F.pinsaid; F.pinsaid = 1; return tell(p, was ? 'It has four tons on it. Somebody has to hold the brake on.' : 'It has four tons on it. It doesn’t even rattle. There is a card about it, by the brake.', was ? 2 : 3.5); }
+    const F = G.flags, V = G.v, M = mound_(); if (F.pin) return; if (armOver_(M)) return tell(p, 'There is an arm across it. It is as thick as you are.', 2.2); V.pinUp = (V.pinN || 0) * .28 + .10; if (!(V.slack > 0)) { after(.25, 'b_pindn'); const was = F.pinsaid; F.pinsaid = 1; return tell(p, was ? 'It has four tons on it. Somebody has to hold the brake on.' : 'It has four tons on it. It doesn’t even rattle. There is a card about it, by the brake.', was ? 2 : 3.5); }
+    /* it is made so that nobody can do it by accident. Three notches, and the weight comes back on after each */
+    V.pinN = (V.pinN || 0) + 1; if (V.pinN < 3) { V.slack = V.brk = 0; V.pinUp = V.pinN * .28; sfx('clank', p, 1.5); after(.32, 'sfxAt', 'slam', p.i, 1.2); after(.32, 'quake_', 'n_car', .8); const one = V.pinN < 2; tell(p, one ? 'It comes up one notch. Then the weight comes back on. There are two more.' : 'The second notch. There is one more.', 3.4); mRush_(M); const m = may_(), t = F.thon && npc('theo'); if (!one && t) after(1.5, 'npcSay', 'theo', 'Don’t let her look.'); else if (m) after(1.5, 'npcSay', 'maya', one ? 'He knows about the pin. He used to read me the card.' : 'He’s only holding on.'); return brandtGoal(); }
     F.pin = 1; V.pinUp = 1; V.paI = p.i; mark('pin'); sfx('clank', p, 1.6); Late.b_roll(p.i);
   },
-  b_bait(p) { const F = G.flags, h = holder(p, 'gcase'), M = mound_(); if (F.b_bait || !h || !M) return; spend(h, 'gcase'); F.b_bait = 1; mark('bait'); mBack_(M, mGone_() * 1.5, 4.4); M.open = 6; tell(p, 'You throw it as far down the car as you can. A great many hands go up for it. It is the first thing of his that anybody has given back.', 4.5); brandtGoal(); }
+  b_bait(p) { const F = G.flags, h = holder(p, 'gcase'), M = mound_(); if (F.b_bait || !h || !M) return; spend(h, 'gcase'); F.b_bait = 1; mark('bait'); mBack_(M, mGone_() * 1.5, 4.4); M.open = 6; M.calm = G.t + mGone_() * 1.5; tell(p, 'You throw it as far down the car as you can. A great many hands go up for it. It is the first thing of his that anybody has given back.', 4.5); brandtGoal(); }
 });
 
 /* she goes wherever she was going, only sooner */
@@ -215,10 +217,10 @@ Object.assign(Late, {
   },
   b_burst() {
     const F = G.flags, V = G.v, s = DF().set; if (F.cburst) return; for (const a of G.party) if (a.stn) Post.leave(a); Scene.play('burst', () => {
-      F.cburst = 1; for (const i of G.items) if (i.room === 'n_car' && i.z > .6) { i.z = -2.2; i.x = .8; } gather_('n_car', [[.30, -2.6, 0], [1.05, -3.3, 0], [.6, -3.9, 0], [.9, -5.0, 0]]); const M = newFoe('mother', 'n_car', 0, 6.6, { yaw: PI }); if (alone_()) M.mhp = M.hp *= .8; M.scream = 1.2; V.brk = V.slack = 0; sfx('roar', M, 1.6); Fx.go('quake', 'n_car', 1.6); tellAll('There is a brake by the end of the car, and a pin in the coupling, and a card about both of them.', 4.5); brandtGoal();
+      F.cburst = 1; for (const i of G.items) if (i.room === 'n_car' && i.z > .6) { i.z = -2.2; i.x = .8; } gather_('n_car', [[.30, -2.6, 0], [1.05, -3.3, 0], [.6, -3.9, 0], [.9, -5.0, 0]]); const M = newFoe('mother', 'n_car', 0, 6.6, { yaw: PI }); if (alone_()) M.mhp = M.hp *= .8; M.scream = 1.2; V.brk = V.slack = V.pinN = 0; sfx('roar', M, 1.6); Fx.go('quake', 'n_car', 1.6); tellAll('There is a brake by the end of the car, and a pin in the coupling, and a card about both of them.', 4.5); brandtGoal();
     });
   },
-  b_pindn() { if (!G.flags.pin) G.v.pinUp = 0; },
+  b_pindn() { const V = G.v; if (!G.flags.pin) V.pinUp = (V.pinN || 0) * .28; },
   /* four tons, and whoever was in it */
   b_roll(i) {
     const F = G.flags, V = G.v, M = mound_(), p = G.party[i] || us_()[0]; for (const a of G.party) { if (a.stn) Post.leave(a); if (a.room === 'n_car' && alive(a) && a.z > -.5) bring_(a, 'n_car', .4 - .3 * (a.i % 3), -1.3 - .6 * (a.i % 3), 0); } for (const f of [...G.foes]) if (f.room === 'n_car' && f !== M && f.st !== 'dead') killFoe(f, null, 1); G.items = G.items.filter(o => o.room !== 'n_car' || o.z < 0);

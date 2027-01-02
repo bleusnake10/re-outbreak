@@ -33,16 +33,16 @@ const hunter = f => HUNT[f.ty] && !['dead', 'away'].includes(f.st);
 const Hunt = {
   begin(f, T, d, dt, S_) {
     if (f.cool > 0 || T.st === 'down') return 0; const H = HUNT[f.ty], D = FOE[f.ty], off = Math.abs(angDiff(f.yaw, Math.atan2(T.x - f.x, T.z - f.z))), far = (p, a, b, w) => p && d > a && d < b && off < w && rnd() < dt * p && Stage.sight(S_, f.x, f.z, T.x, T.z); let m = -1;
-    if (d < D.reach) m = H.slam && rnd() < H.slam ? 0 : f.side = f.side === 1 ? 3 : 1; else if (far(H.thrust, 1.7, 3.1, .5)) m = 6; else if (far(H.charge, 3.4, 9, .3)) m = 4; else if (far(H.hook, 2.9, 9.5, .35)) m = 5;
+    if (d < D.reach && Stage.sight(S_, f.x, f.z, T.x, T.z)) m = H.slam && rnd() < H.slam ? 0 : f.side = f.side === 1 ? 3 : 1; else if (far(H.thrust, 1.7, 3.1, .5)) m = 6; else if (far(H.charge, 3.4, 9, .3)) m = 4; else if (far(H.hook, 2.9, 9.5, .35)) m = 5;
     if (m < 0) return 0; f.atk = m; f.st = 'wind'; f.t = 0; f.did = 0; sfx(m === 4 ? 'roar' : 'rasp', f, m === 4 ? .9 : 1); if (m === 5) sfx('shutter', f, .3); return 1;
   },
   hurt(f, a, k, o) { f.did |= 1 << a.i; if (a.by) { const w = a.by; release(w); w.st = 'stagger'; w.t = 0; w.dur = .8; a.ifr = 0; } hurtPerson(a, FOE[f.ty].dmg * k, 0, f, o); },
   act(f, dt, T) {
-    if (f.st !== 'wind' && f.st !== 'strike') return -1; const m = f.atk, S_ = Stage.get(f.room), D = FOE[f.ty], X = Math.sin(f.yaw), Z = Math.cos(f.yaw), can = a => !(f.did >> a.i & 1) && a.room === f.room && able(a) && a.st !== 'hide' && !Stage.apart(a, f), ang = a => Math.abs(angDiff(f.yaw, Math.atan2(a.x - f.x, a.z - f.z)));
+    if (f.st !== 'wind' && f.st !== 'strike') return -1; const m = f.atk, S_ = Stage.get(f.room), D = FOE[f.ty], X = Math.sin(f.yaw), Z = Math.cos(f.yaw), can = a => !(f.did >> a.i & 1) && a.room === f.room && able(a) && a.st !== 'hide' && !Stage.apart(a, f) && dist2(a, f) < 12 && Stage.sight(S_, f.x, f.z, a.x, a.z), ang = a => Math.abs(angDiff(f.yaw, Math.atan2(a.x - f.x, a.z - f.z)));
     if (f.st === 'wind') { const w = WIND_H[m] * (DF().more > 2 ? .88 : 1); if (T && f.t < w - .15) f.yaw = turnTo(f.yaw, Math.atan2(T.x - f.x, T.z - f.z), TURN_H[m] * dt); if (f.t > w) { f.st = 'strike'; f.t = 0; f.did = 0; f.len = 0; sfx(m === 5 ? 'coach' : 'swing', f, m === 5 ? .6 : 1.7); if (m === 5) this.line(f, S_, can, ang); } return 0; }
     const end = (t, a, b) => { if (f.t > t) { f.st = 'chase'; f.t = 0; f.cool = rr(a, b) - DF().more * .2; } };
     if (m === 1 || m === 3) { if (f.t > .1 && f.t < .42) for (const a of G.party) if (can(a) && dist2(a, f) < D.reach + .2 && ang(a) < 1.15) this.hurt(f, a, 1, { bleed: .2 }); end(1.12, 1.3, 2.2); return f.t < .32 ? 2.4 : 0; }
-    if (m === 0) { if (f.t > .2 && !f.did) { f.did = 255; const x = f.x + X * 1.55, z = f.z + Z * 1.55; sfx('slam', f); Fx.go('quake', f.room, 1); Fx.go('bits', f.room, x, f.y + .1, z, [.3, .28, .25], 16); for (const a of G.party) if (a.room === f.room && able(a) && hyp(a.x - x, a.z - z) < 1.35) this.hurt(f, a, 1.1, {}); Script.on('slam', f, { room: f.room, x, z }); } end(1.35, 1.5, 2.4); return 0; }
+    if (m === 0) { if (f.t > .2 && !f.did) { f.did = 255; const x = f.x + X * 1.55, z = f.z + Z * 1.55; sfx('slam', f); Fx.go('quake', f.room, 1); Fx.go('bits', f.room, x, f.y + .1, z, [.3, .28, .25], 16); for (const a of G.party) if (a.room === f.room && able(a) && hyp(a.x - x, a.z - z) < 1.35 && Stage.sight(S_, f.x, f.z, a.x, a.z)) this.hurt(f, a, 1.1, {}); Script.on('slam', f, { room: f.room, x, z }); } end(1.35, 1.5, 2.4); return 0; }
     if (m === 6) { if (f.t > .07 && f.t < .30) for (const a of G.party) if (can(a) && dist2(a, f) < 3.05 && ang(a) < .34) this.hurt(f, a, 1, { bleed: .5 }); end(1.05, 1.4, 2.3); return f.t < .2 ? 1.8 : 0; }
     if (m === 4) { /* straight on. Whatever is in the way is in the way: a wall, a post, a tank full of something */
       for (const a of G.party) if (can(a) && hyp(a.x - f.x - X * .4, a.z - f.z - Z * .4) < .98) this.hurt(f, a, 1.1, { bleed: .2 });

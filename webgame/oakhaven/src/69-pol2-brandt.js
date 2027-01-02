@@ -31,7 +31,7 @@ function brandtGoal() {
   if (F.well) s = 'Out by the freight door, and bolt it behind you';
   if (F.seen_n_freight) s = F.b_hoist || V.crD ? V.crD ? V.crX || V.crO ? 'The shutter to the platform. The button is beside it' : 'The shutter to the platform. The button is beside it' : 'Go through underneath it. Then let go of it, when there is somebody under it who deserves it' : 'There is a packing case in the gap, and it is the size of a car. There is a hoist';
   if (F.seen_p_train) s = F.b_met ? F.b_theo === 'leave' && !F.b_back ? 'Get on the train. Or open the light door, and go back for your brother' : 'Get everybody on the train' : 'There is a lamp on, in the cab. Go and see who it is';
-  if (F.aboard) s = F.cburst ? F.pin ? 'Let him go' : V.slack > 0 ? 'Pull the pin. Now, while it is slack' : 'Hold the brake, until the coupling goes slack. Then pull the pin' : 'Sit down. It is all right now';
+  if (F.aboard) s = F.cburst ? F.pin ? 'Let him go' : V.slack > 0 ? 'Pull the pin. Now, while it is slack' : V.pinN ? `The pin has come up ${V.pinN > 1 ? 'two notches. There is one more' : 'one notch. There are two more'}. Hold the brake again` : 'Hold the brake, until the coupling goes slack. Then pull the pin' : 'Sit down. It is all right now';
   return goal(s);
 }
 

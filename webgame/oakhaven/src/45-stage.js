@@ -72,7 +72,7 @@ const Stage = {
   /* can a shot at chest height pass? low furniture does not stop it */
   sight(s, x0, z0, x1, z1) {
     if (s.leaf && (z0 < s.leaf) !== (z1 < s.leaf)) return false;
-    const d = hyp(x1 - x0, z1 - z0), n = Math.ceil(d / .15); for (let i = 1; i < n; i++) { const t = i / n, x = lerp(x0, x1, t), z = lerp(z0, z1, t); if (s.round && hyp(x - s.round[0], z - s.round[1]) < s.round[2] - .1) return false; for (const b of s.solids) if (b[4] > 1.35 && !(x1 > b[0] && x1 < b[2] && z1 > b[1] && z1 < b[3]) && x > b[0] && x < b[2] && z > b[1] && z < b[3] && !(b[5] && hyp(x - (b[0] + b[2]) / 2, z - (b[1] + b[3]) / 2) > b[5])) return false; } return true;
+    const d = hyp(x1 - x0, z1 - z0), n = Math.ceil(d / .15); let x = 0, z = 0; const in_ = b => b[4] > 1.35 && !(x1 > b[0] && x1 < b[2] && z1 > b[1] && z1 < b[3]) && x > b[0] && x < b[2] && z > b[1] && z < b[3] && !(b[5] && hyp(x - (b[0] + b[2]) / 2, z - (b[1] + b[3]) / 2) > b[5]); for (let i = 1; i < n; i++) { const t = i / n; x = lerp(x0, x1, t); z = lerp(z0, z1, t); if (s.round && hyp(x - s.round[0], z - s.round[1]) < s.round[2] - .1) return false; if (s.solids.some(in_) || s.dl && s.dl.some(in_)) return false; } return true;
   },
   /* breadth-first path; returns world points. Where the place itself cannot be stood on, it leads to the nearest spot that can be walked to, and not into the gap behind the desk */
   path(s, x0, z0, x1, z1, av, big) {

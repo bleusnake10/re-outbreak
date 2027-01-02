@@ -74,8 +74,8 @@ const fload_ = (m, big) => { const w = big ? 1.5 : .95, h = big ? 1.2 : .62, d =
 reuse('n_freight', 'l_works', {
   scn: 'brandt', name: 'Freight', grade: { ...GU, exp: 1.28 }, storm: 0, wet: .5, mute: ['tableq', 'stool', 'crate', 'hat', 'bike'], skip: ['l_price', 'l_van', 'l_law', 'clock', 'l_led', 'l_loaf', 'k_rota'],
   wrap: {
-    shell: (f, k) => { leave_(k, (x, y, z) => (x === 2.6 && z === 4.98) || (x === 1.2 && z === 2.3) || (x === -.4 && z === 1.72)); leave_(k, (x, y, z) => z === -1.75, 'box'); return f; },
-    solid: (f, k) => (x, z, ...q) => x === 1.2 || x === 5.1 ? k : f(x, z, ...q), papers: (f, k) => (x, ...q) => x === -.8 ? k : f(x, ...q)
+    shell: (f, k) => { leave_(k, (x, y, z) => (x === 2.6 && z === 4.98) || (x === 1.2 && z === 2.3) || (x === -.4 && z === 1.72) || (z === 4.55 && x < -2.7)); leave_(k, (x, y, z) => z === -1.75, 'box'); return f; },
+    solid: (f, k) => (x, z, ...q) => x === 1.2 || x === 5.1 || x === -3.12 ? k : f(x, z, ...q), papers: (f, k) => (x, ...q) => x === -.8 ? k : f(x, ...q)
   },
   lights: [{ x: -2.0, y: 2.6, z: -1.6, r: 6.0, c: V(1, .88, .62, 1.9) }, { x: 2.0, y: 3.6, z: -.6, r: 8, c: LC.moon(1.5) }, { x: -3.2, y: 2.9, z: -4.5, r: 4.4, c: LC.red(2.2), pulse: 1.3 }, { x: 2.6, y: 2.9, z: 4.3, r: 5.0, c: LC.sod(1.8) }, { x: -5.4, y: 3.2, z: 1.4, r: 6, c: LC.moon(1.1) }, { x: 3.75, y: 1.30, z: -3.45, r: 9.0, c: LC.bulb(3.4) }, { x: -1.4, y: 2.7, z: 3.9, r: 4.6, c: LC.tube(1.2), fl: .5 }],
   perch: [[-3.6, -4.4, 3.5], [6.4, -4.3, 3.5], [1.3, -4.6, 3.2], [-3.9, .3, 3.3], [6.4, -.2, 3.4], [-3.6, 4.5, 3.5], [6.4, 4.4, 3.5], [.6, 4.6, 3.3], [-3.9, 2.4, 3.3]],
@@ -91,6 +91,7 @@ reuse('n_freight', 'l_works', {
     /* the watchman's lamp, on the end of the counter, still pointing at what he was told to watch */ fieldlamp_(o, 3.72, .975, -3.85, -.44, 9);
     k.sign('b_mani', 'N', 5.25, 1.72, 1.12, .80, .10, .03); k.sign('a_shield', 'N', .9, 2.75, 1.2, 1.2, .14, .05); k.sign('u_line', 'S', -1.6, 2.0, 2.4, .66, .10, .03);
     k.body(-1.9, -2.2, 1.9, 'w_merc', 1); k.R.dead[k.R.dead.length - 1].off = 'dr_frt1'; k.pool(-2.1, -2.6, .5, 0x340706, 0, .8); k.body(5.5, -2.2, -2.4, 'w_docB', 0); k.pool(5.3, -2.4, .45, 0x340706, 0, 1.5); k.smear('k_claw', 'W', -2.9, 2.2, .6, 1.0, 'bare'); k.shells(-1.2, -1.2, 1.1, 20, 4); k.papers(3.2, .012, -2.2, 5, 1.6); k.trolley(-2.5, 3.6, .3);
+    /* two of the ice cans, out of the way of the lane behind the tank */ for (let i = 0; i < 2; i++) o.at(-2.44 + i * .38, 0, 4.60, .07 * i - .03, m => icecan_(m)); k.solid(-2.25, 4.60, .86, .60, 1.1);
     /* this side of it nobody has walked since it was shut */ k.crate(-3.5, 2.9, .7, .6, .15); k.drum(4.9, 4.3, 0x3a4a50);
   }
 });

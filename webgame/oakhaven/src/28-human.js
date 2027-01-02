@@ -237,7 +237,7 @@ const People = {
 
   /* ---- hands: the fingers close round whatever radius they are given ---- */
   hand(k, s, q) {
-    const id = this.id(k); if (!this.data[id]) return null; return mesh('ph_' + k + '|' + (s > 0 ? 'L' : 'R') + (q ? (q.gun ? 'g' : '') + (q.w ? Math.round(q.w * 1000) : q.open ? 'o' : q.claw ? 'c' : '') : ''), () => this.makeHand(k, s, q || {}));
+    const id = this.id(k); if (!this.data[id]) return null; return mesh('ph_' + k + '|' + (s > 0 ? 'L' : 'R') + (q ? (q.gun ? 'g' : '') + (q.w ? Math.round(q.w * 1000) : q.open ? 'o' : q.claw ? 'c' : q.point ? 'p' : '') : ''), () => this.makeHand(k, s, q || {}));
   },
   makeHand(k, s, q) {
     const id = this.id(k), D = this.data[id], C = this.dress(k), p = D.parts.find(z => z.k === 'arm'), T = p.T, dead = k !== id || /^(loper|wick)$/.test(id), H = C.w ? M4.mul(BIND_()[7], M4.trs(-C.w, 0, 0, 0, 0, 0)) : BIND_()[7], Hi = M4.inv(H), J_ = []; for (let i = 0; i < 24; i++) J_.push(M4.pt(H, D.jj[i * 3], D.jj[i * 3 + 1], D.jj[i * 3 + 2]).slice(0, 3));
@@ -246,7 +246,7 @@ const People = {
     for (let f = 1; f < 5; f++) {
       const b = ang(4 + f * 3), pt = b.map(i => J_[i]), M = [M4.id()], th = .0088 - (f === 4 ? .001 : 0); let dirs = [];
       if (w) { const gun = q.gun && f === 1, r = [w + th + (gun ? .016 : 0), w + th + (gun ? .012 : 0), w + th]; let cur = M4.id(); for (let j = 0; j < 3; j++) { const A = M4.pt(cur, ...pt[j]), Bp = M4.pt(cur, ...pt[j + 1]), dx = cx - A[0], dy = cy - (gun ? .010 : 0) - A[1], l = Math.hypot(dx, dy), to = Math.atan2(dy, dx) + Math.asin(Math.min(1, r[j] / l)), fr = Math.atan2(Bp[1] - A[1], Bp[0] - A[0]); let t = ((to - fr) % TAU + TAU) % TAU; if (t > PI) t -= TAU; t = clamp(t, j ? -1.85 : -1.6, .1) * (gun && j === 2 ? .5 : 1); cur = M4.mul(zrot(A, t), cur); X[b[j]] = cur; } }
-      else { const a = q.open ? [.02 + f * .015, .10, .05] : q.claw ? k[0] === 'z' ? [.06 + f * .05, .34 + f * .03, .20] : [.30, .75 + f * .04, .45] : [.16 + f * .05, .26 + f * .06, .16]; let cur = M4.id(); for (let j = 0; j < 3; j++) { const A = M4.pt(cur, ...pt[j]); cur = M4.mul(zrot(A, -a[j]), cur); X[b[j]] = cur; } }
+      else { const a = q.open ? [.02 + f * .015, .10, .05] : q.claw ? k[0] === 'z' ? [.06 + f * .05, .34 + f * .03, .20] : [.30, .75 + f * .04, .45] : q.point ? f === 1 ? [.03, .05, .04] : [1.12 + f * .03, 1.38, .80] : [.16 + f * .05, .26 + f * .06, .16]; let cur = M4.id(); for (let j = 0; j < 3; j++) { const A = M4.pt(cur, ...pt[j]); cur = M4.mul(zrot(A, -a[j]), cur); X[b[j]] = cur; } }
     }
     {   /* the thumb comes round to meet them */
       const b = [4, 5, 6, 19], tg = w ? (q.gun ? [cx - w - .010, cy - .030, .062] : [cx - (w + .0095) * .93, cy - (w + .0095) * .30, .034 + w * .3]) : q.open ? null : [J_[19][0] - .010, J_[19][1] + .004, J_[19][2] - .008]; if (tg) for (let it = 0; it < 14; it++) for (let j = 2; j >= 0; j--) { const A = M4.pt(X[b[j]], ...J_[b[j]]), E = M4.pt(X[6], ...J_[19]), u = E.slice(0, 3).map((x, i) => x - A[i]), t = tg.map((x, i) => x - A[i]), lu = Math.hypot(...u), lt = Math.hypot(...t), ax = [u[1] * t[2] - u[2] * t[1], u[2] * t[0] - u[0] * t[2], u[0] * t[1] - u[1] * t[0]], sn = Math.hypot(...ax) / (lu * lt), cs = (u[0] * t[0] + u[1] * t[1] + u[2] * t[2]) / (lu * lt); if (sn < 1e-4) continue; const a = clamp(Math.atan2(sn, cs), -.5, .5) * (j ? .5 : .34), M = axis_(ax.map(x => x / (sn * lu * lt)), a, A); for (let e = j; e < 3; e++) X[b[e]] = M4.mul(M, X[b[e]]); }

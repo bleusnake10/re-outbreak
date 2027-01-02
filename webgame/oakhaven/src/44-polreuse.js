@@ -114,21 +114,43 @@ reuse('n_ctrl', 'd_ctrl', {
     k.sign('u_s_ctrl', 'E', 2.28, 1.66, .46, .285, .08, .04); k.sign('u_man', 'N', -.12, 1.50, .54, .38, .08, .03); k.sign('a_shield', 'W', -2.5, 1.9, .66, .66, .14, .04); k.body(-2.2, .9, -.8, 'w_docA', 1); k.pool(-2.0, 1.2, .5, 0x340706, 0, .5); k.smear('k_hand', 'S', 1.95, 1.6, .17, .21);
   }
 });
+/* the floor at the north end, which was poured in a hurry: where it goes, and how wide */
+const CHOLE = { x: 0, z: -3.55, a: 1.15, b: .95 };
+/* a piece of floor with a broken edge: w along it, d out over the hole */
+const chunk_ = (m, r, w, d, st) => { const n = 4 + (r() * 2 | 0), P_ = [[-w / 2, -.10], [w / 2, -.10]]; for (let i = 0; i <= n; i++) P_.push([w / 2 - w * i / n + (i && i < n ? (r() - .5) * .07 : 0), d * (.45 + r() * .55) * (i && i < n ? 1 : .6)]); plate_(m, P_, 0, 0, .17, st, .006, 1); };
+/* two tons, with an eye in the top of it */
+const cblock_ = m => { const c = S(0x7a7b74, P.concrete, .8), y = S(0xa8841e, P.smooth, .6), k = S(0x15171a, P.smooth, .6); m.box(0, 0, 0, 1.12, 1.02, 1.12, c, .05); for (const [a, b] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) for (let i = 0; i < 7; i++) m.at(a * .562, .07, b * .562, Math.atan2(a, b), q => q.at(-.45 + i * .15, 0, 0, 0, w => w.box(0, 0, 0, .075, .15, .003, i % 2 ? k : y, 0), 0, -.32)); for (const s of [-1, 1]) { m.box(s * .30, 1.0, 0, .09, .045, 1.14, mats.steel, .008); for (const e of [-1, 1]) m.box(s * .30, .0, e * .565, .09, 1.03, .02, mats.steel, .004); } m.hose([[-.13, 1.03, 0], [-.13, 1.18, 0], [-.07, 1.29, 0], [.07, 1.29, 0], [.13, 1.18, 0], [.13, 1.03, 0]], .026, mats.steel, 12); };
 reuse('n_cold', 'l_store', {
-  scn: BOTH, name: 'Cold store', grade: GU, mute: ['suit', 'wax'], skip: ['k_w_count', 'clock'],
+  scn: BOTH, name: 'Cold store', grade: GU, mute: ['suit', 'wax'], skip: ['k_w_count', 'clock'], shell: { floor: 0 },
   perch: [[-6.0, 7.9, 3.6], [6.0, 7.9, 3.6], [-6.0, -7.9, 3.6], [6.0, -7.9, 3.6], [-6.1, 0, 3.4], [6.1, 0, 3.4], [0, 8.2, 3.9], [0, -8.2, 3.9]],
-  more(k, o) { k.sign('u_s_cold', 'S', 1.15, 1.70, .46, .285, .10, .04); k.sign('a_shield', 'N', 0, 3.5, .9, .9, .16, .04); }
+  more(k, o) {
+    k.sign('u_s_cold', 'S', 1.15, 1.70, .46, .285, .10, .04); k.sign('a_shield', 'N', 0, 3.5, .9, .9, .16, .04);
+    /* he carried it in here, and sat down with it */ k.body(-2.15, -8.38, .06, 'w_docB', 3); Object.assign(k.R.dead[k.R.dead.length - 1], { rime: .95, mir: 1 }); k.t.at(-2.15, 0, -8.0, 0, m => { const v = [[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([a, b]) => m.vert([a * .95, .004, b * .85], [0, 1, 0], S(0xa8bcc4, P.soft, .55, { a: .42 }), a, b)); m.quad(...v); });
+    /* the floor, and what is under it */ const { x: X, z: Z, a: A, b: B } = CHOLE, fl = LM.floor; k.grid(-7, -9, 14, 9 + Z - B, 0, fl, 1); k.grid(-7, Z + B, 14, 9 - Z - B, 0, fl, 1); k.grid(-7, Z - B, 7 + X - A, 2 * B, 0, fl, 1); k.grid(X + A, Z - B, 7 - X - A, 2 * B, 0, fl, 1);
+    const crack = (m, P_, w) => { const st = S(0x050607, P.smooth, .9); for (let i = 1; i < P_.length; i++) { const [x0, z0] = P_[i - 1], [x1, z1] = P_[i], l = hyp(x1 - x0, z1 - z0) || 1, nx = (z1 - z0) / l, nz = -(x1 - x0) / l, a = w * (1 - (i - 1) / P_.length * .7), b = w * (1 - i / P_.length * .7); m.quad(...[[x0 - nx * a, z0 - nz * a], [x0 + nx * a, z0 + nz * a], [x1 + nx * b, z1 + nz * b], [x1 - nx * b, z1 - nz * b]].map(([x, z]) => m.vert([x, .0035, z], [0, 1, 0], st))); } };
+    k.live({ off: 'hole', fix: 1 }, (q, m) => m.rect([X - A, 0, Z - B], [2 * A, 0, 0], [0, 0, 2 * B], [0, 1, 0], fl));
+    for (const i of [0, 1]) k.live({ on: 'blk' + i, off: 'hole', fix: 1 }, (q, m) => { const s = i ? 1 : -1, r = mulberry(31 + i); for (const [a, l] of [[s < 0 ? .1 : PI - .1, 2.1], [s < 0 ? -.55 : PI + .6, 1.5], [s < 0 ? .8 : PI - .8, 1.2], [s < 0 ? 2.4 : .7, 1.0], [s < 0 ? -2.0 : -1.2, .9]]) { const P_ = []; let x = s * 1.85 + Math.cos(a) * .5, z = -3.55 + Math.sin(a) * .5, d = a; for (let j = 0; j < 9; j++) { P_.push([x, z]); d = a + (r() - .5) * 1.1; x += Math.cos(d) * l / 9; z += Math.sin(d) * l / 9; } crack(m, P_, .018); } q.chips(s * 1.85, -3.55, 1.1, 46, 0x6a6b64, 5 + i); });
+    k.live({ on: 'hole', fix: 1 }, (q, m) => {
+      const r = mulberry(77), dk = S(0x1a1e1f, P.concrete, .95), ed = S(0x5c5d57, P.concrete, .9), rb = S(0x5a2a16, P.metal, .8, { m: .3 }), D = 5.2; /* it is a culvert. There is a good deal of room in it */
+      for (const s of [-1, 1]) { m.rect([X + s * (A + .5), -D, Z - s * (B + .7)], [0, 0, s * 2 * (B + .7)], [0, D - .16, 0], [-s, 0, 0], dk); m.rect([X + s * (A + .5), -D, Z + s * (B + .7)], [-s * 2 * (A + .5), 0, 0], [0, D - .16, 0], [0, 0, -s], dk); } m.rect([X - A - .5, -D + .1, Z - B - .7], [2 * A + 1, 0, 0], [0, 0, 2 * B + 1.4], [0, 1, 0], S(0x06100f, P.water, .06));
+      m.rect([X - A - .5, -.165, Z + B + .7], [2 * A + 1, 0, 0], [0, 0, -.7], [0, -1, 0], dk); m.rect([X - A - .5, -.165, Z - B], [2 * A + 1, 0, 0], [0, 0, -.7], [0, -1, 0], dk);
+      for (const [cx, cz, ry, len] of [[X, Z - B, 0, 2 * A], [X, Z + B, PI, 2 * A], [X - A, Z, PI / 2, 2 * B], [X + A, Z, -PI / 2, 2 * B]]) m.at(cx, 0, cz, ry, e => { const n = Math.round(len / .42); e.rect([-len / 2, -.17, .001], [len, 0, 0], [0, .17, 0], [0, 0, 1], ed); for (let i = 0; i < n; i++) { const w = len / n * 1.04, x = -len / 2 + (i + .5) * len / n, d = .10 + r() * .34; e.at(x, .0015, 0, (r() - .5) * .10, c => chunk_(c, r, w, d, i % 2 ? fl : ed), PI / 2 + .03 + r() * .20); if (r() < .7) { const y = -.09, l = .15 + r() * .45, b = (r() - .5) * .3; e.hose([[x, y, 0], [x + b * .2, y - .01, l * .5], [x + b * .6, y - .05 - r() * .12, l], [x + b, y - .15 - r() * .2, l * 1.15]], .0075, rb, 7); } } });
+      for (const [x, z, a, b, w, d] of [[-.72, Z - .62, .9, .2, .62, .5], [.66, Z + .52, -1.0, -.3, .55, .48], [.9, Z - .5, .8, 1.0, .4, .4]]) m.at(x, -.42, z, b, e => e.box(0, 0, 0, w, .15, d, fl, .02), a); q.chips(X, Z + 1.35, .9, 40, 0x6a6b64, 4); q.chips(X - .4, Z - 1.3, .8, 30, 0x6a6b64, 9);
+    });
+    /* what the blocks hang from */ for (const s of [-1, 1]) { o.box(s * 1.85, 6.42, -3.55, .34, .30, .46, S(0x6a5320, P.metal, .5, { m: .3 }), .03); o.box(s * 1.85, 6.70, -3.55, .16, .20, 1.3, LM.frame, .01); k.chain(s * 1.85, -3.55, 4.45, 6.42, .030); o.at(s * 1.85, 4.36, -3.55, 0, m => { m.box(0, 0, 0, .16, .12, .12, mats.steel, .012); for (const e of [-1, 1]) m.hose([[e * .05, .02, 0], [e * .11, -.06, 0], [e * .10, -.17, 0], [e * .03, -.22, 0]], .018, mats.steel, 9); }); }
+    /* the lever that lets go of whichever has something cold under it */ k.on('N', 0, 1.02, m => { const b = S(0x3c4644, P.metal, .46, { m: .4 }); m.box(0, 0, .03, .34, .62, .06, b, .012); for (const s of [-1, 1]) { m.box(s * .045, .18, .11, .018, .22, .12, b, .006); for (const y of [.05, .57]) m.rod([s * .13, y, .06], [s * .13, y, .074], .014, .014, mats.steel, 8); } m.rod([-.07, .29, .125], [.07, .29, .125], .016, .016, mats.steel, 12); m.pipe([[0, .62, .05], [0, 1.5, .05], [0, 5.9, .05]], .016, LM.frame, 9); m.box(0, .66, .032, .30, .09, .006, S(0xa8841e, P.smooth, .6), .002); });
+  }
 });
 LINKS.push(
   { id: 'p_lock', a: 'p_hall', ap: [-8.5, 2.2], b: 'p_lock', bp: [5, 1.4], style: 'wood', skin: 'panel', sa: 'p_s_lock', hp: 260 },
-  { id: 'p_yard', a: 'p_lock', ap: [-1, -3.5], b: 'p_yard', bp: [-6, 5.5], style: 'steel', w: 1.4, sa: 'p_s_yard', hp: 420 },
+  { id: 'p_yard', a: 'p_lock', ap: [-1, -3.5], b: 'p_yard', bp: [-6, 5.5], style: 'steel', w: 1.4, sa: 'p_s_yard', lock: 'yard', hp: 420 },
   { id: 'p_arms', a: 'p_hall', ap: [-8.5, -2.2], b: 'p_arms', bp: [4.5, -1.4], style: 'steel', sa: 'p_s_arms', lock: 'arms', hp: 420 },
   { id: 'p_break', a: 'p_hall', ap: [2.7, 8.5], b: 'p_break', bp: [-3.5, 0], style: 'wood', w: .95, skin: 'panel', sa: 'p_s_break', hp: 220 },
   { id: 'p_cells', a: 'p_arms', ap: [0, -3.5], b: 'p_cells', bp: [1.8, 6.5], style: 'down', w: 1.1 },
   { id: 'p_cells2', a: 'p_break', ap: [3.5, .7], b: 'p_cells', bp: [.5, -6.5], style: 'steel', w: .95, sb: 'p_s_break', lock: 'back', hp: 420 },
   { id: 'p_squad', a: 'p_hall', ap: [-2.4, -8.5], b: 'p_squad', bp: [3.6, 4.5], style: 'wood', skin: 'panel', sa: 'p_s_squad', sb: 'p_s_hall', hp: 200 },
   { id: 'p_chief', a: 'p_hall', ap: [2.4, -8.5], b: 'p_chief', bp: [3.5, .6], style: 'wood', skin: 'panel', sa: 'p_s_chief', lock: 'chief', hp: 320 },
-  { id: 'p_down', a: 'p_hall', ap: [0, 1.45], an: 'N', b: 'p_lift', bp: [0, 8], style: 'down', w: 1.2, lock: 'orrery' },
+  { id: 'p_down', a: 'p_hall', ap: [0, 1.45], an: 'N', b: 'p_lift', bp: [0, 8], style: 'down', w: 1.2, lock: 'orrery', hid: 'floor' },
   { id: 'p_cage1', a: 'p_lift', ap: [0, -8], b: 'p_cage', bp: [0, 2.5], style: 'gate', w: 1.8, lock: 'lifttop' },
   { id: 'p_cage2', a: 'p_cage', ap: [0, -2.5], b: 'n_spine', bp: [0, 13], style: 'gate', w: 1.8, lock: 'liftfoot' },
   { id: 'n_ctrl', a: 'n_spine', ap: [-3, 8.6], b: 'n_ctrl', bp: [6, 1.4], style: 'steel', skin: 'aegis', sa: 'u_s_ctrl', sb: 'u_s_spine', hp: 420 },

@@ -91,7 +91,7 @@ Object.assign(DONE, {
 
 /* ---------- what follows ---------- */
 Object.assign(Late, {
-  goal_: () => estGoal(), tellP(i, s, t) { const p = G.party[i]; if (p && alive(p)) tell(p, s, t); }, sayP(i, s, t) { const p = G.party[i]; if (p && able(p)) say(p, s, t || 3); },
+  goal_: () => (SCN[G.scn].aim || estGoal)(), tellP(i, s, t) { const p = G.party[i]; if (p && alive(p)) tell(p, s, t); }, sayP(i, s, t) { const p = G.party[i]; if (p && able(p)) say(p, s, t || 3); },
   gardUp() { const g = G.foes.find(f => f.gard && f.st === 'slump'); if (g) wakeFoe(g); },
   /* --- the drive --- */
   mossEnd() {

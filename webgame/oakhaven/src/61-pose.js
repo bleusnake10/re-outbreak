@@ -42,7 +42,7 @@ function posePerson(a, dt, time) {
     case 'help': k = 9; kneel(r); r.r(J.spine, .55).r(J.aL, -.85, -.1).r(J.aR, -.9, .1).r(J.fL, -.35).r(J.fR, -.3); break;
     case 'hold': { const s = Math.sin(time * 16) * .02; k = 14; r.r(J.aL, -1.45, -.1).r(J.aR, -1.45, .1).r(J.fL, -.3).r(J.fR, -.3).r(J.hL, -.9).r(J.hR, -.9).r(J.spine, .42 + s).r(J.neck, -.1, .4).r(J.tL, -.6).r(J.sL, .5).r(J.tR, .45).r(J.sR, .15).root(0, -.1, -.1); break; }
     case 'hide': k = 9; r.root(0, -.52, 0, .15).r(J.tL, -1.75).r(J.sL, 2.0).r(J.tR, -1.6).r(J.sR, 2.0).r(J.spine, .5).r(J.neck, .3 + br * .04).r(J.aL, -.9, -.5).r(J.aR, -.9, .5).r(J.fL, -1.5).r(J.fR, -1.5); break;
-    case 'work': { const s = Math.sin(time * 6); k = 10; if (a.pose === 'low') { kneel(r); r.r(J.spine, .6).r(J.aL, -.9).r(J.aR, -.95 + s * .06).r(J.fL, -.4).r(J.fR, -.35); } else if (a.pose === 'turn') r.r(J.aL, -1.05 + s * .35, -.05).r(J.aR, -1.05 - s * .35, .05).r(J.fL, -.55 - s * .2).r(J.fR, -.55 + s * .2).r(J.spine, .22, 0, s * .06).r(J.tL, -.3).r(J.sL, .3).r(J.tR, .3).root(0, -.05); else if (a.pose === 'pull') { const q = clamp(a.t / Math.max(.1, a.dur || .7), 0, 1); r.r(J.aR, -2.55 + q * .9, 0, -.06).r(J.fR, -.30 - q * .5).r(J.aL, -2.35 + q * .9, -.12).r(J.fL, -.50 - q * .5).r(J.spine, -.06 + q * .34).r(J.neck, -.30 + q * .3).r(J.tL, -.16 - q * .25).r(J.sL, .2 + q * .3).r(J.tR, .1).root(0, -.02 - q * .07); } else if (a.pose === 'push') { walkPose(r, a.ph + time * 5, .5, 0); r.r(J.aL, -1.4).r(J.aR, -1.4).r(J.fL, -.35).r(J.fR, -.35).r(J.hL, -.8).r(J.hR, -.8).r(J.spine, .55).r(J.neck, -.2).root(0, -.08, -.15); } else if (a.pose === 'dig') { const q = Math.sin(time * 4); r.r(J.spine, .5 + q * .25, q * .3).r(J.aR, -.9 + q * .5, .2).r(J.fR, -.4).r(J.aL, -1.0 + q * .4, -.3).r(J.fL, -.5).r(J.tL, -.5).r(J.sL, .6).r(J.tR, .2).root(0, -.1); } else r.r(J.aR, -1.1 + s * .06, .15).r(J.fR, -.6).r(J.aL, -.7, -.3).r(J.fL, -.9).r(J.spine, .12).r(J.neck, .2); break; }
+    case 'work': { const s = Math.sin(time * 6); k = 10; if (a.pose === 'grip') { /* on one knee at the edge of something, with hold of somebody */ kneel(r); r.r(J.spine, .74 + s * .008).r(J.chest, .16).r(J.neck, -.24).r(J.aL, -1.02, -.14).r(J.aR, -1.06, .10).r(J.fL, -.14).r(J.fR, -.10); } else if (a.pose === 'low') { kneel(r); r.r(J.spine, .6).r(J.aL, -.9).r(J.aR, -.95 + s * .06).r(J.fL, -.4).r(J.fR, -.35); } else if (a.pose === 'turn') r.r(J.aL, -1.05 + s * .35, -.05).r(J.aR, -1.05 - s * .35, .05).r(J.fL, -.55 - s * .2).r(J.fR, -.55 + s * .2).r(J.spine, .22, 0, s * .06).r(J.tL, -.3).r(J.sL, .3).r(J.tR, .3).root(0, -.05); else if (a.pose === 'pull') { const q = clamp(a.t / Math.max(.1, a.dur || .7), 0, 1); r.r(J.aR, -2.55 + q * .9, 0, -.06).r(J.fR, -.30 - q * .5).r(J.aL, -2.35 + q * .9, -.12).r(J.fL, -.50 - q * .5).r(J.spine, -.06 + q * .34).r(J.neck, -.30 + q * .3).r(J.tL, -.16 - q * .25).r(J.sL, .2 + q * .3).r(J.tR, .1).root(0, -.02 - q * .07); } else if (a.pose === 'push') { walkPose(r, a.ph + time * 5, .5, 0); r.r(J.aL, -1.4).r(J.aR, -1.4).r(J.fL, -.35).r(J.fR, -.35).r(J.hL, -.8).r(J.hR, -.8).r(J.spine, .55).r(J.neck, -.2).root(0, -.08, -.15); } else if (a.pose === 'dig') { const q = Math.sin(time * 4); r.r(J.spine, .5 + q * .25, q * .3).r(J.aR, -.9 + q * .5, .2).r(J.fR, -.4).r(J.aL, -1.0 + q * .4, -.3).r(J.fL, -.5).r(J.tL, -.5).r(J.sL, .6).r(J.tR, .2).root(0, -.1); } else r.r(J.aR, -1.1 + s * .06, .15).r(J.fR, -.6).r(J.aL, -.7, -.3).r(J.fL, -.9).r(J.spine, .12).r(J.neck, .2); break; }
     /* standing at something and keeping hold of it */
     case 'man': { const s = Math.sin(time * 1.9 + a.i), q = Math.sin(time * 17 + a.i) * .011; k = 10; switch (a.pose) {
       case 'brace': r.r(J.aR, -.96, .12).r(J.fR, -.36 + q).r(J.aL, -.96, -.12).r(J.fL, -.36 - q).r(J.spine, -.13 + q * 1.5).r(J.chest, .04 * s).r(J.neck, .16).r(J.tL, -.66).r(J.sL, .78).r(J.tR, .04).r(J.sR, .40).root(0, -.13, -.02); break;
@@ -61,6 +61,10 @@ function posePerson(a, dt, time) {
     case 'lean': k = 9; walkPose(r, a.ph, amp * .62, 0); r.r(J.spine, .22, 0, -.14).r(J.chest, .08).r(J.neck, .36 + .05 * Math.sin(a.ph), .1, -.10).r(J.aR, -.12, .1, -1.28).r(J.fR, -.62, -.5).r(J.aL, -.20, -.35).r(J.fL, -1.0).root(0, -.06, 0, 0, 0, -.05); break;
     case 'sit': k = 12; r.root(0, -.42, 0, -.05).r(J.tL, -1.5, 0, .1).r(J.tR, -1.5, 0, -.1).r(J.sL, 1.45).r(J.sR, 1.45).r(J.aL, -.5, -.2).r(J.fL, -.8).r(J.aR, -.5, .2).r(J.fR, -.8).r(J.spine, .1).r(J.neck, .15); break;
     case 'slumped': k = 6; r.root(0, -.80, 0, -.08).r(J.tL, -1.53, 0, .22).r(J.tR, -1.71, 0, -.2).r(J.sL, .155).r(J.sR, .54).r(J.spine, .2 + br * .03).r(J.chest, .15 + br * .03).r(J.neck, .2 + .15 * Math.sin(time * .6), .2).r(J.aL, -.3, -.5).r(J.fL, -1.2).r(J.aR, .1, 0, -.25); break;
+    /* a child, on the stairs, who would rather that you did not say anything */
+    case 'hush': k = 9; r.r(J.aR, -1.02, .34, -.20).r(J.fR, -1.95).r(J.aL, -.10, 0, .05).r(J.fL, -.22).r(J.spine, .10).r(J.neck, .10, .04 * Math.sin(time * .7)).r(J.tL, -.05).r(J.tR, .05).r(J.sR, .08); break;
+    /* over a hole, by one hand */
+    case 'hang': { const s = Math.sin(time * 1.25 + a.i); k = 9; r.root(0, -1.42, 0, .10 + .035 * s).r(J.aR, -2.30, 0, -.10).r(J.fR, -.20).r(J.aL, -.22 + .05 * s, 0, .16).r(J.fL, -.20).r(J.spine, -.06).r(J.neck, -.34, .05 * s).r(J.head, -.22).r(J.tL, -.34 + .10 * s, 0, .05).r(J.sL, .74).r(J.tR, .02 - .09 * s).r(J.sR, .42).r(J.ftL, .55).r(J.ftR, .55); break; }
     case 'out': r.r(J.aL, -.5, -.3).r(J.fL, -.9).r(J.aR, -.5, .3).r(J.fR, -.9).r(J.spine, .1); break;
   }
   if (a.lean && ['free', 'cross'].includes(a.st)) r.r(J.aL, .16, .2, .78).r(J.fL, -.62, .5).r(J.spine, .10, 0, .07).r(J.neck, 0, 0, -.06);
@@ -71,7 +75,7 @@ function posePerson(a, dt, time) {
   a.rig.solve(k, dt, a.x, a.y, a.z, a.yaw);
   Stride.ground(a,m,dt);
   Stride.weapon(a,m,w,dt,time);
-  Stride.follow(a,J.aR,dt); if (a.rig.s !== 1 && a.st === 'man' && a.pose !== 'talk') a.rig.level(a.x, a.y, a.z); if (a.st === 'man' && (HANDY[a.pose] || (Post.def(a.stn) || {}).tap)) handsOn(a, time); grips(a, dt); if (a.rig.HB || People.on(a.id)) People.face(a, dt, time, 0);
+  Stride.follow(a,J.aR,dt); if (a.rig.s !== 1 && a.st === 'man' && a.pose !== 'talk') a.rig.level(a.x, a.y, a.z); if (a.st === 'man' && (HANDY[a.pose] || (Post.def(a.stn) || {}).tap) || a.st === 'hush' || a.st === 'hang' || a.st === 'work' && a.pose === 'grip') handsOn(a, time); grips(a, dt); if (a.rig.HB || People.on(a.id)) People.face(a, dt, time, 0);
 }
 /* how fast a handle goes round: the arm and the handle both read this. And how a receiver sits against a face */
 const CRKV = 5.6, HANDY = { crank: 1, phone: 1 }, axes_ = (X, Y, p) => { const n = v => { const l = Math.hypot(...v); return v.map(q => q / l); }; X = n(X); const k = X[0] * Y[0] + X[1] * Y[1] + X[2] * Y[2]; Y = n(Y.map((v, i) => v - X[i] * k)); return new Float32Array([...X, 0, ...Y, 0, X[1] * Y[2] - X[2] * Y[1], X[2] * Y[0] - X[0] * Y[2], X[0] * Y[1] - X[1] * Y[0], 0, ...p, 1]); };
@@ -80,12 +84,17 @@ function handsOn(a, time) {
   const W = a.rig.W, s = Math.sin(a.yaw), c = Math.cos(a.yaw), P = Post.def(a.stn) || {}, at = v => [a.x + v[0] * c + v[2] * s, a.y + v[1], a.z - v[0] * s + v[2] * c], on = (arm, q, k = .066, M) => { const H = new Float32Array(M || W[arm + 2]); for (let i = 0; i < 3; i++) H[12 + i] = q[i] + H[4 + i] * k; a.rig.reach(H, 1, arm); };
   /* a palm laid against something: x_ is the way the back of the hand looks, y_ the way back up the arm */
   const lay = (arm, q, x_, y_) => { const k = arm === 5 ? 1 : -1, y = axes_(y_, x_, q), H = new Float32Array(16); for (let i = 0; i < 3; i++) { H[i] = y[4 + i] * k; H[4 + i] = y[i]; H[12 + i] = q[i] + y[4 + i] * .024 + y[i] * .066; } H[8] = H[1] * H[6] - H[2] * H[5]; H[9] = H[2] * H[4] - H[0] * H[6]; H[10] = H[0] * H[5] - H[1] * H[4]; H[15] = 1; a.rig.reach(H, 1, arm); };
+  /* one finger, to the lips */
+  if (a.st === 'hush') { const k = a.rig.s, M = W[J.head]; return lay(8, M4.pt(M, -.006, -.088, .142), [-c * .92 + s * .38, 0, s * .92 + c * .38], [-c * .30 + s * .06, -.94, s * .30 + c * .06]); void k; }
+  /* one hand in another */
+  if (a.st === 'hang') return on(8, at([-.02, .235, .48]), -.02);
+  if (a.pose === 'grip') { on(8, at([0, .225, .47]), .03); return on(5, at([.075, .20, .43]), .05); }
   if (a.pose === 'phone') { const M = M4.mul(W[J.head], HSET_); on(8, M4.pt(M, 0, .032, 0)); const e = W[J.fR]; return lay(5, [e[12] + c * .01 + s * .01, e[13] - .045, e[14] - s * .01 + c * .01], [0, -1, 0], [c * .86 - s * .25, -.28, -s * .86 - c * .25]); }
   const T = typeof P.tap === 'function' ? P.tap(G.flags, G.v) : P.tap; if (T) { const q = T[3] ? 0 : Math.max(0, Math.sin(time * 3.4 + a.i)) * .04; on(8, at([T[0], T[1], T[2] - q]), T[3] ? .066 : .135); if (P.lay) lay(5, at(P.lay), [0, 1, 0], [-s * .8 + c * .25, .42, -c * .8 - s * .25]); return; }
   if (a.pose !== 'crank') return; const C = P.crk || [-.14, .84, .42, 0, .10], A = time * CRKV, R = C[4]; on(C[0] > .12 ? 5 : 8, at([C[0] + (C[3] ? 0 : Math.sin(A) * R), C[1] + Math.cos(A) * R, C[2] + (C[3] ? Math.sin(A) * R : 0)]));
 }
 /* what each hand is doing, and the left one brought to whatever takes two */
-const EMPTY = new Set(['down', 'gone', 'help', 'held', 'work', 'hold', 'hide', 'sit', 'slumped', 'out', 'man', 'lean']), PALM = new Set(['help', 'held', 'hold', 'shove', 'work', 'down', 'duck']), _open = { open: 1 };
+const EMPTY = new Set(['down', 'gone', 'help', 'held', 'work', 'hold', 'hide', 'sit', 'slumped', 'out', 'man', 'lean', 'hush', 'hang']), PALM = new Set(['help', 'held', 'hold', 'shove', 'work', 'down', 'duck', 'hang']), _open = { open: 1 }, _point = { point: 1 };
 function grips(a, dt) {
   const it = Bag.cur(a), k = it && !a.npc && !a.lean && !EMPTY.has(a.st) && !(a.clm && a.st === 'cross') && IM[it.k] ? it.k : null, h = k ? HOLD[k] : null, L = h && h.L, D = k && ITEMS[k], W = a.rig.W[J.hR], weak = a.hp < a.mhp * .2 && !a.aim; let on = 0;
   if (L && !weak && !(a.wave > 0) && (a.st === 'free' || a.st === 'swing')) on = L.gun || L.all ? !(a.bleed && !a.aim) : D.type === 'melee' ? a.st === 'swing' : a.aim; if (L) a.lh = L; const u = a.lw = damp(a.lw || 0, on ? 1 : 0, on ? a.st==='swing'?23:18 : a.st==='reload'?32:18, dt), q = a.lh;
@@ -94,7 +103,7 @@ function grips(a, dt) {
     a.rig.reach(H, u); }
   Stride.support(a,k,dt);
   Stride.follow(a,J.aL,dt);
-  a.inH = k; a.qR = h ? h.q : PALM.has(a.st) ? _open : null; a.qL = q && u > .5 ? q.q : PALM.has(a.st) ? _open : null; a.mz = k && MZ[k] ? M4.pt(W, ...MZ[k]) : null;
+  a.inH = k; a.qR = h ? h.q : a.st === 'hush' ? _point : PALM.has(a.st) ? _open : null; a.qL = q && u > .5 ? q.q : PALM.has(a.st) ? _open : null; a.mz = k && MZ[k] ? M4.pt(W, ...MZ[k]) : null;
 }
 const _claw = { claw: 1 }, _lamp = { w: .019 }, _pole = { w: .0155 };
 /* too tall for the doors of this town: they fold at the knee and the neck to come through one */

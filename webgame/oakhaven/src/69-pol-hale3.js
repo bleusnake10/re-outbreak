@@ -57,7 +57,7 @@ function haleStep_(dt, F, V) {
   for (const f of G.foes) if (f.room === 'n_cold' && f.st !== 'dead' && !FOE[f.ty].boss && f.soft > 0) f.rime = Math.max(f.rime || 0, .8);
   if (e) { e.rime = smooth(0, 2, e.soft || 0) * .92; if (e.soft > 1 && !['dead', 'down', 'tear', 'away'].includes(e.st)) { if (e.st !== 'stagger') { e.st = 'stagger'; e.t = 0; } e.dur = e.t + .36; } }
   if (F.mirgot && !F.coldboss && !F.enfdead && !F.cold_ && G.t - V.mirT > 2.7 && here_('n_cold')) Late.h_cold();
-  if (F.coldboss && !F.hole && !F.coldend) { if (V.coldT !== undefined && G.t - V.coldT > 2.7 && here_('n_cold')) Late.h_fall(); }
+  if (F.coldboss && !F.hole && !F.coldend) { if (V.coldT !== undefined && G.t - V.coldT > 1.9 && here_('n_cold')) Late.h_fall(); }
   if (V.hang_ && !F.fell) { const k = G.party[V.hang], q = marc_() || L[0]; if (k && k.st !== 'gone') { if (k.st !== 'hang') Act.set(k, 'hang'); Object.assign(k, { x: .02, z: -2.98, y: 0, yaw: 0, ifr: 1 }); } if (!V.ask) { V.hgW = (V.hgW || 0) + dt; if (V.hgW > 1.5) SCN.hale.choice('fall', 'hand', q); } }
   /* --- the railway --- */
   if (F.airon && !F.air) { if (V.belt !== 1) { V.airT += dt; V.beltT += dt; if ((V.cmN = (V.cmN || 0) - dt) <= 0) { V.cmN = .85; sfx('engine', at3_('p_train', 3.9, 2.15), .55); } if (V.beltT > (V.beltN || 26)) { V.belt = 1; V.beltN = rr(24, 33); sfx('snap', at3_('p_train', 3.6, 2.15), 1.7); sees_('p_train', 'The belt has come off. The needle has stopped.', 3); } } if (V.airT >= hAirT_()) Late.h_full(); }
@@ -83,6 +83,6 @@ function haleJob_(a) {
   if (nth) return null;
   for (const [id, k, s] of [['p_orr', 'dome', 45], ['p_bars', 'seen_p_cells', 60], ['p_safe', 'seen_p_break', 60], ['n_wires', 'seen_n_ctrl', 50], ['n_light', 'bmir', 45]]) { const P = Post.def(id); if (!P || P.ok && !P.ok(F, V) || !F[k] || Post.who(id) || !near_(P.room) || at(P.x, P.z, 1.3, P.room)) continue; if (late('b_' + id, s)) { const j = Post.go(a, id); if (j) return j; } }
   for (const k of ['armkey', 'cagekey', 'venus', 'mars', 'saturn', 'chiefkey', 'pfuse', 'scard', 'smirror']) { const it = G.items.find(i => i.k === k && !i.hide); if (it && a.room === it.room && near_(it.room) && !at(it.x, it.z, 2.0, it.room) && late('i' + k, 14)) return fetch(it); }
-  for (const T of HTODO_) { if (!T.bot || !T.r || T.d === 'h_belt' || !near_(T.r) || a.room !== T.r || !T.ok(F, V, a) || T.need && !holder(a, T.need)) continue; if (at(T.x, T.z, 1.5, T.r)) { V['j_' + T.d] = G.t; continue; } if (late(T.d, T.bot)) { const j = todo(T); if (j) return j; } }
+  for (const T of HTODO_) { if (!T.bot || !T.r || T.d === 'h_belt' || !near_(T.r) || a.room !== T.r || !T.ok(F, V, a) || T.mate && !none && !T.mate(F) || T.need && !holder(a, T.need)) continue; if (at(T.x, T.z, 1.5, T.r)) { V['j_' + T.d] = G.t; continue; } if (late(T.d, T.bot)) { const j = todo(T); if (j) return j; } }
   return null;
 }

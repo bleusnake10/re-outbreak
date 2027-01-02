@@ -7,7 +7,7 @@ const worldOf_ = p => { const F = G.flags; for (const k of HWR_) if (!F['in_' + 
 const HTODO_ = [
   /* --- under the planets --- */
   { d: 'h_stand', r: 'p_hall', x: 1.70, z: 2.20, b: [1.70, 2.88], q: 1.4, pri: .15, ok: (F, V, p) => !F.stand && !F.orrgo && !worldOf_(p), l: 'Look at the brass stand', s: .6, o: { snd: null }, bot: 14 },
-  { d: 'h_world', r: 'p_hall', x: 1.70, z: 2.20, b: [1.70, 2.88], q: 1.45, pri: 1.0, ok: (F, V, p) => !F.orrgo && !F.below && !!worldOf_(p), l: p => `Put ${ITEMS[worldOf_(p)].n.replace('Small ', '')} in its cup`, s: .8, o: { snd: 'clank' }, bot: 9 },
+  { d: 'h_world', r: 'p_hall', x: 1.70, z: 2.20, b: [1.70, 2.88], q: 1.45, pri: 1.0, ok: (F, V, p) => !F.orrgo && !F.below && !!worldOf_(p), l: p => `Put ${ITEMS[worldOf_(p)].n.replace('Small ', '')} in its cup`, s: .8, o: { snd: 'clank' }, bot: 9, mate: F => wIn_(F) !== 1 || F.dome /* the second one is not for her to do */ },
   /* --- the break room, the armoury --- */
   { d: 'h_bolts', r: 'p_break', x: 3.10, z: .70, b: [2.70, .70], q: 1.2, pri: .40, ok: F => !F.open_p_cells2, l: 'Draw the bolts', s: 1.2, o: { pose: 'turn', snd: 'latch' } },
   { d: 'h_rack', r: 'p_arms', x: -.35, z: 3.25, b: [-.35, 2.70], q: 1.35, ok: F => !F.rtaken, l: 'Take the riot gun', s: .9, o: { snd: 'clank' } },

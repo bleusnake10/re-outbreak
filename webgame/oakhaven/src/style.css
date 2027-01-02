@@ -13,6 +13,10 @@ h1,h2,h3{font-family:var(--type);font-weight:400;line-height:1.05;text-wrap:bala
 #jam{background:#010304;z-index:98}
 
 /* story shots */
+/* what a projector shows round the edge of a picture: the corners of its gate, and what years of going round have done */
+#gate{position:fixed;inset:0;z-index:3;overflow:hidden;pointer-events:none}#gate[hidden]{display:none}#gate i{position:absolute;inset:3.2vh 8.5vw;border-radius:3.4vh;box-shadow:0 0 0 100vmax #020202,inset 0 0 9vh 2vh rgba(0,0,0,.75)}
+#gate b{position:absolute;inset:0 -20%;background:linear-gradient(90deg,transparent 31.02%,rgba(235,235,225,.34) 31.04% 31.12%,transparent 31.14% 46.5%,rgba(0,0,0,.55) 46.52% 46.58%,transparent 46.6% 70.1%,rgba(235,235,225,.20) 70.12% 70.16%,transparent 70.18%);animation:gate .9s steps(1) infinite}#gate b+b{animation-duration:1.7s;animation-direction:reverse;opacity:.5;transform:translateX(9%)}
+@keyframes gate{0%{translate:0 0}13%{translate:.5% 0}26%{translate:.2% 0}41%{translate:-.9% 0}55%{translate:-.6% 0}70%{translate:6% 0}84%{translate:6.3% 0}}@media (prefers-reduced-motion:reduce){#gate b{animation:none}}
 .bars i{position:fixed;left:0;right:0;height:0;background:#000;transition:height .5s;z-index:4}
 .bars i:first-child{top:0}.bars i:last-child{bottom:0}
 .story .bars i{height:12vh}

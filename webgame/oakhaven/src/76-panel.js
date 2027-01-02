@@ -209,7 +209,7 @@ const NightPrint = {
     }else if(id==='w_foyer'){
       add(fill(-2.7,2.39,-3.32,4.7,[.13,1.09,1.13]),fill(3.1,2.09,-3.68,3.8,[1.88,.12,.048]));
       sc.wet=.45;
-    }else if(id==='r_aud'&&G.flags.film){
+    }else if(likeRoom(id)==='r_aud'&&G.flags.film){
       add(fill(-6.98,2.58,-1.1,4.6,[1.29,.092,.036]),fill(5.9,2.59,-3.53,4.6,[.9,.08,.032]));
     }else if(id==='l_works'){
       add(fill(-1.2,2.2,-1.9,5.8,[.098,.51,.87]),fill(3.2,1.84,-2,3.1,[2.27,.12,.04]));

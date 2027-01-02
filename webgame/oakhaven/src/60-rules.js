@@ -71,7 +71,7 @@ const Bag = {
   next(a) { const w = a.inv.findIndex(i => i && ITEMS[i.k].type === 'melee'); a.eq = WEAPON[ITEMS[a.own.k].type] ? 'own' : w >= 0 ? w : 'own'; },
   pick(a, it) { if (it.k === 'pouch' && G.items.includes(it)) { G.items.splice(G.items.indexOf(it), 1); G.got[it.id] = 1; a.sc.found++; for (const q of G.party) if (q.inv.length < POCKETMAX) q.inv.push(null, null); sfx('pick', a); tellAll('Side pouches. Two more pockets each.', 3.5); Script.on('pick', a, it); return true; } if (!G.items.includes(it) || !this.room(a, it.k)) return false; this.add(a, it.k, it.n); G.items.splice(G.items.indexOf(it), 1); G.got[it.id] = 1; a.sc.found++; sfx('pick', a); const w = ITEMS[it.k]; if (WEAPON[w.type] && w.type !== 'throw' && (!this.def(a) || !WEAPON[this.def(a).type])) a.eq = this.find(a, it.k); if (a.ctl !== 'ai') tell(a, `${w.n}${w.stack && it.n > 1 ? ' × ' + it.n : ''}: picked up`, 2.6); Script.on('pick', a, it); return true; },
   ammoFor(a, w) { const D = ITEMS[w.k]; return a.inv.reduce((s, i) => s + (i && i.k === D.ammo ? i.n : 0), 0); },
-  reload(a) { const w = this.cur(a), D = w && ITEMS[w.k]; if (!D || D.type !== 'gun') return; for (let i = 0; i < a.inv.length && w.n < D.mag; i++) { const q = a.inv[i]; if (q && q.k === D.ammo) { const t = Math.min(D.mag - w.n, q.n); w.n += t; if (!G.endless) q.n -= t; if (q.n <= 0) a.inv[i] = null; } } },
+  reload(a) { const w = this.cur(a), D = w && ITEMS[w.k]; if (!D || D.type !== 'gun') return; if (D.reel) { w.n = D.mag; return; } for (let i = 0; i < a.inv.length && w.n < D.mag; i++) { const q = a.inv[i]; if (q && q.k === D.ammo) { const t = Math.min(D.mag - w.n, q.n); w.n += t; if (!G.endless) q.n -= t; if (q.n <= 0) a.inv[i] = null; } } },
   tape(a, spend) { if (a.own.k === 'splicer') { if (a.ownT > 0) return false; if (spend) a.ownT = 60; return true; } const i = this.find(a, 'tape'); if (i < 0) return false; if (spend) this.take(a, i); return true; },
   /* using something from the bag */
   use(a, i) {
@@ -152,28 +152,28 @@ const DONE = {}; /* finished pieces of work, by name */
 const Act = {
   set(a, st, o) { a.st = st; a.t = 0; a.did = 0; if (o) Object.assign(a, o); },
   work(a, dur, done, args = [], o) { this.set(a, 'work', Object.assign({ dur, done, args, pose: 'use', snd: null }, o)); },
-  reload(a) { const w = Bag.cur(a), D = w && ITEMS[w.k]; if (a.st !== 'free' || !D || D.type !== 'gun' || D.ammo === 'none' || w.n >= D.mag) return; if (!Bag.ammoFor(a, w)) return tell(a, `No ${ITEMS[D.ammo].n.toLowerCase()} left.`); this.set(a, 'reload', { dur: PUMPS.has(w.k) ? 1.15 + .17 * Math.min(D.mag - w.n, 5) : D.mag <= 2 ? 1.1 : 1.35 }); sfx('reload', a); },
+  reload(a) { const w = Bag.cur(a), D = w && ITEMS[w.k]; if (a.st !== 'free' || !D || D.type !== 'gun' || D.ammo === 'none' && !D.reel || w.n >= D.mag) return; if (!D.reel && !Bag.ammoFor(a, w)) return tell(a, `No ${ITEMS[D.ammo].n.toLowerCase()} left.`); this.set(a, 'reload', { dur: D.reel ? 1.75 : PUMPS.has(w.k) ? 1.15 + .17 * Math.min(D.mag - w.n, 5) : D.mag <= 2 ? 1.1 : 1.35 }); sfx('reload', a); },
   fire(a, tg) {
     const w = Bag.cur(a), D = w && ITEMS[w.k]; if (!D || a.cool > 0 || a.st !== 'free') return; if (D.type === 'throw') return this.toss(a, tg); if (D.type !== 'gun') return this.strike(a);
-    if (w.n <= 0) { a.cool = .3; sfx('dry', a); if (D.ammo === 'none') { if (w.k !== 'extinguisher') { tell(a, `${D.n}: empty`); Bag.take(a, a.eq); } else this.strike(a, 1); } else if (Bag.ammoFor(a, w)) this.reload(a); return; }
+    if (w.n <= 0) { a.cool = .3; if (D.reel) return this.reload(a); sfx('dry', a); if (D.ammo === 'none') { if (w.k !== 'extinguisher') { tell(a, `${D.n}: empty`); Bag.take(a, a.eq); } else this.strike(a, 1); } else if (Bag.ammoFor(a, w)) this.reload(a); return; }
     if (!G.endless || D.ammo !== 'none') w.n--; a.cool = D.rate; /* somebody looking along the barrel shoots where they look, once they have come round to it. Everybody else shoots at whoever they have picked out */
     const I = a.I || {}, by = I.vy !== undefined, hv = by && Math.abs(angDiff(a.yaw, I.vy)) < .6 ? I.vy : a.yaw, vp = by ? I.vp || 0 : 0, f = [Math.sin(hv), Math.cos(hv)], [mx, my, mz] = a.mz && a.room === G.view && hyp(a.mz[0] - a.x, a.mz[2] - a.z) < 1.5 ? a.mz : [a.x + f[0] * .75 - f[1] * .1, a.y + 1.36, a.z + f[1] * .75 + f[0] * .1];
     if (D.foam || D.steam || D.flame) { a.recoil = .2; if (G.t - (a.jetT || 0) > .28) { sfx(D.flame ? 'flame' : 'spray', a, .8); a.jetT = G.t; } Net.ev('j', a.room, +mx.toFixed(2), +my.toFixed(2), +mz.toFixed(2), +f[0].toFixed(2), +f[1].toFixed(2), D.foam ? 0 : D.steam ? 1 : 2, R2(vp)); this.jet(a.room, mx, my, mz, f[0], f[1], D.foam ? 0 : D.steam ? 1 : 2, vp);
       for (const o of G.foes) if (o.room === a.room && o.st !== 'dead' && dist2(a, o) - FOE[o.ty].r < D.range && Math.abs(angDiff(hv, Math.atan2(o.x - a.x, o.z - a.z))) < .42) hurtFoe(o, D.dmg, a, { jet: D.foam ? 'foam' : D.steam ? 'steam' : 'flame', gun: 1 }); for (const z of G.zones) if (z.k === 'fire' && D.foam && z.room === a.room && hyp(z.x - a.x - f[0] * 1.8, z.z - a.z - f[1] * 1.8) < 1.8) z.t = Math.max(z.t, z.l - .3); return Script.on('jet', a, D); }
-    Stride.shot(a); a.recoil = 1; if (PUMPS.has(w.k)) after(.30, 'sfxAt', 'latch', a.i, .7); sfx(D.heavy ? 'coach' : w.k === 'nailgun' ? 'nail' : 'shot', a, a.ctl === 'ai' ? .7 : 1); if (w.k !== 'nailgun') Fx.go('flash', a.room, mx, my, mz); Fx.go('quake', a.room, D.heavy ? .9 : .22); noiseAt(a, w.k === 'nailgun' ? 5 : 11);
+    Stride.shot(a); a.recoil = 1; if (PUMPS.has(w.k)) after(.30, 'sfxAt', 'latch', a.i, .7); sfx(D.reel ? 'nail' : D.heavy ? 'coach' : w.k === 'nailgun' ? 'nail' : 'shot', a, a.ctl === 'ai' ? .7 : 1); if (D.reel) sfx('chain', a, .6); if (w.k !== 'nailgun' && !D.reel) Fx.go('flash', a.room, mx, my, mz); Fx.go('quake', a.room, D.heavy ? .9 : .22); noiseAt(a, w.k === 'nailgun' || D.reel ? 5 : 11);
     const S_ = Stage.get(a.room), s = a.steady, d = tg ? dist2(a, tg) : 0; let at = null;
     if (tg && tg.st !== 'dead' && Math.abs(angDiff(hv, Math.atan2(tg.x - a.x, tg.z - a.z))) < .5 + Math.atan(FOE[tg.ty].r / Math.max(.4, d)) * (by ? 1 : 0)) {
       const sure = a.sure || a.crit > 0, hitC = sure ? 1 : clamp(1.12 - d * .055 * (1.15 - s), .25, 1);
       if (rnd() < hitC && d < D.range + 3 && Stage.sight(S_, a.x, a.z, tg.x, tg.z)) {
         /* the head is a small thing to hit with an unsteady hand, and worth the wait */
         let k = by ? I.pt || 0 : tg.torn && s > .7 && rnd() < .5 ? 3 : undefined, crit = sure || (s > .94 && !D.heavy), m = crit ? 1.9 : k ? 1.7 : 1; if (by) { if (k === 1 && !sure && !D.heavy && rnd() > clamp(.42 + .72 * s - d * .015, .2, 1)) k = 0; crit = sure || k === 1 && s > .8 && !D.heavy; m = crit ? 1.9 : k === 1 ? 1.35 : k === 3 ? 1.7 : (s > .94 && !D.heavy ? 1.25 : 1) * (k === 2 ? .8 : 1); }
-        at = Hit.at(tg, k || (crit ? 1 : 0)); hurtFoe(tg, D.dmg * (.72 + .5 * s) * m * (D.heavy ? clamp(1.5 - d * .13, .45, 1.2) : 1), a, { crit, heavy: D.heavy, gun: 1, part: k, at, legs: k === 2 && rnd() < (D.heavy ? .8 : .34) });
+        at = Hit.at(tg, k || (crit ? 1 : 0)); hurtFoe(tg, D.dmg * (.72 + .5 * s) * m * (D.heavy && !D.reel ? clamp(1.5 - d * .13, .45, 1.2) : 1), a, { crit, heavy: D.heavy, gun: 1, part: k, at, legs: k === 2 && rnd() < (D.heavy ? .8 : .34) });
       }
-      if (D.heavy) for (const o of G.foes) if (o !== tg && o.room === a.room && dist2(a, o) < 3 && Math.abs(angDiff(hv, Math.atan2(o.x - a.x, o.z - a.z))) < .45) hurtFoe(o, D.dmg * .55, a, { heavy: 1, gun: 1 });
+      if (D.heavy && !D.reel) for (const o of G.foes) if (o !== tg && o.room === a.room && dist2(a, o) < 3 && Math.abs(angDiff(hv, Math.atan2(o.x - a.x, o.z - a.z))) < .45) hurtFoe(o, D.dmg * .55, a, { heavy: 1, gun: 1 });
     }
     /* what did not hit anybody hits something */
     if (!at) { const u = by ? (1 - s) * .03 : .05, h = hv + rr(-u, u), v = (by ? vp : tg ? Math.atan2((Hit.at(tg, 0)[1] - my), Math.max(.5, d)) : -.01) + rr(-u, u), c = Math.cos(v), q = [Math.sin(h) * c, Math.sin(v), Math.cos(h) * c], L = Stage.ray(S_, mx, my, mz, q[0], q[1], q[2], 20); at = [mx + q[0] * L, my + q[1] * L, mz + q[2] * L]; if (L < 19.5) { const e = at.map((v, i) => v - q[i] * .03); Fx.go('bits', a.room, e[0], e[1], e[2], [.34, .30, .25], w.k === 'nailgun' ? 2 : 5); Fx.go('mist', a.room, e[0], e[1], e[2], [.30, .28, .25], 2, .05); } }
-    if (here(a)) { const q = at; Fx.add({ x: (mx + q[0]) / 2, y: (my + q[1]) / 2, z: (mz + q[2]) / 2, vx: (q[0] - mx) * 16, vy: (q[1] - my) * 16, vz: (q[2] - mz) * 16, s: .012, c: [3, 2.4, 1.6], k: 1, l: .05, room: a.room }); }
+    if (D.reel) a.n_ln = { p: at.slice(), t: G.t }; else if (here(a)) { const q = at; Fx.add({ x: (mx + q[0]) / 2, y: (my + q[1]) / 2, z: (mz + q[2]) / 2, vx: (q[0] - mx) * 16, vy: (q[1] - my) * 16, vz: (q[2] - mz) * 16, s: .012, c: [3, 2.4, 1.6], k: 1, l: .05, room: a.room }); }
     if (tg || !by) a.sure = 0; a.crit = 0; a.steady = D.heavy ? 0 : .25;
   },
   jet(room, x, y, z, dx, dz, k, up = 0) { if (room !== G.view) return; for (let i = 0; i < 4; i++) { const s = rr(4, 6.5); Fx.add({ x, y, z, vx: dx * s + rr(-.7, .7), vy: rr(-.8, .7) + Math.sin(up) * s, vz: dz * s + rr(-.7, .7), s: .06, gs: rr(.5, .9), c: k === 2 ? [3.2, 1.1, .25] : k ? [.62, .62, .58] : [.7, .72, .7], a: k === 2 ? .7 : .34, k: k === 2 ? 0 : 2, l: rr(.35, .65), dr: 2.6, room }); } if (k === 2) { G.flashT = .06; G.flashP = [x + dx * 1.4, y, z + dz * 1.4]; } },
@@ -812,7 +812,7 @@ const Stride={
     if(!m||!part){sc.items.push({mesh:itemMesh(id,1),m:W,keep:1});return;}
     const base=M4.mul(W,holdM[id]);
     for(const k of Object.keys(part)){
-      let matrix=base;
+      let matrix=base; if(k==='head'&&gaffOut_(a))continue;
       if(k==='barrel'&&m.breach){
         const hinge=M4.mul(M4.trs(0,.022,.032,.64*m.breach),M4.trs(0,-.022,-.032));
         matrix=M4.mul(base,hinge);

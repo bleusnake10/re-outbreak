@@ -24,7 +24,7 @@ const Film = {
   keep: () => G && SCN[G.scn] && SCN[G.scn].film ? ['film0', 'film1'] : [],
   /* uGrow in the shader: 0 the picture, 1 the picture with the dot in the corner, 2 to 3 the film burning, 3 to 4 white and fading */
   show(r, sc, F, V, time) {
-    const f = V && V.film, on = F.film ? 1 : 0, back = r === 'r_stage'; if (on) { this.was = time; this.loop = f && f.loop; this.pw = 1; } else if (this.was === undefined) return; const gone = time - this.was, o = on ? this.now(time) : this.o; if (!o || !on && (gone > (this.loop ? 3 : 1.4) || gone < 0 || !(F.proj && F.power))) return;
+    const f = V && V.film, on = F.film ? 1 : 0, back = likeRoom(r) === 'r_stage'; if (on) { this.was = time; this.loop = f && f.loop; this.pw = 1; } else if (this.was === undefined) return; const gone = time - this.was, o = on ? this.now(time) : this.o; if (!o || !on && (gone > (this.loop ? 3 : 1.4) || gone < 0 || !(F.proj && F.power))) return;
     if (!People.tx('film' + o.s)) { People.image('film' + o.s); return; } const c = f && !f.loop && f.t > 0 ? f.t : 99, dot = [[20, 19.6], [19.1, 18.7], [8, 7.6], [7.1, 6.7]].some(([p, q]) => c <= p && c > q) ? 1 : 0;
     sc.items.push({ mesh: this.sheet(o.s, back), tint: [o.a, o.b, o.m, 0], grow: on ? dot : this.loop ? 2 + Math.min(.99, gone / 3) : 3 + Math.min(.99, gone / 1.4), noShadow: 1 });
     if (o.s === 0 && !this.asked) { this.asked = 1; People.image('film1'); }

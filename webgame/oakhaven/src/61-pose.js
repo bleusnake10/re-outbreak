@@ -54,6 +54,8 @@ function posePerson(a, dt, time) {
       case 'low': kneel(r); r.r(J.spine, .34).r(J.chest, .06, .10).r(J.neck, .14, -.06 + .05 * s).r(J.aR, -.98 + q, .05).r(J.fR, -.62).r(J.aL, -.42, -.10).r(J.fL, -.95); break;
       case 'key': r.r(J.aR, -.86 + q, .10).r(J.fR, -.62).r(J.aL, -.10, 0, .08).r(J.fL, -.34).r(J.spine, .22).r(J.chest, .04, .12).r(J.neck, .20, -.06 + .06 * s).r(J.tL, -.12).r(J.sL, .14).r(J.tR, .10).r(J.sR, .06); break;
       case 'phone': r.r(J.aR, -1.02, .30, -.42).r(J.fR, -2.05).r(J.aL, -.60, -.70).r(J.fL, -1.30).r(J.spine, .16).r(J.chest, .02, -.04).r(J.neck, .16, -.10 + .05 * s, .05).r(J.tL, -.10).r(J.tR, .06); break;
+      /* at a wheel: sat down, both hands on it, looking out over the top */
+      case 'drive': k = 12; r.root(0, -.42, 0, -.05).r(J.tL, -1.42, 0, .08).r(J.tR, -1.42, 0, -.08).r(J.sL, 1.12).r(J.sR, 1.12).r(J.spine, .12 + q).r(J.chest, .04).r(J.neck, .05, .03 * s).r(J.aL, -.92, -.12).r(J.fL, -.70).r(J.aR, -.92, .12).r(J.fR, -.70); break;
       case 'talk': r.r(J.aL, -.16, -.1).r(J.fL, -.52 + .04 * s).r(J.aR, -.10, .1).r(J.fR, -.36).r(J.neck, .06, .05 * s).r(J.tR, .05); break;
       default: r.r(J.aR, -.86 + s * .05, .12).r(J.fR, -.76).r(J.aL, -.74, -.14).r(J.fL, -.86 - s * .04).r(J.spine, .16).r(J.neck, .22, .05 * s).r(J.tR, .06);
     } break; }
@@ -81,7 +83,7 @@ function posePerson(a, dt, time) {
   Stride.follow(a,J.aR,dt); if (a.rig.s !== 1 && a.st === 'man' && a.pose !== 'talk') a.rig.level(a.x, a.y, a.z); if (a.st === 'man' && (HANDY[a.pose] || (Post.def(a.stn) || {}).tap) || a.st === 'hush' || a.st === 'hang' || a.st === 'prop' || a.st === 'sit' || a.st === 'work' && a.pose === 'grip') handsOn(a, time); grips(a, dt); if (a.rig.HB || People.on(a.id)) People.face(a, dt, time, 0);
 }
 /* how fast a handle goes round: the arm and the handle both read this. And how a receiver sits against a face */
-const CRKV = 5.6, HANDY = { crank: 1, phone: 1 }, axes_ = (X, Y, p) => { const n = v => { const l = Math.hypot(...v); return v.map(q => q / l); }; X = n(X); const k = X[0] * Y[0] + X[1] * Y[1] + X[2] * Y[2]; Y = n(Y.map((v, i) => v - X[i] * k)); return new Float32Array([...X, 0, ...Y, 0, X[1] * Y[2] - X[2] * Y[1], X[2] * Y[0] - X[0] * Y[2], X[0] * Y[1] - X[1] * Y[0], 0, ...p, 1]); };
+const CRKV = 5.6, HANDY = { crank: 1, phone: 1, drive: 1 }, axes_ = (X, Y, p) => { const n = v => { const l = Math.hypot(...v); return v.map(q => q / l); }; X = n(X); const k = X[0] * Y[0] + X[1] * Y[1] + X[2] * Y[2]; Y = n(Y.map((v, i) => v - X[i] * k)); return new Float32Array([...X, 0, ...Y, 0, X[1] * Y[2] - X[2] * Y[1], X[2] * Y[0] - X[0] * Y[2], X[0] * Y[1] - X[1] * Y[0], 0, ...p, 1]); };
 const HSET_ = axes_([.20, -.80, .56], [-1, -.22, .10], [-.092, .042, .056]);
 function handsOn(a, time) {
   const W = a.rig.W, s = Math.sin(a.yaw), c = Math.cos(a.yaw), P = Post.def(a.stn) || {}, at = v => [a.x + v[0] * c + v[2] * s, a.y + v[1], a.z - v[0] * s + v[2] * c], on = (arm, q, k = .066, M) => { const H = new Float32Array(M || W[arm + 2]); for (let i = 0; i < 3; i++) H[12 + i] = q[i] + H[4 + i] * k; a.rig.reach(H, 1, arm); };
@@ -96,6 +98,7 @@ function handsOn(a, time) {
   /* one hand in another */
   if (a.st === 'hang') return on(8, at([-.02, .235, .48]), -.02);
   if (a.pose === 'grip') { on(8, at([0, .225, .47]), .03); return on(5, at([.075, .20, .43]), .05); }
+  if (a.pose === 'drive') { const w = Math.sin(time * 1.3) * .05 + (a.n_wh || 0), M = M4.trs(0, .58, .36, -.62, 0, 0); for (const [arm, t] of [[5, -.30], [8, PI + .30]]) { const q = M4.pt(M, Math.cos(t + w) * .190, Math.sin(t + w) * -.190, 0); on(arm, at([q[0], q[1], q[2]]), .060); } return; }
   if (a.pose === 'phone') { const M = M4.mul(W[J.head], HSET_); on(8, M4.pt(M, 0, .032, 0)); const e = W[J.fR]; return lay(5, [e[12] + c * .01 + s * .01, e[13] - .045, e[14] - s * .01 + c * .01], [0, -1, 0], [c * .86 - s * .25, -.28, -s * .86 - c * .25]); }
   const T = typeof P.tap === 'function' ? P.tap(G.flags, G.v) : P.tap; if (T) { const q = T[3] ? 0 : Math.max(0, Math.sin(time * 3.4 + a.i)) * .04; on(8, at([T[0], T[1], T[2] - q]), T[3] ? .066 : .135); if (P.lay) lay(5, at(P.lay), [0, 1, 0], [-s * .8 + c * .25, .42, -c * .8 - s * .25]); return; }
   if (a.pose !== 'crank') return; const C = P.crk || [-.14, .84, .42, 0, .10], A = time * CRKV, R = C[4]; on(C[0] > .12 ? 5 : 8, at([C[0] + (C[3] ? 0 : Math.sin(A) * R), C[1] + Math.cos(A) * R, C[2] + (C[3] ? Math.sin(A) * R : 0)]));
